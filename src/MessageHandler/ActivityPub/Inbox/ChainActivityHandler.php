@@ -164,7 +164,8 @@ class ChainActivityHandler extends MbinMessageHandler
             }
 
             $entity = match ($object['type'] ?? null) {
-                'Question', 'Note' => $this->note->create($object),
+                'Question' => isset($object['title']) ? $this->page->create($object) : $this->note->create($object),
+                'Note' => $this->note->create($object),
                 'Page', 'Article', 'Video' => $this->page->create($object),
                 default => null,
             };

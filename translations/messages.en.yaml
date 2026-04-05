@@ -1260,7 +1260,18 @@ original_image: Original image
 invisible_or_deleted: invisible or deleted
 malicious_embed: "Embedding content (warning: potentially malicious)"
 content_and_users: Content and Users
-
+poll: Poll
+poll_edit_voters_reset: All votes will be reset after editing!
+poll_ends_at: Poll ends at
+poll_choices: Choices
+poll_is_multiple_choice: Is multiple choice
+poll_vote: Vote
+poll_ends: Poll ends
+poll_ended: Poll ended
+poll_voters: '{0}Persons|{1}Person|]1,Inf[ Persons'
+poll_update_results: Update results
+notification_title_poll_ended: A poll you have voted in has ended
+notification_title_poll_edited: A poll you have voted in has been edited
 stopforumspam_title: StopForumSpam
 stopforumspam_help: 'Check registration IPs with StopForumSpam. IPs are sent to an external service. Shared IPs may cause false positives. Automatic rejection requires both thresholds and a database match; unavailable checks do not reject registrations. Frequency may include special blacklist values.'
 stopforumspam_enabled: Enable registration IP checks
