@@ -5,4 +5,9 @@ mercure:
             public_url: "%env(MERCURE_PUBLIC_URL)%"
             jwt:
                 secret: "%env(MERCURE_JWT_SECRET)%"
+                claims:
+                  iss: "https://%env(KBIN_DOMAIN)%"
+                  sub: "MbinMercure"
+                  aud: "%env(MERCURE_PUBLIC_URL)%"
+                  client_id: "mbin_mercure_main"
                 publish: "*"
