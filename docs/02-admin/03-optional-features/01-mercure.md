@@ -21,7 +21,8 @@ sudo chmod -R 775 metal/caddy
 sudo chown -R mbin:www-data metal/caddy
 ```
 
-[Caddyfile Global Options](https://caddyserver.com/docs/caddyfile/options)
+[Caddyfile Global Options](https://caddyserver.com/docs/caddyfile/options) \
+[Mercure Config Options](https://mercure.rocks/docs/deployment/configuration#mercure-directives)
 
 > [!NOTE]
 > Caddyfiles: The one provided should work for most people, edit as needed via the previous link. Combination of mercure.conf and Caddyfile
@@ -68,14 +69,17 @@ The content of the `Caddyfile`:
 
 route {
 	mercure {
-		# Transport to use (default to Bolt with max 1000 events)
-		transport_url {$MERCURE_TRANSPORT_URL:bolt://mercure.db?size=1000}
-		# Publisher JWT key
-		publisher_jwt {env.MERCURE_PUBLISHER_JWT_KEY} {env.MERCURE_PUBLISHER_JWT_ALG}
-		# Subscriber JWT key
-		subscriber_jwt {env.MERCURE_SUBSCRIBER_JWT_KEY} {env.MERCURE_SUBSCRIBER_JWT_ALG}
-    # Workaround for now
-		anonymous
+		issuer https://{$KBIN_DOMAIN} {
+		    publisher {
+		        jwt {env.MERCURE_JWT_SECRET}
+		    }
+		    subscriber {
+		        jwt {env.MERCURE_JWT_SECRET}
+		    }
+		}
+		resource_identifier {$MERCURE_PUBLIC_URL}
+        cors_origins        https://{$KBIN_DOMAIN}
+        anonymous
 		# Extra directives
 		{$MERCURE_EXTRA_DIRECTIVES}
 	}
@@ -90,6 +94,19 @@ Ensure not random formatting errors in the Caddyfile
 ```bash
 mercure fmt metal/caddy/Caddyfile --overwrite
 ```
+
+The config uses environment-variables, which have to be passed to Caddy:
+- from Mbin .env:
+  - KBIN_DOMAIN
+  - MERCURE_JWT_SECRET
+  - MERCURE_PUBLIC_URL
+- mandatory:
+  - HTTP_PORT
+- optional:
+  - GLOBAL_OPTIONS
+  - SERVER_NAME
+  - EXTRA_DIRECTIVES
+  - MERCURE_EXTRA_DIRECTIVES
 
 ### Supervisor Job
 
