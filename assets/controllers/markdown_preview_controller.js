@@ -2,18 +2,20 @@ import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
     abortController;
+    inputElement;
     previewElement;
     timerId;
 
     connect() {
         super.connect();
-        this.element.addEventListener('keydown', this.handleInput.bind(this));
 
-        const container = document.getElementById('content');
-        this.previewElement = document.getElementById('markdown-preview');
+        this.inputElement = this.element.getElementsByClassName('form_body_input')[0];
+        this.inputElement.addEventListener('keydown', this.handleInput.bind(this));
+
+        const container = this.element.parentElement;
+        this.previewElement = this.element.querySelector('.markdown-preview');
         if (!this.previewElement) {
             this.previewElement = document.createElement('div');
-            this.previewElement.id = 'markdown-preview';
             this.previewElement.className = 'section markdown-preview';
             this.previewElement.style.display = 'none';
             container.insertAdjacentElement('afterend', this.previewElement);
@@ -30,19 +32,23 @@ export default class extends Controller {
             this.abortController = new AbortController();
             fetch('/ajax/preview_markdown', {
                 signal: this.abortController.signal,
-                body: JSON.stringify({ markdown: this.element.value }),
+                body: JSON.stringify({ markdown: this.inputElement.value }),
                 headers: { 'Content-Type': 'application/json' },
                 method: 'post',
             })
                 .then((response) => response.json())
                 .then((data) => {
                     if (data.html) {
-                        console.log('got html', data.html);
                         this.previewElement.innerHTML = data.html;
                         this.previewElement.style.display = 'block';
                     } else {
-                        alert("Sorry, that didn't work");
+                        console.error('got empty response for markdown preview');
+                        this.previewElement.innerHTML = '[error]';
+                        this.previewElement.style.display = 'none';
                     }
+                })
+                .catch((err) => {
+                    console.error('got error for markdown preview', err);
                 });
         }, 1000);
     }

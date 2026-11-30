@@ -8,7 +8,10 @@
     {% set hasImage = true %}
 {% endif %}
 
-{{ form_start(form, {attr: {class: edit ? 'entry_edit' : 'entry-create'}}) }}
+{{ form_start(form, {attr: {
+    class: edit ? 'entry_edit' : 'entry-create',
+    'data-controller': 'markdown-preview',
+}}) }}
 
     <div>
         {% set label %}
@@ -27,18 +30,20 @@
             'data-controller' : "input-length autogrow",
             'data-entry-link-create-target': 'title',
             'data-action' : 'input-length#updateDisplay',
-            'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_TITLE_LENGTH')
+            'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_TITLE_LENGTH'),
        }})
     }}
 
     {{ component('editor_toolbar', {id: 'entry_body'}) }}
     {{ form_row(form.body, {
-        label: false, attr: {
+        label: false,
+        attr: {
             placeholder: 'body',
-            'data-controller': 'rich-textarea input-length autogrow markdown-preview',
+            class: 'form_body_input',
+            'data-controller': 'rich-textarea input-length autogrow',
             'data-entry-link-create-target': 'description',
             'data-action' : 'input-length#updateDisplay',
-            'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_BODY_LENGTH')
+            'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_BODY_LENGTH'),
         }})
     }}
 

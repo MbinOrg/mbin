@@ -44,6 +44,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -411,8 +413,17 @@ class AjaxController extends AbstractController
 
     #[Route('/ajax/preview_markdown', name: 'app_markdown_preview', methods: 'post')]
     #[IsGranted('ROLE_USER')]
-    public function previewMarkdown(MarkdownConverter $markdownConverter, #[MapRequestPayload] MarkdownPreviewPayload $payload): Response
+    public function previewMarkdown(
+        MarkdownConverter $markdownConverter,
+        #[MapRequestPayload] MarkdownPreviewPayload $payload,
+        RateLimiterFactoryInterface $markdownPreviewLimiter,
+    ): Response
     {
+        $limiter = $markdownPreviewLimiter->create($this->getUserOrThrow()->getUserIdentifier());
+        if(!$limiter->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException();
+        }
+
         $compiled = $markdownConverter->convertToHtml($payload->markdown);
 
         return new JsonResponse(['html' => $compiled]);
