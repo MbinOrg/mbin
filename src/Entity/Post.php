@@ -139,7 +139,7 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
         $this->comments->get(-1);
 
         $criteria = Criteria::create()
-            ->orderBy(['createdAt' => 'DESC'])
+            ->orderBy(['createdAt' => \SortDirection::Descending])
             ->setMaxResults(1);
 
         $lastComment = $this->comments->matching($criteria)->first();
@@ -164,7 +164,7 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
     public function getBestComments(?User $user = null): Collection
     {
         $criteria = Criteria::create()
-            ->orderBy(['upVotes' => 'DESC', 'createdAt' => 'ASC']);
+            ->orderBy(['upVotes' => \SortDirection::Descending, 'createdAt' => \SortDirection::Ascending]);
 
         $comments = $this->comments->matching($criteria);
         $comments = $this->handlePrivateComments($comments, $user);
@@ -196,7 +196,7 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
     public function getLastComments(?User $user = null): Collection
     {
         $criteria = Criteria::create()
-            ->orderBy(['createdAt' => 'ASC']);
+            ->orderBy(['createdAt' => \SortDirection::Ascending]);
 
         $comments = $this->comments->matching($criteria);
 
@@ -267,13 +267,14 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
         return $this;
     }
 
-    public function addVote(Vote $vote): self
+    #[\Override]
+    public function addVote(Vote $votable): self
     {
-        Assert::isInstanceOf($vote, PostVote::class);
+        Assert::isInstanceOf($votable, PostVote::class);
 
-        if (!$this->votes->contains($vote)) {
-            $this->votes->add($vote);
-            $vote->post = $this;
+        if (!$this->votes->contains($votable)) {
+            $this->votes->add($votable);
+            $votable->post = $this;
         }
 
         $this->updateScore();
@@ -282,13 +283,14 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
         return $this;
     }
 
-    public function removeVote(Vote $vote): self
+    #[\Override]
+    public function removeVote(Vote $votable): self
     {
-        Assert::isInstanceOf($vote, PostVote::class);
+        Assert::isInstanceOf($votable, PostVote::class);
 
-        if ($this->votes->removeElement($vote)) {
-            if ($vote->getPost() === $this) {
-                $vote->setPost(null);
+        if ($this->votes->removeElement($votable)) {
+            if ($votable->post === $this) {
+                $votable->post = null;
             }
         }
 
