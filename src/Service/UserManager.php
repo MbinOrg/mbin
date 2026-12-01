@@ -61,6 +61,7 @@ readonly class UserManager
         private UserPasswordHasherInterface $passwordHasher,
         private TokenStorageInterface $tokenStorage,
         private RequestStack $requestStack,
+        private IpResolver $ipResolver,
         private EventDispatcherInterface $dispatcher,
         private MessageBusInterface $bus,
         private EmailVerifier $verifier,
@@ -164,18 +165,15 @@ readonly class UserManager
 
     public function create(UserDto $dto, bool $verifyUserEmail = true, $rateLimit = true, ?bool $preApprove = null, bool $publicRegistration = false): User
     {
-        if ($publicRegistration) {
-            $dto->ip = $this->requestStack->getCurrentRequest()?->getClientIp();
-        }
         if ($rateLimit) {
-            $limiter = $this->userRegisterLimiter->create($dto->ip);
+            $limiter = $this->userRegisterLimiter->create($publicRegistration ? $this->ipResolver->resolve() : $dto->ip);
             if (false === $limiter->consume()->isAccepted()) {
                 throw new TooManyRequestsHttpException();
             }
         }
         $screening = null;
         if ($publicRegistration && !$dto->apId && true === $this->settingsManager->getDto()->MBIN_STOPFORUMSPAM_ENABLED) {
-            $screening = $this->registrationScreening->check($dto->ip);
+            $screening = $this->registrationScreening->check($this->requestStack->getCurrentRequest()?->getClientIp());
             if ($this->registrationScreening->shouldReject($screening, $this->settingsManager->getDto())) {
                 $this->logger->info('Registration rejected by StopForumSpam.');
                 throw new \App\Exception\RegistrationRejectedException();
@@ -465,8 +463,8 @@ readonly class UserManager
      */
     public function deleteRequest(User $user, bool $immediately): void
     {
-        $user->setRegistrationScreening(null);
         if (!$immediately) {
+            $user->setRegistrationScreening(null);
             $user->softDelete();
 
             $this->entityManager->persist($user);

@@ -35,7 +35,7 @@ class RegistrationApprovalEmailHandlerTest extends TestCase
     }
 
     #[DataProvider('deliveryCases')]
-    public function testDeliveryChecksCurrentEligibility(bool $enabled, bool $approvalEnabled, bool $adminRole, bool $notify, EApplicationStatus $status, bool $send, bool $verified = true, bool $hasScreening = true): void
+    public function testDeliveryChecksCurrentEligibility(bool $enabled, bool $approvalEnabled, bool $adminRole, bool $notify, EApplicationStatus $status, bool $send, bool $verified = true, bool $hasScreening = true, bool $recipientChangedAddress = false): void
     {
         $user = new User('user@example.org', 'applicant', 'password', EUserType::Person, applicationStatus: $status);
         $user->isVerified = $verified;
@@ -45,6 +45,12 @@ class RegistrationApprovalEmailHandlerTest extends TestCase
         $admin = new User('admin@example.org', 'admin', 'password', EUserType::Person);
         $admin->roles = $adminRole ? ['ROLE_ADMIN'] : ['ROLE_MODERATOR'];
         $admin->notifyOnUserSignup = $notify;
+        $admin->isVerified = true;
+        $message = new RegistrationApprovalEmailMessage(1, 2);
+        if ($recipientChangedAddress) {
+            $admin->email = 'new-address@example.org';
+            $admin->isVerified = false;
+        }
         $repository = $this->createStub(UserRepository::class);
         $repository->method('find')->willReturnCallback(fn ($id): User => 1 === $id ? $user : $admin);
         $dto = (new \ReflectionClass(SettingsDto::class))->newInstanceWithoutConstructor();
@@ -67,7 +73,7 @@ class RegistrationApprovalEmailHandlerTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($hasScreening ? self::never() : self::once())->method('warning');
         $handler = new RegistrationApprovalEmailHandler($this->createStub(EntityManagerInterface::class), $this->createStub(KernelInterface::class), $repository, $settings, $mailer, $translator, $logger);
-        $handler->doWork(new RegistrationApprovalEmailMessage(1, 2));
+        $handler->doWork($message);
     }
 
     public static function deliveryCases(): iterable
@@ -80,6 +86,7 @@ class RegistrationApprovalEmailHandlerTest extends TestCase
         yield 'already approved' => [true, true, true, true, EApplicationStatus::Approved, false];
         yield 'already rejected' => [true, true, true, true, EApplicationStatus::Rejected, false];
         yield 'unverified applicant' => [true, true, true, true, EApplicationStatus::Pending, false, false];
+        yield 'recipient changed address after enqueue' => [true, true, true, true, EApplicationStatus::Pending, false, true, true, true];
         yield 'missing snapshot' => [true, true, true, true, EApplicationStatus::Pending, false, true, false];
     }
 }

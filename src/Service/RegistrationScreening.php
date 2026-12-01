@@ -7,7 +7,6 @@ namespace App\Service;
 use App\DTO\SettingsDto;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -21,7 +20,7 @@ class RegistrationScreening
         #[Autowire(service: 'stopforumspam.client')]
         private readonly HttpClientInterface $httpClient,
         private readonly CacheInterface $cache,
-        private readonly RateLimiterFactoryInterface $stopForumSpamLookupLimiter,
+        private readonly StopForumSpamQuota $quota,
         private readonly LoggerInterface $logger,
         #[Autowire('%kernel.secret%')]
         private readonly string $secret,
@@ -67,7 +66,7 @@ class RegistrationScreening
     private function lookup(string $ip): array
     {
         try {
-            if (!$this->stopForumSpamLookupLimiter->create('stopforumspam')->consume()->isAccepted()) {
+            if (!$this->quota->consume()) {
                 return $this->unavailable($ip, 'quota_exhausted');
             }
             $response = $this->httpClient->request('POST', 'https://api.stopforumspam.org/api', [
