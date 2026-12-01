@@ -26,6 +26,7 @@ class ExifCleanerSubscriber implements EventSubscriberInterface
         $this->externalCleanMode = $params->get('exif_clean_mode_external');
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

@@ -15,6 +15,7 @@ class DomainBlockSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [DomainBlockedEvent::class => 'handleDomainBlockedEvent'];

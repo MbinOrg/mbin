@@ -35,6 +35,7 @@ class AwesomeBotEntries extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -45,6 +46,7 @@ class AwesomeBotEntries extends Command
             ->addArgument('tags', InputArgument::REQUIRED);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
@@ -85,13 +87,14 @@ class AwesomeBotEntries extends Command
                         continue;
                     }
 
-                    if ('a' !== $li->firstChild->nodeName) {
+                    $link = $li->firstChild;
+                    if (!$link instanceof \DOMElement || 'a' !== $link->tagName) {
                         continue;
                     }
 
                     $result[] = [
                         'title' => $li->nodeValue,
-                        'url' => $li->firstChild->getAttribute('href'),
+                        'url' => $link->getAttribute('href'),
                         'badges' => new ArrayCollection(array_filter($tags, fn ($v) => \is_string($v))),
                     ];
                 }

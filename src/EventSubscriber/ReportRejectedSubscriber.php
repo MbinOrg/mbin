@@ -20,6 +20,7 @@ class ReportRejectedSubscriber implements EventSubscriberInterface
         $this->notificationManager->sendReportRejectedNotification($reportedEvent->report);
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [
