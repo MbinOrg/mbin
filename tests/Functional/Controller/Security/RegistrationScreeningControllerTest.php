@@ -12,7 +12,6 @@ use App\Exception\RegistrationRejectedException;
 use App\Message\DeleteUserMessage;
 use App\Service\RegistrationScreening;
 use App\Service\SettingsManager;
-use App\Service\StopForumSpamQuota;
 use App\Service\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -46,10 +45,10 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $client->setServerParameter('HTTP_HOST', self::getContainer()->getParameter('kbin_domain'));
         $client->disableReboot();
         $this->http = new MockHttpClient(new MockResponse($body));
-        $quota = $this->createStub(StopForumSpamQuota::class);
-        $quota->method('consume')->willReturn(true);
         self::getContainer()->set(RegistrationScreening::class, new RegistrationScreening(
-            $this->http, new ArrayAdapter(), $quota, new NullLogger(), 'test-secret',
+            $this->http, new ArrayAdapter(), new RateLimiterFactory([
+                'id' => 'sfs', 'policy' => 'sliding_window', 'limit' => 90000, 'interval' => '24 hours',
+            ], new InMemoryStorage()), new NullLogger(), 'test-secret',
         ));
         self::getContainer()->set('limiter.user_register', new RateLimiterFactory([
             'id' => 'registration', 'policy' => 'fixed_window', 'limit' => 2, 'interval' => '6 hours',
