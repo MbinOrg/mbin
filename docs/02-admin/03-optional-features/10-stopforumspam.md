@@ -9,7 +9,7 @@ With **Automatically reject matching registrations** enabled, Mbin rejects a reg
 
 ## Approval review and email
 
-When manual user approval is enabled, the signup request shows the IP, lookup result, frequency, confidence, last-seen date, and lookup time. Administrators with signup notifications enabled also receive a screening summary by email after the applicant verifies their email address or signs up through SSO.
+When manual user approval is enabled, the signup request shows the IP, lookup result, frequency, confidence, last-seen date, and lookup time. Administrators with signup notifications enabled and a verified email address also receive a screening summary by email after the applicant verifies their email address or signs up through SSO.
 
 Only pending applications retain the screening snapshot. Approval, rejection, or deletion clears it. Existing applications are not backfilled. Delivered emails remain in recipients' mailboxes. Queued approval emails are skipped if screening has been disabled or the application has been resolved.
 
@@ -20,13 +20,13 @@ Only the registration IP is sent to StopForumSpam, through HTTPS POST.
 > [!IMPORTANT]
 > Include this external processing in your instance's privacy information when enabling the feature.
 
-Configure `TRUSTED_PROXIES` for your actual reverse proxies. Public signup checks use Symfony's trusted `X-Forwarded-For` handling. If using Cloudflare or Fastly, configure the edge/origin proxy to validate and translate its client-IP header into trusted forwarding information; arbitrary CDN headers sent directly to Mbin are not used for signup checks. Ensure the origin cannot be reached through an untrusted path that preserves spoofed forwarding headers.
+Configure `TRUSTED_PROXIES` for your actual reverse proxies. StopForumSpam lookups use Symfony's trusted `X-Forwarded-For` handling. If using Cloudflare or Fastly, configure the edge/origin proxy to validate and copy its client IP into the trusted forwarding chain for screening. The signup rate limiter continues to support the existing CDN headers. Ensure the origin cannot be reached through an untrusted path that preserves spoofed forwarding headers.
 
 ## Availability and operation
 
 Lookups have a three-second deadline and no retries. Successful results are cached for 15 minutes, unavailable results for one minute; cache keys use an HMAC of the canonical IP. Cache entries containing the result expire independently of pending applications. Threshold changes apply to cached results immediately.
 
-Provider errors, missing IPs, and exhausted lookup quota allow registration to continue under the normal approval policy, with the result marked unavailable. A shared limiter permits at most 90,000 outbound lookups per 24-hour sliding window. StopForumSpam documents a limit of 100,000 per day in its [API usage guide](https://www.stopforumspam.com/usage). Avoid sharing this quota with other clients without allowing additional headroom.
+Provider errors, missing IPs, and exhausted lookup quota allow registration to continue under the normal approval policy, with the result marked unavailable. The shared Redis limit defaults to 90,000 lookup attempts in any rolling 24-hour period. Adjust `limit` under `stopforumspam.quota` in `config/packages/rate_limiter.yaml`. StopForumSpam documents a limit of 100,000 per day in its [API usage guide](https://www.stopforumspam.com/usage). Avoid sharing this quota with other clients without allowing additional headroom.
 
 Start with lookup enabled and automatic rejection disabled. Review results before enabling rejection. Disabling lookup also disables automatic rejection. Logs report unavailable checks and rejections without including raw registration IPs or provider response bodies.
 

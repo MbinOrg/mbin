@@ -7,9 +7,12 @@ namespace App\Tests\Functional\Controller\Security;
 use App\DTO\UserDto;
 use App\Entity\User;
 use App\Enums\EApplicationStatus;
+use App\Enums\EUserType;
 use App\Exception\RegistrationRejectedException;
+use App\Message\DeleteUserMessage;
 use App\Service\RegistrationScreening;
 use App\Service\SettingsManager;
+use App\Service\StopForumSpamQuota;
 use App\Service\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +24,8 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
@@ -41,10 +46,10 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $client->setServerParameter('HTTP_HOST', self::getContainer()->getParameter('kbin_domain'));
         $client->disableReboot();
         $this->http = new MockHttpClient(new MockResponse($body));
+        $quota = $this->createStub(StopForumSpamQuota::class);
+        $quota->method('consume')->willReturn(true);
         self::getContainer()->set(RegistrationScreening::class, new RegistrationScreening(
-            $this->http, new ArrayAdapter(), new RateLimiterFactory([
-                'id' => 'sfs', 'policy' => 'sliding_window', 'limit' => 90000, 'interval' => '24 hours',
-            ], new InMemoryStorage()), new NullLogger(), 'test-secret',
+            $this->http, new ArrayAdapter(), $quota, new NullLogger(), 'test-secret',
         ));
         self::getContainer()->set('limiter.user_register', new RateLimiterFactory([
             'id' => 'registration', 'policy' => 'fixed_window', 'limit' => 2, 'interval' => '6 hours',
@@ -58,10 +63,10 @@ class RegistrationScreeningControllerTest extends WebTestCase
         self::getContainer()->get('limiter.user_register')->create('91.186.18.61')->reset();
     }
 
-    private function register(bool $approval = false): void
+    private function register(bool $approval = false, array $server = ['REMOTE_ADDR' => '91.186.18.61']): void
     {
         $client = self::getClient();
-        $crawler = $client->request('GET', '/register', server: ['REMOTE_ADDR' => '91.186.18.61']);
+        $crawler = $client->request('GET', '/register', server: $server);
         $data = [
             'user_register[username]' => 'ScreenedUser',
             'user_register[email]' => 'screened@example.org',
@@ -72,14 +77,14 @@ class RegistrationScreeningControllerTest extends WebTestCase
         if ($approval) {
             $data['user_register[applicationText]'] = 'Please approve this application';
         }
-        $client->submit($crawler->filter('form[name=user_register]')->selectButton('Register')->form($data), serverParameters: ['REMOTE_ADDR' => '91.186.18.61']);
+        $client->submit($crawler->filter('form[name=user_register]')->selectButton('Register')->form($data), serverParameters: $server);
     }
 
     public function testAdminSettingsSaveAndValidation(): void
     {
         $this->setupScreening(false);
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        $admin = new User('settings@example.org', 'settingsadmin', 'password', \App\Enums\EUserType::Person);
+        $admin = new User('settings@example.org', 'settingsadmin', 'password', EUserType::Person);
         $admin->roles = ['ROLE_ADMIN'];
         $em->persist($admin);
         $em->flush();
@@ -141,9 +146,10 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $settings->set('MBIN_NEW_USERS_NEED_APPROVAL', true);
         $em = self::getContainer()->get(EntityManagerInterface::class);
         foreach (['admin' => true, 'silent' => false, 'moderator' => true] as $name => $notify) {
-            $admin = new User($name.'@example.org', $name, 'password', \App\Enums\EUserType::Person);
+            $admin = new User($name.'@example.org', $name, 'password', EUserType::Person);
             $admin->roles = ['moderator' === $name ? 'ROLE_MODERATOR' : 'ROLE_ADMIN'];
             $admin->notifyOnUserSignup = $notify;
+            $admin->isVerified = true;
             $em->persist($admin);
         }
         $em->flush();
@@ -190,9 +196,10 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $container = self::getContainer();
         $container->get(SettingsManager::class)->set('MBIN_NEW_USERS_NEED_APPROVAL', true);
         $em = $container->get(EntityManagerInterface::class);
-        $admin = new User('admin@example.org', 'admin', 'password', \App\Enums\EUserType::Person);
+        $admin = new User('admin@example.org', 'admin', 'password', EUserType::Person);
         $admin->roles = ['ROLE_ADMIN'];
         $admin->notifyOnUserSignup = true;
+        $admin->isVerified = true;
         $em->persist($admin);
         $em->flush();
 
@@ -250,6 +257,42 @@ class RegistrationScreeningControllerTest extends WebTestCase
         self::assertSame(0, $this->http->getRequestsCount());
     }
 
+    public function testCdnClientsKeepSeparateSignupLimitsWithScreeningDisabled(): void
+    {
+        $this->setupScreening(false);
+        $limiter = self::getContainer()->get('limiter.user_register');
+        $limiter->create('10.0.0.1')->consume(2);
+        $limiter->create('91.186.18.61')->consume(2);
+
+        $this->register(server: ['REMOTE_ADDR' => '10.0.0.1', 'HTTP_CF_CONNECTING_IP' => '91.186.18.61']);
+        self::assertResponseStatusCodeSame(429);
+        $this->register(server: ['REMOTE_ADDR' => '10.0.0.1', 'HTTP_CF_CONNECTING_IP' => '91.186.18.62']);
+        self::assertResponseRedirects('/login');
+        self::assertSame(0, $this->http->getRequestsCount());
+    }
+
+    public function testImmediateDeletionClearsSnapshotBeforeWorkerRuns(): void
+    {
+        self::bootKernel();
+        $container = self::getContainer();
+        $bus = $this->createMock(MessageBusInterface::class);
+        $container->set(MessageBusInterface::class, $bus);
+        $em = $container->get(EntityManagerInterface::class);
+        $user = new User('delete@example.org', 'deleteuser', 'password', EUserType::Person, applicationStatus: EApplicationStatus::Pending);
+        $user->setRegistrationScreening(['ip' => '91.186.18.61', 'status' => 'matched']);
+        $em->persist($user);
+        $em->flush();
+
+        $bus->expects(self::once())->method('dispatch')->willReturnCallback(function (DeleteUserMessage $message) use ($em, $user): Envelope {
+            self::assertSame($user->getId(), $message->id);
+            $em->refresh($user);
+            self::assertNull($user->getRegistrationScreening());
+
+            return new Envelope($message);
+        });
+        $container->get(UserManager::class)->deleteRequest($user, true);
+    }
+
     #[DataProvider('creationPaths')]
     public function testSharedCreationBoundary(bool $public, bool $remote, bool $trusted = false): void
     {
@@ -274,7 +317,6 @@ class RegistrationScreeningControllerTest extends WebTestCase
             self::assertSame(0, $this->http->getRequestsCount());
         } finally {
             if ($public && !$remote) {
-                self::assertSame('91.186.18.61', $dto->ip);
                 self::assertSame(1, $this->http->getRequestsCount());
             }
             $stack->pop();

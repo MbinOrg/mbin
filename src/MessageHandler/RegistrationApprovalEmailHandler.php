@@ -50,7 +50,7 @@ class RegistrationApprovalEmailHandler extends MbinMessageHandler
         }
         $user = $this->repository->find($message->userId);
         $admin = $this->repository->find($message->adminId);
-        if (!$user || !$admin || !$admin->isAdmin() || !$admin->notifyOnUserSignup
+        if (!$user || !$admin || !$admin->isAdmin() || !$admin->notifyOnUserSignup || !$admin->isVerified
             || $admin->isAccountDeleted() || $admin->isSoftDeleted() || null !== $admin->markedForDeletionAt
             || $user->isAccountDeleted() || $user->isSoftDeleted() || null !== $user->markedForDeletionAt
             || EApplicationStatus::Pending !== $user->getApplicationStatus() || !$user->isVerified) {
