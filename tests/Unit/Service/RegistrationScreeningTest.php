@@ -6,24 +6,22 @@ namespace App\Tests\Unit\Service;
 
 use App\DTO\SettingsDto;
 use App\Service\RegistrationScreening;
-use App\Service\StopForumSpamQuota;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
 class RegistrationScreeningTest extends TestCase
 {
-    private function service(MockHttpClient $client, ?StopForumSpamQuota $quota = null): RegistrationScreening
+    private function service(MockHttpClient $client, int $limit = 90000): RegistrationScreening
     {
-        if (null === $quota) {
-            $quota = $this->createStub(StopForumSpamQuota::class);
-            $quota->method('consume')->willReturn(true);
-        }
-
-        return new RegistrationScreening($client, new ArrayAdapter(), $quota, new NullLogger(), 'test-secret');
+        return new RegistrationScreening($client, new ArrayAdapter(), new RateLimiterFactory([
+            'id' => 'sfs', 'policy' => 'sliding_window', 'limit' => $limit, 'interval' => '24 hours',
+        ], new InMemoryStorage()), new NullLogger(), 'test-secret');
     }
 
     public function testLookupUsesPostAndCachesResult(): void
@@ -105,9 +103,7 @@ class RegistrationScreeningTest extends TestCase
     public function testQuotaExhaustionDoesNotSendAnotherRequest(): void
     {
         $client = new MockHttpClient(new MockResponse('{"success":1,"ip":{"value":"91.186.18.61","appears":0,"frequency":0}}'));
-        $quota = $this->createStub(StopForumSpamQuota::class);
-        $quota->method('consume')->willReturn(true, false);
-        $service = $this->service($client, $quota);
+        $service = $this->service($client, 1);
         self::assertSame('no_match', $service->check('91.186.18.61')['status']);
         self::assertSame('quota_exhausted', $service->check('1.2.3.4')['failure']);
         self::assertSame(1, $client->getRequestsCount());

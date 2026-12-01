@@ -26,7 +26,7 @@ Configure `TRUSTED_PROXIES` for your actual reverse proxies. StopForumSpam looku
 
 Lookups have a three-second deadline and no retries. Successful results are cached for 15 minutes, unavailable results for one minute; cache keys use an HMAC of the canonical IP. Cache entries containing the result expire independently of pending applications. Threshold changes apply to cached results immediately.
 
-Provider errors, missing IPs, and exhausted lookup quota allow registration to continue under the normal approval policy, with the result marked unavailable. The shared Redis limit defaults to 90,000 lookup attempts in any rolling 24-hour period. Adjust `limit` under `stopforumspam.quota` in `config/packages/rate_limiter.yaml`. StopForumSpam documents a limit of 100,000 per day in its [API usage guide](https://www.stopforumspam.com/usage). Avoid sharing this quota with other clients without allowing additional headroom.
+Provider errors, missing IPs, and exhausted lookup quota allow registration to continue under the normal approval policy, with the result marked unavailable. The shared Symfony rate limiter defaults to 90,000 lookup attempts over an approximate 24-hour sliding window. Adjust `stop_forum_spam_lookup` in `config/packages/rate_limiter.yaml`. StopForumSpam documents a limit of 100,000 per day in its [API usage guide](https://www.stopforumspam.com/usage). Avoid sharing this quota with other clients without allowing additional headroom.
 
 Start with lookup enabled and automatic rejection disabled. Review results before enabling rejection. Disabling lookup also disables automatic rejection. Logs report unavailable checks and rejections without including raw registration IPs or provider response bodies.
 
