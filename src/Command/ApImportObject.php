@@ -26,11 +26,13 @@ class ApImportObject extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('url', InputArgument::REQUIRED);
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $body = $this->client->getActivityObject($input->getArgument('url'), false);

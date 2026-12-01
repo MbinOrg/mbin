@@ -20,6 +20,7 @@ class DoctrineDriverMiddleware extends AbstractDriverMiddleware
         parent::__construct($wrappedDriver);
     }
 
+    #[\Override]
     public function connect(#[\SensitiveParameter] array $params): DoctrineConnectionMiddleware
     {
         $connection = parent::connect($params);

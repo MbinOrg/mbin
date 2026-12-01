@@ -15,6 +15,7 @@ class DomainFollowSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [DomainSubscribedEvent::class => 'handleDomainSubscribedEvent'];

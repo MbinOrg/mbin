@@ -32,6 +32,7 @@ class AwesomeBotFixtures extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -39,6 +40,7 @@ class AwesomeBotFixtures extends Command
             ->setDescription('This command allows you to create awesome-bot entries.');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
@@ -87,11 +89,8 @@ class AwesomeBotFixtures extends Command
                             continue;
                         }
 
-                        if (!$li->firstChild) {
-                            var_dump('a');
-                            continue;
-                        }
-                        if ('a' !== $li->firstChild->nodeName) {
+                        $link = $li->firstChild;
+                        if (!$link instanceof \DOMElement || 'a' !== $link->tagName) {
                             continue;
                         }
 
@@ -99,7 +98,7 @@ class AwesomeBotFixtures extends Command
                             'magazine' => $magazine,
                             'user' => $user,
                             'title' => $li->nodeValue,
-                            'url' => $li->firstChild->getAttribute('href'),
+                            'url' => $link->getAttribute('href'),
                             'badges' => new ArrayCollection(array_filter($tags, fn ($v) => \is_string($v))),
                         ];
                     }

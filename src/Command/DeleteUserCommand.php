@@ -27,11 +27,13 @@ class DeleteUserCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('user', InputArgument::REQUIRED, 'The name of the user that should be deleted');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

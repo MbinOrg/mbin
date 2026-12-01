@@ -48,6 +48,7 @@ class AuthorizationCodeSubscriber implements EventSubscriberInterface
         $event->setResponse($response);
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

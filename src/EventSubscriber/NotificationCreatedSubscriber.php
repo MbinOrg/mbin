@@ -17,6 +17,7 @@ class NotificationCreatedSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [NotificationCreatedEvent::class => 'onNotificationCreated'];

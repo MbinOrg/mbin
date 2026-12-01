@@ -31,6 +31,7 @@ class FavouriteHandleSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([FavouriteEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {
