@@ -16,6 +16,7 @@ class MagazineResolver implements ValueResolverInterface
     {
     }
 
+    #[\Override]
     public function resolve(Request $request, ArgumentMetadata $argument): \Generator
     {
         if (Magazine::class !== $argument->getType()) {
