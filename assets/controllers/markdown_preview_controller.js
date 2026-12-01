@@ -47,9 +47,8 @@ export default class extends Controller {
             });
             const data = await resp.json();
 
-            if(data.html != null) {
+            if (undefined !== data.html && null !== data.html) {
                 this.previewElement.innerHTML = data.html;
-                this.previewContainerTarget.style.display = 'initial';
             } else {
                 console.error('got empty response for markdown preview');
                 this.previewElement.innerHTML = '[error]';

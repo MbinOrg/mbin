@@ -417,10 +417,9 @@ class AjaxController extends AbstractController
         MarkdownConverter $markdownConverter,
         #[MapRequestPayload] MarkdownPreviewPayload $payload,
         RateLimiterFactoryInterface $markdownPreviewLimiter,
-    ): Response
-    {
+    ): Response {
         $limiter = $markdownPreviewLimiter->create($this->getUserOrThrow()->getUserIdentifier());
-        if(!$limiter->consume()->isAccepted()) {
+        if (!$limiter->consume()->isAccepted()) {
             throw new TooManyRequestsHttpException();
         }
 
