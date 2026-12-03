@@ -30,6 +30,7 @@ class UserSettingsType extends AbstractType
     ) {
     }
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $frontDefaultSortChoices = [];
@@ -85,6 +86,10 @@ class UserSettingsType extends AbstractType
             ->add('showFollowingBoosts', CheckboxType::class, [
                 'required' => false,
                 'help' => 'show_boost_following_help',
+            ])
+            ->add('showCommentsOfSubscribedHashtags', CheckboxType::class, [
+                'required' => false,
+                'help' => 'show_hashtag_sub_comments_help',
             ])
             ->add('discoverable', CheckboxType::class, [
                 'required' => false,
@@ -173,6 +178,7 @@ class UserSettingsType extends AbstractType
         );
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(
