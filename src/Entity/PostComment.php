@@ -138,11 +138,13 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
         $this->post->lastActive = \DateTime::createFromImmutable($this->createdAt);
     }
 
+    #[\Override]
     public function getId(): int
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
@@ -184,16 +186,19 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
         }
     }
 
+    #[\Override]
     public function softDelete(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_SOFT_DELETED;
     }
 
+    #[\Override]
     public function trash(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_TRASHED;
     }
 
+    #[\Override]
     public function restore(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_VISIBLE;
@@ -212,16 +217,19 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
         return trim($body[0]).(isset($body[1]) ? '...' : '');
     }
 
+    #[\Override]
     public function getMagazine(): ?Magazine
     {
         return $this->magazine;
     }
 
+    #[\Override]
     public function getUser(): ?User
     {
         return $this->user;
     }
 
+    #[\Override]
     public function updateCounts(): self
     {
         $this->favouriteCount = $this->favourites->count();
@@ -229,6 +237,7 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
         return $this;
     }
 
+    #[\Override]
     public function isFavored(User $user): bool
     {
         $criteria = Criteria::create()
@@ -239,7 +248,7 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
 
     public function getTags(): array
     {
-        return array_values($this->tags ?? []);
+        return $this->hashtags->toArray();
     }
 
     public function __sleep()
@@ -247,10 +256,12 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
         return [];
     }
 
+    #[\Override]
     public function updateRanking(): void
     {
     }
 
+    #[\Override]
     public function updateScore(): self
     {
         return $this;

@@ -11,8 +11,8 @@ namespace App\Repository;
 use App\Entity\Contracts\VisibilityInterface;
 use App\Entity\HashtagBlock;
 use App\Entity\HashtagLink;
-use App\Entity\InstanceBlock;
 use App\Entity\HashtagSubscription;
+use App\Entity\InstanceBlock;
 use App\Entity\Magazine;
 use App\Entity\MagazineBlock;
 use App\Entity\MagazineSubscription;
@@ -219,12 +219,6 @@ class PostRepository extends ServiceEntityRepository
             );
 
             $qb->setParameter('blocker', $user);
-            //TODO check why mag block was removed
-
-            $qb->andWhere(
-                'NOT EXISTS (SELECT IDENTITY(mb.magazine) FROM '.MagazineBlock::class.' mb WHERE mb.user = :magazineBlocker AND mb.magazine = p.magazine)'
-            );
-            $qb->setParameter('magazineBlocker', $user);
 
             if (!$criteria->magazine) {
                 $qb->andWhere(

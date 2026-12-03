@@ -148,11 +148,13 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
         $this->root->lastActive = \DateTime::createFromImmutable($this->createdAt);
     }
 
+    #[\Override]
     public function getId(): int
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
@@ -194,16 +196,19 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
         }
     }
 
+    #[\Override]
     public function softDelete(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_SOFT_DELETED;
     }
 
+    #[\Override]
     public function trash(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_TRASHED;
     }
 
+    #[\Override]
     public function restore(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_VISIBLE;
@@ -222,16 +227,19 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
         return trim($body[0]).(isset($body[1]) ? '...' : '');
     }
 
+    #[\Override]
     public function getMagazine(): ?Magazine
     {
         return $this->magazine;
     }
 
+    #[\Override]
     public function getUser(): ?User
     {
         return $this->user;
     }
 
+    #[\Override]
     public function updateCounts(): self
     {
         $this->favouriteCount = $this->favourites->count();
@@ -239,6 +247,7 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
         return $this;
     }
 
+    #[\Override]
     public function isFavored(User $user): bool
     {
         $criteria = Criteria::create()
@@ -252,10 +261,12 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
         return [];
     }
 
+    #[\Override]
     public function updateRanking(): void
     {
     }
 
+    #[\Override]
     public function updateScore(): self
     {
         return $this;
@@ -326,7 +337,7 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
 
         $children = $this->children
             ->matching($criteria)
-            ->filter(fn (EntryComment $comment) => $comment->canShow($loggedInUser, $filterRealm, $entryCommentCriteria)
+            ->filter(fn (EntryComment $comment) => $comment->canShow($loggedInUser, $filterRealm, $entryCommentCriteria))
             ->toArray();
 
         switch ($entryCommentCriteria->sortOption) {

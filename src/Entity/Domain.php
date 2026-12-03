@@ -70,19 +70,6 @@ class Domain
         return $this->id;
     }
 
-    public function removeEntry(DomainInterface $subject): self
-    {
-        if ($this->entries->removeElement($subject)) {
-            if ($subject->getDomain() === $this) {
-                $subject->setDomain(null);
-            }
-        }
-
-        $this->updateCounts();
-
-        return $this;
-    }
-
     public function subscribe(User $user): self
     {
         if (!$this->isSubscribed($user)) {
@@ -116,6 +103,7 @@ class Domain
         $subscription = $this->subscriptions->matching($criteria)->first();
 
         if ($this->subscriptions->removeElement($subscription)) {
+            /** @var DomainSubscription $subscription */
             if ($subscription->domain === $this) {
                 $subscription->domain = null;
             }

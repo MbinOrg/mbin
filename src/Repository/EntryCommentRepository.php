@@ -60,7 +60,7 @@ class EntryCommentRepository extends ServiceEntityRepository
         parent::__construct($registry, EntryComment::class);
     }
 
-    public function findByCriteria(Criteria $criteria, ?User $loggedInUser = null): Pagerfanta
+    public function findByCriteria(EntryCommentPageView $criteria, ?User $loggedInUser = null): Pagerfanta
     {
         $pagerfanta = new Pagerfanta(
             new QueryAdapter(
@@ -79,7 +79,7 @@ class EntryCommentRepository extends ServiceEntityRepository
         return $pagerfanta;
     }
 
-    private function getEntryQueryBuilder(Criteria $criteria, ?User $user): QueryBuilder
+    private function getEntryQueryBuilder(EntryCommentPageView $criteria, ?User $user): QueryBuilder
     {
         $user = $user ?? $this->security->getUser();
 
@@ -139,7 +139,7 @@ class EntryCommentRepository extends ServiceEntityRepository
         $qb->andWhere($qb->expr()->not($qb->expr()->exists($dql)));
     }
 
-    private function filter(QueryBuilder $qb, Criteria $criteria, ?User $user): QueryBuilder
+    private function filter(QueryBuilder $qb, EntryCommentPageView $criteria, ?User $user): QueryBuilder
     {
         if (Criteria::AP_LOCAL === $criteria->federation) {
             $qb->andWhere('c.apId IS NULL');

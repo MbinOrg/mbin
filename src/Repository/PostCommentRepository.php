@@ -52,7 +52,7 @@ class PostCommentRepository extends ServiceEntityRepository
         parent::__construct($registry, PostComment::class);
     }
 
-    public function findByCriteria(PostCommentPageView $criteria, ?User $loggedInUser = null)
+    public function findByCriteria(PostCommentPageView $criteria, ?User $loggedInUser = null): Pagerfanta
     {
         //        return $this->createQueryBuilder('pc')
         //            ->orderBy('pc.createdAt', \SortDirection::Descending)
@@ -76,7 +76,7 @@ class PostCommentRepository extends ServiceEntityRepository
         return $pagerfanta;
     }
 
-    private function getCommentQueryBuilder(Criteria $criteria, ?User $user): QueryBuilder
+    private function getCommentQueryBuilder(PostCommentPageView $criteria, ?User $user): QueryBuilder
     {
         $user = $user ?? $this->security->getUser();
 
@@ -137,7 +137,7 @@ class PostCommentRepository extends ServiceEntityRepository
         $qb->andWhere($qb->expr()->not($qb->expr()->exists($dql)));
     }
 
-    private function filter(QueryBuilder $qb, Criteria $criteria, ?User $user): void
+    private function filter(QueryBuilder $qb, PostCommentPageView $criteria, ?User $user): void
     {
         if ($criteria->post) {
             $qb->andWhere('c.post = :post')

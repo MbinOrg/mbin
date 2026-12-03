@@ -251,6 +251,7 @@ class OAuth2ClientDto extends ImageUploadDto implements \JsonSerializable
         return $dto;
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         return [
