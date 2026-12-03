@@ -13,6 +13,9 @@ use App\Entity\HashtagBlock;
 use App\Entity\HashtagLink;
 use App\Entity\HashtagSubscription;
 use App\Entity\Image;
+use App\Entity\InstanceBlock;
+use App\Entity\Magazine;
+use App\Entity\MagazineBlock;
 use App\Entity\MagazineSubscription;
 use App\Entity\Post;
 use App\Entity\PostComment;
@@ -52,7 +55,7 @@ class PostCommentRepository extends ServiceEntityRepository
     public function findByCriteria(PostCommentPageView $criteria, ?User $loggedInUser = null)
     {
         //        return $this->createQueryBuilder('pc')
-        //            ->orderBy('pc.createdAt', 'DESC')
+        //            ->orderBy('pc.createdAt', \SortDirection::Descending)
         //            ->setMaxResults(10)
         //            ->getQuery()
         //            ->getResult();
@@ -182,9 +185,44 @@ class PostCommentRepository extends ServiceEntityRepository
             );
 
             $qb->andWhere(
+                'c.magazine NOT IN (SELECT IDENTITY(mb.magazine) FROM '.MagazineBlock::class.' mb WHERE mb.user = :blocker)'
+            );
+
+            if (!$criteria->magazine) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = c.magazine AND ib1.user = :blocker'
+                    .') OR c.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = c.magazine AND ib1.user = :blocker AND ibm.id != '.$criteria->magazine->getId()
+                    .') OR c.user = :blocker'
+                );
+            }
+            if (!$criteria->user) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = c.user AND ib2.user = :blocker'
+                    .') OR c.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = c.user AND ib2.user = :blocker AND ibu.id != '.$criteria->user->getId()
+                    .') OR c.user = :blocker'
+                );
+            }
+
+            $qb->andWhere(
                 '(NOT EXISTS ('
-                    .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hbl ON hb.hashtag = hbl.hashtag '
-                    .'WHERE hbl.postComment = c AND hb.user = :blocker'
+                .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hbl ON hb.hashtag = hbl.hashtag '
+                .'WHERE hbl.postComment = c AND hb.user = :blocker'
                 .') OR c.user = :blocker)'
             );
 
@@ -198,23 +236,23 @@ class PostCommentRepository extends ServiceEntityRepository
         switch ($criteria->sortOption) {
             case Criteria::SORT_HOT:
             case Criteria::SORT_TOP:
-                $qb->orderBy('c.upVotes + c.favouriteCount', 'DESC');
+                $qb->orderBy('c.upVotes + c.favouriteCount', \SortDirection::Descending);
                 break;
             case Criteria::SORT_ACTIVE:
-                $qb->orderBy('c.lastActive', 'DESC');
+                $qb->orderBy('c.lastActive', \SortDirection::Descending);
                 break;
             case Criteria::SORT_NEW:
-                $qb->orderBy('c.createdAt', 'DESC');
+                $qb->orderBy('c.createdAt', \SortDirection::Descending);
                 break;
             case Criteria::SORT_OLD:
-                $qb->orderBy('c.createdAt', 'ASC');
+                $qb->orderBy('c.createdAt', \SortDirection::Ascending);
                 break;
             default:
-                $qb->addOrderBy('c.lastActive', 'DESC');
+                $qb->addOrderBy('c.lastActive', \SortDirection::Descending);
         }
 
-        $qb->addOrderBy('c.createdAt', 'DESC');
-        $qb->addOrderBy('c.id', 'DESC');
+        $qb->addOrderBy('c.createdAt', \SortDirection::Descending);
+        $qb->addOrderBy('c.id', \SortDirection::Descending);
     }
 
     private function filterWords(QueryBuilder $qb, User $user): QueryBuilder

@@ -20,7 +20,7 @@ use App\Service\ActivityPub\ApHttpClientInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
+use Doctrine\Common\Collections\ReadableCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
@@ -238,6 +238,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     #[OneToMany(mappedBy: 'user', targetEntity: DomainBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $blockedDomains;
+    #[OneToMany(mappedBy: 'user', targetEntity: InstanceBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    public Collection $blockedInstances;
     #[OneToMany(mappedBy: 'user', targetEntity: HashtagBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[OrderBy(['createdAt' => 'DESC'])]
     public Collection $blockedHashtags;
@@ -323,6 +325,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->blockers = new ArrayCollection();
         $this->blockedMagazines = new ArrayCollection();
         $this->blockedDomains = new ArrayCollection();
+        $this->blockedInstances = new ArrayCollection();
         $this->blockedHashtags = new ArrayCollection();
         $this->reports = new ArrayCollection();
         $this->favourites = new ArrayCollection();
@@ -408,7 +411,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         //         $this->plainPassword = null;
     }
 
-    public function getModeratedMagazines(): Collection
+    public function getModeratedMagazines(): ReadableCollection
     {
         // Tokens
         $this->moderatorTokens->get(-1);
