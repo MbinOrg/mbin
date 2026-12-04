@@ -7,6 +7,7 @@ namespace App\Controller\Api\User\Admin;
 use App\Controller\Api\User\UserBaseApi;
 use App\DTO\UserBanResponseDto;
 use App\Entity\User;
+use App\Exception\UserCannotBeBanned;
 use App\Factory\UserFactory;
 use App\Service\UserManager;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -14,6 +15,7 @@ use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -28,6 +30,11 @@ class UserBanApi extends UserBaseApi
             new OA\Header(header: 'X-RateLimit-Retry-After', schema: new OA\Schema(type: 'integer'), description: 'Unix timestamp to retry the request after'),
             new OA\Header(header: 'X-RateLimit-Limit', schema: new OA\Schema(type: 'integer'), description: 'Number of requests available'),
         ]
+    )]
+    #[OA\Response(
+        response: 400,
+        description: 'The user is a moderator or an admin and cannot be banned',
+        content: new OA\JsonContent(ref: new Model(type: \App\Schema\Errors\BadRequestErrorSchema::class))
     )]
     #[OA\Response(
         response: 401,
@@ -74,7 +81,11 @@ class UserBanApi extends UserBaseApi
     ): JsonResponse {
         $headers = $this->rateLimit($apiModerateLimiter);
 
-        $manager->ban($user, $this->getUserOrThrow(), null);
+        try {
+            $manager->ban($user, $this->getUserOrThrow(), null);
+        } catch (UserCannotBeBanned) {
+            throw new BadRequestHttpException('Moderators and admins cannot be banned');
+        }
         // Response needs to be an array to insert isBanned
         $response = $this->serializeUser($factory->createDto($user))->jsonSerialize();
         $response['isBanned'] = $user->isBanned;
