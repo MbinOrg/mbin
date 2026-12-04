@@ -356,6 +356,7 @@ security:
                 'ROLE_OAUTH2_ADMIN:USER:VERIFY',
                 'ROLE_OAUTH2_ADMIN:USER:DELETE',
                 'ROLE_OAUTH2_ADMIN:USER:PURGE',
+                'ROLE_OAUTH2_ADMIN:USER:APPLICATION',
             ]
         'ROLE_OAUTH2_ADMIN:INSTANCE':
             [

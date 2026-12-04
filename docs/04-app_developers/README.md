@@ -289,6 +289,8 @@ POST /api/client
         - Allows the admin to verify a user on the instance
       - `admin:user:purge`
         - Allows the admin to completely purge a user from the instance
+      - `admin:user:application`
+        - Allows the admin to approve or reject registration applications
     - `admin:instance`
       - `admin:instance:settings`
         - `admin:instance:settings:read`
