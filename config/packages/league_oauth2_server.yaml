@@ -134,6 +134,7 @@ league_oauth2_server:
                 "admin:user:verify",
                 "admin:user:delete",
                 "admin:user:purge",
+                "admin:user:application",
                 "admin:instance",
                 "admin:instance:stats",
                 "admin:instance:settings",

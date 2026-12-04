@@ -160,6 +160,7 @@ class OAuth2UserConsent
         'admin:user:verify' => 'oauth2.grant.admin.user.verify',
         'admin:user:delete' => 'oauth2.grant.admin.user.delete',
         'admin:user:purge' => 'oauth2.grant.admin.user.purge',
+        'admin:user:application' => 'oauth2.grant.admin.user.application',
         // Administrate site information
         'admin:instance' => 'oauth2.grant.admin.instance.all',
         'admin:instance:stats' => 'oauth2.grant.admin.instance.stats',
