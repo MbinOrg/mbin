@@ -95,6 +95,21 @@ class UserBanApiTest extends WebTestCase
         self::assertTrue($bannedUser->isBanned);
     }
 
+    public function testApiCannotBanAdmin(): void
+    {
+        self::createOAuth2AuthCodeClient();
+        $testUser = $this->getUserByUsername('UserWithoutAbout', isAdmin: true);
+        $otherAdmin = $this->getUserByUsername('OtherAdmin', isAdmin: true);
+        $this->client->loginUser($testUser);
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read admin:user:ban');
+
+        $this->client->request('POST', '/api/admin/users/'.(string) $otherAdmin->getId().'/ban', server: ['HTTP_AUTHORIZATION' => $codes['token_type'].' '.$codes['access_token']]);
+        self::assertResponseStatusCodeSame(400);
+
+        $otherAdmin = $this->userRepository->find($otherAdmin->getId());
+        self::assertFalse($otherAdmin->isBanned);
+    }
+
     public function testApiCanUnbanUser(): void
     {
         self::createOAuth2AuthCodeClient();
