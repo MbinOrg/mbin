@@ -25,6 +25,7 @@ class DoctrineStatementMiddleware extends AbstractStatementMiddleware
         parent::__construct($statement);
     }
 
+    #[\Override]
     public function bindValue($param, $value, $type = ParameterType::STRING): void
     {
         $this->parameters[$param] = $value;
@@ -32,6 +33,7 @@ class DoctrineStatementMiddleware extends AbstractStatementMiddleware
         parent::bindValue($param, $value, $type);
     }
 
+    #[\Override]
     public function execute(): Result
     {
         if (!$this->monitor->shouldRecordQueries() || null === $this->monitor->currentContext) {

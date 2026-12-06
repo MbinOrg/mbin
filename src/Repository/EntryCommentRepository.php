@@ -16,13 +16,17 @@ use App\Entity\EntryComment;
 use App\Entity\EntryCommentFavourite;
 use App\Entity\HashtagBlock;
 use App\Entity\HashtagLink;
+use App\Entity\HashtagSubscription;
 use App\Entity\Image;
+use App\Entity\InstanceBlock;
+use App\Entity\Magazine;
 use App\Entity\MagazineBlock;
 use App\Entity\MagazineSubscription;
 use App\Entity\Moderator;
 use App\Entity\User;
 use App\Entity\UserBlock;
 use App\Entity\UserFollow;
+use App\PageView\EntryCommentPageView;
 use App\Service\SettingsManager;
 use App\Utils\DownvotesMode;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -56,7 +60,7 @@ class EntryCommentRepository extends ServiceEntityRepository
         parent::__construct($registry, EntryComment::class);
     }
 
-    public function findByCriteria(Criteria $criteria, ?User $loggedInUser = null): Pagerfanta
+    public function findByCriteria(EntryCommentPageView $criteria, ?User $loggedInUser = null): Pagerfanta
     {
         $pagerfanta = new Pagerfanta(
             new QueryAdapter(
@@ -75,7 +79,7 @@ class EntryCommentRepository extends ServiceEntityRepository
         return $pagerfanta;
     }
 
-    private function getEntryQueryBuilder(Criteria $criteria, ?User $user): QueryBuilder
+    private function getEntryQueryBuilder(EntryCommentPageView $criteria, ?User $user): QueryBuilder
     {
         $user = $user ?? $this->security->getUser();
 
@@ -135,7 +139,7 @@ class EntryCommentRepository extends ServiceEntityRepository
         $qb->andWhere($qb->expr()->not($qb->expr()->exists($dql)));
     }
 
-    private function filter(QueryBuilder $qb, Criteria $criteria, ?User $user): QueryBuilder
+    private function filter(QueryBuilder $qb, EntryCommentPageView $criteria, ?User $user): QueryBuilder
     {
         if (Criteria::AP_LOCAL === $criteria->federation) {
             $qb->andWhere('c.apId IS NULL');
@@ -182,7 +186,7 @@ class EntryCommentRepository extends ServiceEntityRepository
                 ->setParameter('tag', $criteria->tag);
         }
 
-        if ($criteria->subscribed) {
+        if ($user && $criteria->subscribed) {
             $qb->andWhere(
                 'c.magazine IN (SELECT IDENTITY(ms.magazine) FROM '.MagazineSubscription::class.' ms WHERE ms.user = :follower)
                 OR
@@ -190,7 +194,9 @@ class EntryCommentRepository extends ServiceEntityRepository
                 OR
                 c.user = :follower
                 OR
-                ce.domain IN (SELECT IDENTITY(ds.domain) FROM '.DomainSubscription::class.' ds WHERE ds.user = :follower)'
+                ce.domain IN (SELECT IDENTITY(ds.domain) FROM '.DomainSubscription::class.' ds WHERE ds.user = :follower)
+                OR
+                EXISTS (SELECT 1 FROM '.HashtagSubscription::class.' hs INNER JOIN '.HashtagLink::class.' hsl ON hs.hashtag = hsl.hashtag WHERE hsl.entryComment = c AND hs.user = :follower)'
             );
             $qb->setParameter('follower', $user);
         }
@@ -222,11 +228,42 @@ class EntryCommentRepository extends ServiceEntityRepository
                 'c.magazine NOT IN (SELECT IDENTITY(mb.magazine) FROM '.MagazineBlock::class.' mb WHERE mb.user = :blocker)'
             );
 
+            if (!$criteria->magazine) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = c.magazine AND ib1.user = :blocker'
+                    .') OR c.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = c.magazine AND ib1.user = :blocker AND ibm.id != '.$criteria->magazine->getId()
+                    .') OR c.user = :blocker'
+                );
+            }
+            if (!$criteria->user) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = c.user AND ib2.user = :blocker'
+                    .') OR c.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = c.user AND ib2.user = :blocker AND ibu.id != '.$criteria->user->getId()
+                    .') OR c.user = :blocker'
+                );
+            }
+
             $qb->andWhere(
-                'NOT EXISTS ('
-                    .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hl ON hb.hashtag = hl.hashtag '
-                    .'WHERE hl.entryComment = c AND hb.user = :blocker'
-                .')'
+                '(NOT EXISTS ('
+                .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hbl ON hb.hashtag = hbl.hashtag '
+                .'WHERE hbl.entryComment = c AND hb.user = :blocker'
+                .') OR c.user = :blocker)'
             );
 
             if (!$criteria->domain) {
@@ -251,30 +288,30 @@ class EntryCommentRepository extends ServiceEntityRepository
 
         switch ($criteria->sortOption) {
             case Criteria::SORT_HOT:
-                $qb->orderBy('c.upVotes', 'DESC');
+                $qb->orderBy('c.upVotes', \SortDirection::Descending);
                 break;
             case Criteria::SORT_TOP:
                 if (DownvotesMode::Disabled === $this->settingsManager->getDownvotesMode()) {
-                    $qb->orderBy('c.upVotes + c.favouriteCount', 'DESC');
+                    $qb->orderBy('c.upVotes + c.favouriteCount', \SortDirection::Descending);
                 } else {
-                    $qb->orderBy('c.upVotes + c.favouriteCount - c.downVotes', 'DESC');
+                    $qb->orderBy('c.upVotes + c.favouriteCount - c.downVotes', \SortDirection::Descending);
                 }
                 break;
             case Criteria::SORT_ACTIVE:
-                $qb->orderBy('c.lastActive', 'DESC');
+                $qb->orderBy('c.lastActive', \SortDirection::Descending);
                 break;
             case Criteria::SORT_NEW:
-                $qb->orderBy('c.createdAt', 'DESC');
+                $qb->orderBy('c.createdAt', \SortDirection::Descending);
                 break;
             case Criteria::SORT_OLD:
-                $qb->orderBy('c.createdAt', 'ASC');
+                $qb->orderBy('c.createdAt', \SortDirection::Ascending);
                 break;
             default:
-                $qb->addOrderBy('c.lastActive', 'DESC');
+                $qb->addOrderBy('c.lastActive', \SortDirection::Descending);
         }
 
-        $qb->addOrderBy('c.createdAt', 'DESC');
-        $qb->addOrderBy('c.id', 'DESC');
+        $qb->addOrderBy('c.createdAt', \SortDirection::Descending);
+        $qb->addOrderBy('c.id', \SortDirection::Descending);
 
         return $qb;
     }
@@ -323,11 +360,15 @@ class EntryCommentRepository extends ServiceEntityRepository
 
     public function hydrateChildren(EntryComment ...$comments): void
     {
-        $children = $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder('c')
             ->andWhere('c.root IN (:ids)')
-            ->setParameter('ids', $comments)
-            ->getQuery()->getResult();
+            ->setParameter('ids', $comments);
 
+        $criteria = new EntryCommentPageView(1, $this->security);
+        $criteria->onlyParents = false;
+        $this->filter($qb, $criteria, $this->security->getUser());
+
+        $children = $qb->getQuery()->getResult();
         $this->hydrate(...$children);
     }
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Repository\UserRepository;
-use App\Service\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,11 +23,11 @@ class VerifyCommand extends Command
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserRepository $repository,
-        private readonly UserManager $manager,
     ) {
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('username', InputArgument::REQUIRED)
@@ -36,6 +35,7 @@ class VerifyCommand extends Command
             ->addOption('deactivate', 'd', InputOption::VALUE_NONE, 'Deactivate user, require email (re)verification.');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

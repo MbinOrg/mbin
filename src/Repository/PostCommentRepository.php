@@ -11,7 +11,12 @@ namespace App\Repository;
 use App\Entity\Contracts\VisibilityInterface;
 use App\Entity\HashtagBlock;
 use App\Entity\HashtagLink;
+use App\Entity\HashtagSubscription;
 use App\Entity\Image;
+use App\Entity\InstanceBlock;
+use App\Entity\Magazine;
+use App\Entity\MagazineBlock;
+use App\Entity\MagazineSubscription;
 use App\Entity\Post;
 use App\Entity\PostComment;
 use App\Entity\User;
@@ -47,10 +52,10 @@ class PostCommentRepository extends ServiceEntityRepository
         parent::__construct($registry, PostComment::class);
     }
 
-    public function findByCriteria(PostCommentPageView $criteria, ?User $loggedInUser = null)
+    public function findByCriteria(PostCommentPageView $criteria, ?User $loggedInUser = null): Pagerfanta
     {
         //        return $this->createQueryBuilder('pc')
-        //            ->orderBy('pc.createdAt', 'DESC')
+        //            ->orderBy('pc.createdAt', \SortDirection::Descending)
         //            ->setMaxResults(10)
         //            ->getQuery()
         //            ->getResult();
@@ -71,7 +76,7 @@ class PostCommentRepository extends ServiceEntityRepository
         return $pagerfanta;
     }
 
-    private function getCommentQueryBuilder(Criteria $criteria, ?User $user): QueryBuilder
+    private function getCommentQueryBuilder(PostCommentPageView $criteria, ?User $user): QueryBuilder
     {
         $user = $user ?? $this->security->getUser();
 
@@ -132,7 +137,7 @@ class PostCommentRepository extends ServiceEntityRepository
         $qb->andWhere($qb->expr()->not($qb->expr()->exists($dql)));
     }
 
-    private function filter(QueryBuilder $qb, Criteria $criteria, ?User $user): void
+    private function filter(QueryBuilder $qb, PostCommentPageView $criteria, ?User $user): void
     {
         if ($criteria->post) {
             $qb->andWhere('c.post = :post')
@@ -161,16 +166,64 @@ class PostCommentRepository extends ServiceEntityRepository
                 ->setParameter('tag', $criteria->tag);
         }
 
+        if ($user && $criteria->subscribed) {
+            $qb->andWhere(
+                'c.magazine IN (SELECT IDENTITY(ms.magazine) FROM '.MagazineSubscription::class.' ms WHERE ms.user = :follower)
+                OR
+                c.user IN (SELECT IDENTITY(uf.following) FROM '.UserFollow::class.' uf WHERE uf.follower = :follower)
+                OR
+                c.user = :follower
+                OR
+                EXISTS (SELECT 1 FROM '.HashtagSubscription::class.' hs INNER JOIN '.HashtagLink::class.' hsl ON hs.hashtag = hsl.hashtag WHERE hsl.postComment = c AND hs.user = :follower)'
+            );
+            $qb->setParameter('follower', $user);
+        }
+
         if ($user && !$criteria->moderated) {
             $qb->andWhere(
                 'c.user NOT IN (SELECT IDENTITY(ub.blocked) FROM '.UserBlock::class.' ub WHERE ub.blocker = :blocker)'
             );
 
             $qb->andWhere(
-                'NOT EXISTS ('
-                    .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hl ON hb.hashtag = hl.hashtag '
-                    .'WHERE hl.postComment = c AND hb.user = :blocker'
-                .')'
+                'c.magazine NOT IN (SELECT IDENTITY(mb.magazine) FROM '.MagazineBlock::class.' mb WHERE mb.user = :blocker)'
+            );
+
+            if (!$criteria->magazine) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = c.magazine AND ib1.user = :blocker'
+                    .') OR c.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = c.magazine AND ib1.user = :blocker AND ibm.id != '.$criteria->magazine->getId()
+                    .') OR c.user = :blocker'
+                );
+            }
+            if (!$criteria->user) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = c.user AND ib2.user = :blocker'
+                    .') OR c.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = c.user AND ib2.user = :blocker AND ibu.id != '.$criteria->user->getId()
+                    .') OR c.user = :blocker'
+                );
+            }
+
+            $qb->andWhere(
+                '(NOT EXISTS ('
+                .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hbl ON hb.hashtag = hbl.hashtag '
+                .'WHERE hbl.postComment = c AND hb.user = :blocker'
+                .') OR c.user = :blocker)'
             );
 
             $qb->setParameter('blocker', $user);
@@ -183,23 +236,23 @@ class PostCommentRepository extends ServiceEntityRepository
         switch ($criteria->sortOption) {
             case Criteria::SORT_HOT:
             case Criteria::SORT_TOP:
-                $qb->orderBy('c.upVotes + c.favouriteCount', 'DESC');
+                $qb->orderBy('c.upVotes + c.favouriteCount', \SortDirection::Descending);
                 break;
             case Criteria::SORT_ACTIVE:
-                $qb->orderBy('c.lastActive', 'DESC');
+                $qb->orderBy('c.lastActive', \SortDirection::Descending);
                 break;
             case Criteria::SORT_NEW:
-                $qb->orderBy('c.createdAt', 'DESC');
+                $qb->orderBy('c.createdAt', \SortDirection::Descending);
                 break;
             case Criteria::SORT_OLD:
-                $qb->orderBy('c.createdAt', 'ASC');
+                $qb->orderBy('c.createdAt', \SortDirection::Ascending);
                 break;
             default:
-                $qb->addOrderBy('c.lastActive', 'DESC');
+                $qb->addOrderBy('c.lastActive', \SortDirection::Descending);
         }
 
-        $qb->addOrderBy('c.createdAt', 'DESC');
-        $qb->addOrderBy('c.id', 'DESC');
+        $qb->addOrderBy('c.createdAt', \SortDirection::Descending);
+        $qb->addOrderBy('c.id', \SortDirection::Descending);
     }
 
     private function filterWords(QueryBuilder $qb, User $user): QueryBuilder
@@ -246,11 +299,15 @@ class PostCommentRepository extends ServiceEntityRepository
 
     public function hydrateChildren(PostComment ...$comments): void
     {
-        $children = $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder('c')
             ->andWhere('c.root IN (:ids)')
-            ->setParameter('ids', $comments)
-            ->getQuery()->getResult();
+            ->setParameter('ids', $comments);
 
+        $criteria = new PostCommentPageView(1, $this->security);
+        $criteria->onlyParents = false;
+        $this->filter($qb, $criteria, $this->security->getUser());
+
+        $children = $qb->getQuery()->getResult();
         $this->hydrate(...$children);
     }
 

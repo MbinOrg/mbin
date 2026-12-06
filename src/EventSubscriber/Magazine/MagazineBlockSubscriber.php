@@ -15,6 +15,7 @@ class MagazineBlockSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [MagazineBlockedEvent::class => 'handleMagazineBlockedEvent'];

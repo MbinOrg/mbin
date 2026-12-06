@@ -18,7 +18,6 @@ use App\Markdown\CommonMark\Node\CommunityLink;
 use App\Markdown\CommonMark\Node\MentionLink;
 use App\Markdown\CommonMark\Node\RoutedMentionLink;
 use App\Markdown\CommonMark\Node\TagLink;
-use App\Markdown\CommonMark\Node\UnresolvableLink;
 use App\Markdown\MarkdownConverter;
 use App\Markdown\RenderTarget;
 use App\Repository\ApActivityRepository;
@@ -27,7 +26,7 @@ use App\Repository\MagazineRepository;
 use App\Repository\UserRepository;
 use App\Service\ImageManager;
 use App\Service\SettingsManager;
-use App\Utils\Embed;
+use App\Utils\UrlUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Node\Inline\Text;
@@ -36,7 +35,6 @@ use League\CommonMark\Node\StringContainerInterface;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
 use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
-use League\CommonMark\Util\RegexHelper;
 use League\Config\ConfigurationAwareInterface;
 use League\Config\ConfigurationInterface;
 use Psr\Log\LoggerInterface;
@@ -49,7 +47,6 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
     private ConfigurationInterface $config;
 
     public function __construct(
-        private readonly Embed $embed,
         private readonly EmbedRepository $embedRepository,
         private readonly SettingsManager $settingsManager,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -63,6 +60,7 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
     ) {
     }
 
+    #[\Override]
     public function setConfiguration(ConfigurationInterface $configuration): void
     {
         $this->config = $configuration;
@@ -114,6 +112,7 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
         return null;
     }
 
+    #[\Override]
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): HtmlElement|string
     {
         /* @var Link $node */
@@ -122,6 +121,7 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
         $renderTarget = $this->getRenderTarget();
         $isApRequest = RenderTarget::ActivityPub === $renderTarget;
         if (!$isApRequest && $node instanceof MentionLink && $this->isExistingMentionType($node)) {
+            /** @var CommunityLink|ActivityPubMentionLink|RoutedMentionLink $node */
             $this->logger->debug("Got node of class {c}: username: '{k}', title: '{t}', type: '{ty}', url: '{url}'", [
                 'c' => \get_class($node),
                 'k' => $node->getKbinUsername(),
@@ -139,27 +139,43 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
             ]);
         }
 
-        // skip rendering links inside the label (not allowed)
+        // skip rendering links inside the label (not allowed) and skip potentially harmful elements
         $childContent = null;
         if ($node->hasChildren()) {
             $cnodes = [];
             foreach ($node->children() as $n) {
-                if (
-                    ($n instanceof Link && $n instanceof StringContainerInterface)
-                    || $n instanceof UnresolvableLink
-                ) {
-                    $cnodes[] = new Text($n->getLiteral());
-                } else {
-                    $cnodes[] = $n;
-                }
                 $this->logger->debug('child node type {t}', ['t' => \get_class($n)]);
+
+                // try searching for the first StringContainerInterface child as only such can be converted to a literal
+                if (!$n instanceof StringContainerInterface) {
+                    $c = $n->firstChild();
+                    for ($depth = 0; $depth < 4; ++$depth) {
+                        if (null === $c || $c instanceof StringContainerInterface) {
+                            break;
+                        }
+                        $c = $c->firstChild();
+                    }
+                    if (null !== $c) {
+                        $n = $c;
+                    }
+                }
+
+                if ($n instanceof StringContainerInterface) {
+                    if (!EmbedElement::checkForbiddenDescendantNodes($n, true)) {
+                        $cnodes[] = new Text($n->getLiteral());
+                    } else {
+                        $cnodes[] = $n;
+                    }
+                } else {
+                    $cnodes[] = new Text('_'.new \ReflectionClass($n)->getShortName().'_');
+                }
             }
             $childContent = $childRenderer->renderNodes($cnodes);
         }
 
         $url = $node->getUrl();
         $apLink = null;
-        if (filter_var($url, FILTER_VALIDATE_URL)) {
+        if (UrlUtils::checkValidUrl($url, true)) {
             $apActivity = null;
             try {
                 $apActivity = $this->activityRepository->findByObjectId($url);
@@ -195,9 +211,9 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
             RoutedMentionLink::class => $this->generateUrlForRoute($node, $renderTarget),
             default => $apLink ?? $node->getUrl(),
         };
-        $title = $childContent ?? $url;
+        $title = $childContent ?? htmlspecialchars($url);
 
-        if (RegexHelper::isLinkPotentiallyUnsafe($url)) {
+        if (!UrlUtils::checkValidUrl($url)) {
             return new HtmlElement(
                 'span',
                 ['class' => 'unsafe-link'],
@@ -331,7 +347,7 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
             $embed = $entity->hasEmbed;
         }
 
-        return (bool) $embed;
+        return $embed;
     }
 
     private function isMentionType(Link $link): bool

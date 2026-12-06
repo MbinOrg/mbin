@@ -25,6 +25,7 @@ class RemoveAccountsMarkedForDeletion extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $users = $this->userManager->getUsersMarkedForDeletionBefore();

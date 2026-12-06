@@ -34,6 +34,7 @@ class HashtagResponseDto implements \JsonSerializable
         return $toReturn;
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         return [

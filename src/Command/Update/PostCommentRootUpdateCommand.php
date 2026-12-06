@@ -25,6 +25,7 @@ class PostCommentRootUpdateCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $queryBuilder = $this->repository->createQueryBuilder('c')
@@ -32,7 +33,7 @@ class PostCommentRootUpdateCommand extends Command
             ->where('c.parent IS NOT NULL')
             ->andWhere('c.root IS NULL')
             ->andWhere('c.updateMark = false')
-            ->orderBy('c.id', 'ASC')
+            ->orderBy('c.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 

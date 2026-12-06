@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Markdown\CommonMark;
 
-use App\Markdown\CommonMark\Node\UnresolvableLink;
 use App\Markdown\MarkdownConverter;
 use App\Markdown\RenderTarget;
+use App\Utils\UrlUtils;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Node\Inline\Newline;
@@ -24,6 +24,7 @@ final class ExternalImagesRenderer implements NodeRendererInterface, Configurati
 {
     private ConfigurationInterface $config;
 
+    #[\Override]
     public function setConfiguration(ConfigurationInterface $configuration): void
     {
         $this->config = $configuration;
@@ -32,10 +33,12 @@ final class ExternalImagesRenderer implements NodeRendererInterface, Configurati
     /**
      * @param Image $node
      */
+    #[\Override]
     public function render(
         Node $node,
         ChildNodeRendererInterface $childRenderer,
     ): HtmlElement {
+        /** @var Image $node */
         Image::assertInstanceOf($node);
 
         $renderTarget = $this->config->get('kbin')[MarkdownConverter::RENDER_TARGET];
@@ -43,33 +46,52 @@ final class ExternalImagesRenderer implements NodeRendererInterface, Configurati
         $url = $node->getUrl();
         $label = null;
 
-        if (RenderTarget::Page === $renderTarget) {
-            // skip rendering links inside the label (not allowed)
-            if ($node->hasChildren()) {
-                $cnodes = [];
-                foreach ($node->children() as $n) {
-                    if (
-                        ($n instanceof Link && $n instanceof StringContainerInterface)
-                        || $n instanceof UnresolvableLink
-                    ) {
-                        $cnodes[] = new Text($n->getLiteral());
-                    } else {
-                        $cnodes[] = $n;
-                    }
-                }
-                $label = $childRenderer->renderNodes($cnodes);
-            }
+        if (!UrlUtils::checkValidUrl($url, true)) {
+            return EmbedElement::buildDestructed(htmlspecialchars($url), htmlspecialchars($this->getAltText($node)));
+        }
 
+        if (RenderTarget::Page === $renderTarget) {
             // self destructs rendering if parent is a link
             // because while commonmark permits putting image inside link label,
             // html does not allow nested interactive contents inside <a>
             // see: https://spec.commonmark.org/0.30/#example-516
             // and: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#technical_summary
             if ($node->parent() && $node->parent() instanceof Link) {
-                return EmbedElement::buildDestructed($node->getUrl(), $this->getAltText($node));
+                return EmbedElement::buildDestructed(htmlspecialchars($url), htmlspecialchars($this->getAltText($node)));
             }
 
-            return EmbedElement::buildEmbed($url, $label ?? $url);
+            // skip rendering links inside the label (not allowed) and skip potentially harmful elements
+            if ($node->hasChildren()) {
+                $cnodes = [];
+                foreach ($node->children() as $n) {
+                    // try searching for the first StringContainerInterface child as only such can be converted to a literal
+                    if (!$n instanceof StringContainerInterface) {
+                        $c = $n->firstChild();
+                        for ($depth = 0; $depth < 4; ++$depth) {
+                            if (null === $c || $c instanceof StringContainerInterface) {
+                                break;
+                            }
+                            $c = $c->firstChild();
+                        }
+                        if (null !== $c) {
+                            $n = $c;
+                        }
+                    }
+
+                    if ($n instanceof StringContainerInterface) {
+                        if (!EmbedElement::checkForbiddenDescendantNodes($n, true)) {
+                            $cnodes[] = new Text($n->getLiteral());
+                        } else {
+                            $cnodes[] = $n;
+                        }
+                    } else {
+                        $cnodes[] = new Text('_'.new \ReflectionClass($n)->getShortName().'_');
+                    }
+                }
+                $label = $childRenderer->renderNodes($cnodes);
+            }
+
+            return EmbedElement::buildEmbed($url, $label ?? htmlspecialchars($url));
         }
 
         return new HtmlElement(

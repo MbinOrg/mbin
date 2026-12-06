@@ -13,10 +13,10 @@ use Symfony\Contracts\Service\Attribute\Required;
 
 abstract class TagBaseApi extends BaseApi
 {
-    private readonly HashtagFactory $factory;
+    private HashtagFactory $factory;
 
-    protected readonly TagManager $tagManager;
-    protected readonly TagRepository $tagRepository;
+    protected private(set) TagManager $tagManager;
+    protected private(set) TagRepository $tagRepository;
 
     #[Required]
     public function setTagRepository(TagRepository $tagRepository): void

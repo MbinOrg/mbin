@@ -28,6 +28,7 @@ use App\Entity\Post;
 use App\Entity\PostComment;
 use App\Entity\Site;
 use App\Entity\User;
+use App\Enums\EUserType;
 use App\Service\UserManager;
 use League\Bundle\OAuth2ServerBundle\Manager\ClientManagerInterface;
 use League\Bundle\OAuth2ServerBundle\ValueObject\Grant;
@@ -35,6 +36,8 @@ use League\Bundle\OAuth2ServerBundle\ValueObject\RedirectUri;
 use League\Bundle\OAuth2ServerBundle\ValueObject\Scope;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
+use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function PHPUnit\Framework\assertNotNull;
@@ -85,7 +88,7 @@ trait FactoryTrait
         ];
     }
 
-    private function createUser(string $username, ?string $email = null, ?string $password = null, string $type = 'Person', $active = true, $hideAdult = true, $about = null, $addImage = true): User
+    private function createUser(string $username, ?string $email = null, ?string $password = null, EUserType $type = EUserType::Person, $active = true, $hideAdult = true, $about = null, $addImage = true): User
     {
         $user = new User($email ?: $username.'@example.com', $username, $password ?: 'secret', $type);
 
@@ -136,8 +139,10 @@ trait FactoryTrait
     {
         /** @var ClientManagerInterface $manager */
         $manager = self::getContainer()->get(ClientManagerInterface::class);
+        /** @var PasswordHasherInterface $hasher */
+        $hasher = new NativePasswordHasher();
 
-        $client = new Client('/kbin Test Client', 'testclient', 'testsecret');
+        $client = new Client('/kbin Test Client', 'testclient', $hasher->hash('testsecret'));
         $client->setDescription('An OAuth2 client for testing purposes');
         $client->setContactEmail('test@kbin.test');
         $client->setScopes(...array_map(fn (string $scope) => new Scope($scope), OAuth2ClientDto::AVAILABLE_SCOPES));
@@ -166,11 +171,12 @@ trait FactoryTrait
     {
         /** @var ClientManagerInterface $clientManager */
         $clientManager = self::getContainer()->get(ClientManagerInterface::class);
-
         /** @var UserManager $userManager */
         $userManager = self::getContainer()->get(UserManager::class);
+        /** @var PasswordHasherInterface $hasher */
+        $hasher = new NativePasswordHasher();
 
-        $client = new Client('/kbin Test Client', 'testclient', 'testsecret');
+        $client = new Client('/kbin Test Client', 'testclient', $hasher->hash('testsecret'));
 
         $userDto = new UserDto();
         $userDto->username = 'test_bot';

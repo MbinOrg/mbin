@@ -12,13 +12,15 @@ use App\Entity\Traits\CreatedAtTrait;
 use App\Entity\Traits\VisibilityTrait;
 use App\Enums\EApplicationStatus;
 use App\Enums\EDirectMessageSettings;
+use App\Enums\EFrontContentOptions;
 use App\Enums\ESortOptions;
+use App\Enums\EUserType;
 use App\Repository\UserRepository;
 use App\Service\ActivityPub\ApHttpClientInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
+use Doctrine\Common\Collections\ReadableCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
@@ -112,14 +114,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     public string $homepage = self::HOMEPAGE_ALL;
     #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
     public bool $showBoostsOfFollowing = false;
-    #[Column(type: 'enumSortOptions', nullable: false, options: ['default' => ESortOptions::Hot->value])]
-    public string $frontDefaultSort = ESortOptions::Hot->value;
-    #[Column(type: 'enumFrontContentOptions', nullable: true)]
-    public ?string $frontDefaultContent = null;
-    #[Column(type: 'enumSortOptions', nullable: false, options: ['default' => ESortOptions::Hot->value])]
-    public string $commentDefaultSort = ESortOptions::Hot->value;
-    #[Column(type: 'enumDirectMessageSettings', nullable: false, options: ['default' => EDirectMessageSettings::Everyone->value])]
-    public string $directMessageSetting = EDirectMessageSettings::Everyone->value;
+    #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
+    public bool $showCommentsOfSubscribedHashtags = false;
+    #[Column(type: 'enum', enumType: ESortOptions::class, nullable: false, options: ['default' => ESortOptions::Hot])]
+    public ESortOptions $frontDefaultSort = ESortOptions::Hot;
+    #[Column(type: 'enum', enumType: EFrontContentOptions::class, nullable: true)]
+    public ?EFrontContentOptions $frontDefaultContent = null;
+    #[Column(type: 'enum', enumType: ESortOptions::class, nullable: false, options: ['default' => ESortOptions::Hot])]
+    public ESortOptions $commentDefaultSort = ESortOptions::Hot;
+    #[Column(type: 'enum', enumType: EDirectMessageSettings::class, nullable: false, options: ['default' => EDirectMessageSettings::Everyone])]
+    public EDirectMessageSettings $directMessageSetting = EDirectMessageSettings::Everyone;
     #[Column(type: 'text', nullable: true)]
     public ?string $about = null;
     #[Column(type: 'datetimetz')]
@@ -217,37 +221,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     #[OneToMany(mappedBy: 'user', targetEntity: HashtagSubscription::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     public Collection $subscribedHashtags;
     #[OneToMany(mappedBy: 'follower', targetEntity: UserFollow::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $follows;
     #[OneToMany(mappedBy: 'following', targetEntity: UserFollow::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $followers;
     #[OneToMany(mappedBy: 'blocker', targetEntity: UserBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $blocks;
     #[OneToMany(mappedBy: 'blocked', targetEntity: UserBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public ?Collection $blockers;
     #[OneToMany(mappedBy: 'user', targetEntity: MagazineBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $blockedMagazines;
     #[OneToMany(mappedBy: 'user', targetEntity: DomainBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $blockedDomains;
+    #[OneToMany(mappedBy: 'user', targetEntity: InstanceBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    public Collection $blockedInstances;
     #[OneToMany(mappedBy: 'user', targetEntity: HashtagBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[OrderBy(['createdAt' => 'DESC'])]
     public Collection $blockedHashtags;
     #[OneToMany(mappedBy: 'reporting', targetEntity: Report::class, cascade: ['persist'], fetch: 'EXTRA_LAZY')]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $reports;
     #[OneToMany(mappedBy: 'user', targetEntity: Favourite::class, cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $favourites;
     #[OneToMany(mappedBy: 'reported', targetEntity: Report::class, cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $violations;
     #[OneToMany(mappedBy: 'user', targetEntity: Notification::class, cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
-    #[OrderBy(['createdAt' => 'DESC'])]
+    #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $notifications;
     #[OneToMany(mappedBy: 'user', targetEntity: UserPushSubscription::class, fetch: 'EXTRA_LAZY')]
     public Collection $pushSubscriptions;
@@ -267,8 +273,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     private array $totpBackupCodes = [];
     #[OneToMany(mappedBy: 'user', targetEntity: OAuth2UserConsent::class, orphanRemoval: true)]
     private Collection $oAuth2UserConsents;
-    #[Column(type: 'string', nullable: false, options: ['default' => self::USER_TYPE_PERSON])]
-    public string $type;
+    #[Column(type: 'enum', enumType: EUserType::class, nullable: false, options: ['default' => EUserType::Person])]
+    public EUserType $type = EUserType::Person;
 
     #[Column(type: 'text', nullable: true)]
     public ?string $applicationText;
@@ -280,14 +286,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     #[Column(type: 'text', nullable: true, insertable: false, updatable: false, options: ['default' => null])]
     private ?string $aboutTs;
 
-    #[Column(type: 'enumApplicationStatus', nullable: false, options: ['default' => EApplicationStatus::Approved->value])]
-    private string $applicationStatus;
+    #[Column(type: 'enum', enumType: EApplicationStatus::class, nullable: false, options: ['default' => EApplicationStatus::Approved])]
+    private EApplicationStatus $applicationStatus = EApplicationStatus::Approved;
 
     public function __construct(
         string $email,
         string $username,
         string $password,
-        string $type,
+        EUserType $type,
         ?string $apProfileId = null,
         ?string $apId = null,
         EApplicationStatus $applicationStatus = EApplicationStatus::Approved,
@@ -319,6 +325,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->blockers = new ArrayCollection();
         $this->blockedMagazines = new ArrayCollection();
         $this->blockedDomains = new ArrayCollection();
+        $this->blockedInstances = new ArrayCollection();
         $this->blockedHashtags = new ArrayCollection();
         $this->reports = new ArrayCollection();
         $this->favourites = new ArrayCollection();
@@ -332,11 +339,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->filterLists = new ArrayCollection();
     }
 
+    #[\Override]
     public function getId(): int
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
@@ -379,6 +388,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         return $this;
     }
 
+    #[\Override]
     public function getPassword(): string
     {
         return (string) $this->password;
@@ -404,7 +414,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         //         $this->plainPassword = null;
     }
 
-    public function getModeratedMagazines(): Collection
+    public function getModeratedMagazines(): ReadableCollection
     {
         // Tokens
         $this->moderatorTokens->get(-1);
@@ -415,7 +425,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         // Magazines
         $magazines = $tokens->map(fn ($token) => $token->magazine);
         $criteria = Criteria::create()
-            ->orderBy(['lastActive' => Order::Descending]);
+            ->orderBy(['lastActive' => \SortDirection::Descending]);
 
         return $magazines->matching($criteria);
     }
@@ -470,7 +480,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     {
         if (!$this->subscriptions->contains($subscription)) {
             $this->subscriptions->add($subscription);
-            $subscription->setUser($this);
+            $subscription->user = $this;
         }
 
         return $this;
@@ -768,6 +778,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         return \in_array('ROLE_MODERATOR', $this->getRoles());
     }
 
+    #[\Override]
     public function getRoles(): array
     {
         $roles = $this->roles;
@@ -782,6 +793,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         return $this->isDeleted;
     }
 
+    #[\Override]
     public function getUserIdentifier(): string
     {
         return $this->username;
@@ -799,6 +811,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
      *
      * @see User::__serialize()
      */
+    #[\Override]
     public function isEqualTo(UserInterface $user): bool
     {
         $pa = PropertyAccess::createPropertyAccessor();
@@ -812,6 +825,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
             && ($theirTotpSecret === $this->totpSecret || $theirTotpSecret === hash('sha256', $this->totpSecret) || hash('sha256', $theirTotpSecret) === $this->totpSecret);
     }
 
+    #[\Override]
     public function getApName(): string
     {
         return $this->username;
@@ -894,16 +908,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->totpSecret = $totpSecret;
     }
 
+    #[\Override]
     public function isTotpAuthenticationEnabled(): bool
     {
         return (bool) $this->totpSecret;
     }
 
+    #[\Override]
     public function getTotpAuthenticationUsername(): string
     {
         return $this->username;
     }
 
+    #[\Override]
     public function getTotpAuthenticationConfiguration(): ?TotpConfigurationInterface
     {
         return new TotpConfiguration($this->totpSecret, TotpConfiguration::ALGORITHM_SHA1, 30, 6);
@@ -917,11 +934,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->totpBackupCodes = $codes;
     }
 
+    #[\Override]
     public function isBackupCode(string $code): bool
     {
         return \in_array($code, $this->totpBackupCodes);
     }
 
+    #[\Override]
     public function invalidateBackupCode(string $code): void
     {
         $this->totpBackupCodes = array_values(
@@ -931,6 +950,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         );
     }
 
+    #[\Override]
     public function softDelete(): void
     {
         $this->markedForDeletionAt = new \DateTime('now + 30days');
@@ -938,21 +958,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->isDeleted = true;
     }
 
+    #[\Override]
     public function isSoftDeleted(): bool
     {
         return self::VISIBILITY_SOFT_DELETED === $this->visibility;
     }
 
+    #[\Override]
     public function trash(): void
     {
         $this->visibility = self::VISIBILITY_TRASHED;
     }
 
+    #[\Override]
     public function isTrashed(): bool
     {
         return self::VISIBILITY_TRASHED === $this->visibility;
     }
 
+    #[\Override]
     public function restore(): void
     {
         $this->markedForDeletionAt = null;
@@ -1005,12 +1029,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
 
     public function getApplicationStatus(): EApplicationStatus
     {
-        return EApplicationStatus::getFromString($this->applicationStatus);
+        return $this->applicationStatus;
     }
 
     public function setApplicationStatus(EApplicationStatus $applicationStatus): void
     {
-        $this->applicationStatus = $applicationStatus->value;
+        $this->applicationStatus = $applicationStatus;
     }
 
     /**
@@ -1020,9 +1044,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
      */
     public function canReceiveDirectMessage(User $dmAuthor): bool
     {
-        if (EDirectMessageSettings::Everyone->value === $this->directMessageSetting) {
+        if (EDirectMessageSettings::Everyone === $this->directMessageSetting) {
             return true;
-        } elseif (EDirectMessageSettings::FollowersOnly->value === $this->directMessageSetting) {
+        } elseif (EDirectMessageSettings::FollowersOnly === $this->directMessageSetting) {
             $criteria = Criteria::create()->where(Criteria::expr()->eq('follower', $dmAuthor));
 
             return $this->followers->matching($criteria)->count() > 0;

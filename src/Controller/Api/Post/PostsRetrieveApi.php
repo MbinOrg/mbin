@@ -18,6 +18,7 @@ use App\Repository\ContentRepository;
 use App\Repository\Criteria;
 use App\Repository\PostRepository;
 use App\Schema\PaginationSchema;
+use App\Utils\Polyfills;
 use App\Utils\SqlHelpers;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
@@ -191,12 +192,12 @@ class PostsRetrieveApi extends PostsBaseApi
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
 
-        $criteria = new PostPageView((int) $request->getCurrentRequest()->get('p', 1), $security);
-        $criteria->sortOption = $request->getCurrentRequest()->get('sort', Criteria::SORT_HOT);
+        $criteria = new PostPageView((int) Polyfills::requestParam($request->getCurrentRequest(), 'p', 1), $security);
+        $criteria->sortOption = Polyfills::requestParam($request->getCurrentRequest(), 'sort', Criteria::SORT_HOT);
         $criteria->time = $criteria->resolveTime(
-            $request->getCurrentRequest()->get('time', Criteria::TIME_ALL)
+            Polyfills::requestParam($request->getCurrentRequest(), 'time', Criteria::TIME_ALL)
         );
-        $criteria->perPage = self::constrainPerPage($request->getCurrentRequest()->get('perPage', PostRepository::PER_PAGE));
+        $criteria->perPage = self::constrainPerPage(Polyfills::requestParam($request->getCurrentRequest(), 'perPage', PostRepository::PER_PAGE));
         $criteria->setFederation($federation ?? Criteria::AP_ALL);
 
         $this->handleLanguageCriteria($criteria);
@@ -442,6 +443,12 @@ class PostsRetrieveApi extends PostsBaseApi
         in: 'query',
         schema: new OA\Schema(type: 'string', default: Criteria::AP_ALL, enum: Criteria::AP_OPTIONS)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'post')]
     #[Security(name: 'oauth2', scopes: ['read'])]
     #[IsGranted('ROLE_OAUTH2_READ')]
@@ -456,8 +463,11 @@ class PostsRetrieveApi extends PostsBaseApi
         #[MapQueryParameter] ?string $sort,
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
+
+        $user = $this->getUserOrThrow();
 
         $criteria = new PostPageView($p ?? 1, $security);
         $criteria->sortOption = $sort ?? Criteria::SORT_HOT;
@@ -467,11 +477,11 @@ class PostsRetrieveApi extends PostsBaseApi
 
         $criteria->subscribed = true;
         $criteria->includeBoosts = Criteria::SORT_NEW === $criteria->sortOption;
+        $criteria->includeCommentsWithSubscribedHashtag = $includeCommentsWithSubscribedHashtag ?? $user->showCommentsOfSubscribedHashtags;
         $criteria->setContent(Criteria::CONTENT_MICROBLOG);
 
         $this->handleLanguageCriteria($criteria);
 
-        $user = $this->getUserOrThrow();
         $criteria->fetchCachedItems($sqlHelpers, $user);
 
         $posts = $repository->findByCriteria($criteria);

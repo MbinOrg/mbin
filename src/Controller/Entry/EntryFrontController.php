@@ -178,7 +178,7 @@ class EntryFrontController extends AbstractController
     private function createCriteria(string $content, Request $request, ?User $user): Criteria
     {
         if ('default' === $content) {
-            $content = $user?->frontDefaultContent ?? 'threads';
+            $content = $user?->frontDefaultContent?->value ?? 'threads';
         }
 
         if ('threads' === $content || 'combined' === $content) {
@@ -217,6 +217,7 @@ class EntryFrontController extends AbstractController
         }
 
         $criteria->includeBoosts = Criteria::SORT_NEW === $criteria->sortOption && $user->showBoostsOfFollowing;
+        $criteria->includeCommentsWithSubscribedHashtag = $user->showCommentsOfSubscribedHashtags;
 
         if (0 < \count($user->preferredLanguages)) {
             $criteria->languages = $user->preferredLanguages;

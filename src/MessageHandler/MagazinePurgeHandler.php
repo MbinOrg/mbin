@@ -47,6 +47,7 @@ class MagazinePurgeHandler extends MbinMessageHandler
         $this->workWrapper($message);
     }
 
+    #[\Override]
     public function doWork(MessageInterface $message): void
     {
         if (!($message instanceof MagazinePurgeMessage)) {
@@ -91,7 +92,7 @@ class MagazinePurgeHandler extends MbinMessageHandler
                 [
                     'magazine' => $this->magazine,
                 ],
-                ['id' => 'DESC'],
+                ['id' => \SortDirection::Descending],
                 $this->batchSize
             );
 
@@ -113,7 +114,7 @@ class MagazinePurgeHandler extends MbinMessageHandler
                 [
                     'magazine' => $this->magazine,
                 ],
-                ['id' => 'DESC'],
+                ['id' => \SortDirection::Descending],
                 $this->batchSize
             );
 
@@ -135,7 +136,7 @@ class MagazinePurgeHandler extends MbinMessageHandler
                 [
                     'magazine' => $this->magazine,
                 ],
-                ['id' => 'DESC'],
+                ['id' => \SortDirection::Descending],
                 $this->batchSize
             );
 
@@ -156,7 +157,7 @@ class MagazinePurgeHandler extends MbinMessageHandler
                 [
                     'magazine' => $this->magazine,
                 ],
-                ['id' => 'DESC'],
+                ['id' => \SortDirection::Descending],
                 $this->batchSize
             );
 

@@ -30,6 +30,7 @@ class UserCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('username', InputArgument::REQUIRED)
@@ -41,6 +42,7 @@ class UserCommand extends Command
             ->addOption('moderator', null, InputOption::VALUE_NONE, 'Grant global moderator privileges');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

@@ -29,6 +29,7 @@ class SubMagazineCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -37,6 +38,7 @@ class SubMagazineCommand extends Command
             ->addOption('unsub', 'u', InputOption::VALUE_NONE, 'Unsubscribe magazine.');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

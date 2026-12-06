@@ -156,6 +156,27 @@ class PostFrontControllerTest extends WebTestCase
         }
     }
 
+    public function testHashtagBlock(): void
+    {
+        $user = $this->getUserByUsername('JaneDoe');
+        $otherUser = $this->getUserByUsername('JohnDoe');
+        $magazine = $this->getMagazineByName('testHashtagBlock', $otherUser);
+        $tag = $this->getHashtag('test');
+
+        $this->createPost('#test post 1', $magazine, $user);
+        $this->createPost('#test post 2', $magazine, $otherUser);
+
+        $this->tagManager->block($user, $tag);
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/m/testHashtagBlock/microblog');
+
+        $this->assertAnySelectorTextContains('.post header', 'JaneDoe');
+        $this->assertAnySelectorTextContains('.post .content', 'test post 1');
+        $this->assertAnySelectorTextNotContains('.post header', 'JohnDoe');
+        $this->assertAnySelectorTextNotContains('.post .content', 'test post 2');
+    }
+
     public function testCustomDefaultSort(): void
     {
         $older = $this->createPost('Older entry');
@@ -167,7 +188,7 @@ class PostFrontControllerTest extends WebTestCase
         self::assertGreaterThan($older->getRanking(), $newer->getRanking());
 
         $user = $this->getUserByUsername('user');
-        $user->frontDefaultSort = ESortOptions::Newest->value;
+        $user->frontDefaultSort = ESortOptions::Newest;
         $this->entityManager->flush();
 
         $this->client->loginUser($user);
@@ -186,7 +207,7 @@ class PostFrontControllerTest extends WebTestCase
         $secondId = $secondNode->attributes->getNamedItem('id')->nodeValue;
         self::assertEquals("post-{$older->getId()}", $secondId);
 
-        $user->frontDefaultSort = ESortOptions::Commented->value;
+        $user->frontDefaultSort = ESortOptions::Commented;
         $this->entityManager->flush();
 
         $crawler = $this->client->request('GET', '/microblog');

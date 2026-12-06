@@ -6,6 +6,7 @@ namespace App\Controller\Api\Combined;
 
 use App\Controller\Api\BaseApi;
 use App\Controller\Traits\PrivateContentTrait;
+use App\DTO\ContentBoostResponseDto;
 use App\DTO\ContentResponseDto;
 use App\Entity\Entry;
 use App\Entity\EntryComment;
@@ -129,6 +130,12 @@ class CombinedRetrieveApi extends BaseApi
         in: 'query',
         schema: new OA\Schema(type: 'boolean', default: false)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included; requires includeBoosts to be true',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'combined')]
     public function collection(
         RateLimiterFactoryInterface $apiReadLimiter,
@@ -142,9 +149,10 @@ class CombinedRetrieveApi extends BaseApi
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
         #[MapQueryParameter] ?bool $includeBoosts,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
-        $criteria = $this->getCriteria(null, $p, $security, $sort, $time, $federation, $includeBoosts, $perPage, $sqlHelpers, null);
+        $criteria = $this->getCriteria(null, $p, $security, $sort, $time, $federation, $includeBoosts, $includeCommentsWithSubscribedHashtag, $perPage, $sqlHelpers, null);
 
         $content = $contentRepository->findByCriteria($criteria);
 
@@ -248,6 +256,12 @@ class CombinedRetrieveApi extends BaseApi
         in: 'query',
         schema: new OA\Schema(type: 'boolean', default: false)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included; requires includeBoosts to be true',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'combined')]
     #[\Nelmio\ApiDocBundle\Attribute\Security(name: 'oauth2', scopes: ['read'])]
     #[IsGranted('ROLE_OAUTH2_READ')]
@@ -264,9 +278,10 @@ class CombinedRetrieveApi extends BaseApi
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
         #[MapQueryParameter] ?bool $includeBoosts,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
-        $criteria = $this->getCriteria(null, $p, $security, $sort, $time, $federation, $includeBoosts, $perPage, $sqlHelpers, $collectionType);
+        $criteria = $this->getCriteria(null, $p, $security, $sort, $time, $federation, $includeBoosts, $includeCommentsWithSubscribedHashtag, $perPage, $sqlHelpers, $collectionType);
 
         $content = $contentRepository->findByCriteria($criteria);
 
@@ -370,6 +385,12 @@ class CombinedRetrieveApi extends BaseApi
         in: 'query',
         schema: new OA\Schema(type: 'boolean', default: false)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included; requires includeBoosts to be true',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'combined')]
     public function cursorCollection(
         RateLimiterFactoryInterface $apiReadLimiter,
@@ -383,10 +404,11 @@ class CombinedRetrieveApi extends BaseApi
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
         #[MapQueryParameter] ?bool $includeBoosts,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
         SqlHelpers $sqlHelpers,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
-        $criteria = $this->getCriteria(null, 1, $security, $sort, $time, $federation, $includeBoosts, $perPage, $sqlHelpers, null);
+        $criteria = $this->getCriteria(null, 1, $security, $sort, $time, $federation, $includeBoosts, $includeCommentsWithSubscribedHashtag, $perPage, $sqlHelpers, null);
         $currentCursor = $this->getCursor($contentRepository, $criteria->sortOption, $cursor);
         $currentCursor2 = $cursor2 ? $this->getCursor($contentRepository, Criteria::SORT_NEW, $cursor2) : null;
 
@@ -492,6 +514,12 @@ class CombinedRetrieveApi extends BaseApi
         in: 'query',
         schema: new OA\Schema(type: 'boolean', default: false)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included; requires includeBoosts to be true',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'combined')]
     #[\Nelmio\ApiDocBundle\Attribute\Security(name: 'oauth2', scopes: ['read'])]
     #[IsGranted('ROLE_OAUTH2_READ')]
@@ -508,10 +536,11 @@ class CombinedRetrieveApi extends BaseApi
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
         #[MapQueryParameter] ?bool $includeBoosts,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
         SqlHelpers $sqlHelpers,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
-        $criteria = $this->getCriteria(null, 1, $security, $sort, $time, $federation, $includeBoosts, $perPage, $sqlHelpers, $collectionType);
+        $criteria = $this->getCriteria(null, 1, $security, $sort, $time, $federation, $includeBoosts, $includeCommentsWithSubscribedHashtag, $perPage, $sqlHelpers, $collectionType);
         $currentCursor = $this->getCursor($contentRepository, $criteria->sortOption, $cursor);
         $currentCursor2 = $cursor2 ? $this->getCursor($contentRepository, Criteria::SORT_NEW, $cursor2) : null;
 
@@ -617,6 +646,12 @@ class CombinedRetrieveApi extends BaseApi
         in: 'query',
         schema: new OA\Schema(type: 'boolean', default: false)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included; requires includeBoosts to be true',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'combined')]
     public function magazineCollection(
         RateLimiterFactoryInterface $apiReadLimiter,
@@ -632,9 +667,10 @@ class CombinedRetrieveApi extends BaseApi
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
         #[MapQueryParameter] ?bool $includeBoosts,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
-        $criteria = $this->getCriteria($magazine, $p, $security, $sort, $time, $federation, $includeBoosts, $perPage, $sqlHelpers, null);
+        $criteria = $this->getCriteria($magazine, $p, $security, $sort, $time, $federation, $includeBoosts, $includeCommentsWithSubscribedHashtag, $perPage, $sqlHelpers, null);
 
         $content = $contentRepository->findByCriteria($criteria);
 
@@ -744,6 +780,12 @@ class CombinedRetrieveApi extends BaseApi
         in: 'query',
         schema: new OA\Schema(type: 'boolean', default: false)
     )]
+    #[OA\Parameter(
+        name: 'includeCommentsWithSubscribedHashtag',
+        description: 'if true then comments containing a subscribed hashtag will be included; requires includeBoosts to be true',
+        in: 'query',
+        schema: new OA\Schema(type: 'boolean', default: false)
+    )]
     #[OA\Tag(name: 'combined')]
     public function cursorMagazineCollection(
         RateLimiterFactoryInterface $apiReadLimiter,
@@ -759,10 +801,11 @@ class CombinedRetrieveApi extends BaseApi
         #[MapQueryParameter] ?string $time,
         #[MapQueryParameter] ?string $federation,
         #[MapQueryParameter] ?bool $includeBoosts,
+        #[MapQueryParameter] ?bool $includeCommentsWithSubscribedHashtag,
         SqlHelpers $sqlHelpers,
     ): JsonResponse {
         $headers = $this->rateLimit($apiReadLimiter, $anonymousApiReadLimiter);
-        $criteria = $this->getCriteria($magazine, 1, $security, $sort, $time, $federation, $includeBoosts, $perPage, $sqlHelpers, null);
+        $criteria = $this->getCriteria($magazine, 1, $security, $sort, $time, $federation, $includeBoosts, $includeCommentsWithSubscribedHashtag, $perPage, $sqlHelpers, null);
         $currentCursor = $this->getCursor($contentRepository, $criteria->sortOption, $cursor);
         $currentCursor2 = $cursor2 ? $this->getCursor($contentRepository, Criteria::SORT_NEW, $cursor2) : null;
 
@@ -771,7 +814,7 @@ class CombinedRetrieveApi extends BaseApi
         return $this->serializeContentCursored($content, $headers);
     }
 
-    private function getCriteria(?Magazine $magazine, ?int $p, Security $security, ?string $sort, ?string $time, ?string $federation, ?bool $includeBoosts, ?int $perPage, SqlHelpers $sqlHelpers, ?string $collectionType): ContentPageView
+    private function getCriteria(?Magazine $magazine, ?int $p, Security $security, ?string $sort, ?string $time, ?string $federation, ?bool $includeBoosts, ?bool $includeCommentsWithSubHashtag, ?int $perPage, SqlHelpers $sqlHelpers, ?string $collectionType): ContentPageView
     {
         $criteria = new ContentPageView($p ?? 1, $security);
         $criteria->sortOption = $sort ?? Criteria::SORT_HOT;
@@ -784,6 +827,7 @@ class CombinedRetrieveApi extends BaseApi
         $user = $security->getUser();
         if ($user instanceof User) {
             $criteria->includeBoosts = Criteria::SORT_NEW === $criteria->sortOption && ($includeBoosts ?? $user->showBoostsOfFollowing);
+            $criteria->includeCommentsWithSubscribedHashtag = $includeCommentsWithSubHashtag ?? $user->showCommentsOfSubscribedHashtags;
             $criteria->fetchCachedItems($sqlHelpers, $user);
         }
 
@@ -811,19 +855,7 @@ class CombinedRetrieveApi extends BaseApi
     {
         $result = [];
         foreach ($content as $item) {
-            if ($item instanceof Entry) {
-                $this->handlePrivateContent($item);
-                $result[] = new ContentResponseDto(entry: $this->serializeEntry($this->entryFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)));
-            } elseif ($item instanceof Post) {
-                $this->handlePrivateContent($item);
-                $result[] = new ContentResponseDto(post: $this->serializePost($this->postFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)));
-            } elseif ($item instanceof EntryComment) {
-                $this->handlePrivateContent($item);
-                $result[] = new ContentResponseDto(entryComment: $this->serializeEntryComment($this->entryCommentFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)));
-            } elseif ($item instanceof PostComment) {
-                $this->handlePrivateContent($item);
-                $result[] = new ContentResponseDto(postComment: $this->serializePostComment($this->postCommentFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)));
-            }
+            $result[] = $this->createContentResponse($item);
         }
 
         return new JsonResponse($this->serializePaginated($result, $content), headers: $headers);
@@ -833,16 +865,45 @@ class CombinedRetrieveApi extends BaseApi
     {
         $result = [];
         foreach ($content as $item) {
-            if ($item instanceof Entry) {
-                $this->handlePrivateContent($item);
-                $result[] = new ContentResponseDto(entry: $this->serializeEntry($this->entryFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)));
-            } elseif ($item instanceof Post) {
-                $this->handlePrivateContent($item);
-                $result[] = new ContentResponseDto(post: $this->serializePost($this->postFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)));
-            }
+            $result[] = $this->createContentResponse($item);
         }
 
         return new JsonResponse($this->serializeCursorPaginated($result, $content), headers: $headers);
+    }
+
+    private function createContentResponse(Entry|EntryComment|Post|PostComment $item): ContentResponseDto
+    {
+        $this->handlePrivateContent($item);
+
+        $boostedBy = null;
+        if (isset($item->extendedContentProperties['boostUsers'])) {
+            $boostedBy = array_map(
+                fn (array $boost): ContentBoostResponseDto => new ContentBoostResponseDto(
+                    $this->userFactory->createSmallDto($boost['user']),
+                    $boost['time'],
+                ),
+                $item->extendedContentProperties['boostUsers'],
+            );
+        }
+
+        return match (true) {
+            $item instanceof Entry => new ContentResponseDto(
+                entry: $this->serializeEntry($this->entryFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)),
+                boostedBy: $boostedBy,
+            ),
+            $item instanceof Post => new ContentResponseDto(
+                post: $this->serializePost($this->postFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)),
+                boostedBy: $boostedBy,
+            ),
+            $item instanceof EntryComment => new ContentResponseDto(
+                entryComment: $this->serializeEntryComment($this->entryCommentFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)),
+                boostedBy: $boostedBy,
+            ),
+            $item instanceof PostComment => new ContentResponseDto(
+                postComment: $this->serializePostComment($this->postCommentFactory->createDto($item), $this->tagLinkRepository->getTagsOfContent($item)),
+                boostedBy: $boostedBy,
+            ),
+        };
     }
 
     private function getCursor(ContentRepository $contentRepository, string $sortOption, ?string $cursor): int|\DateTime|\DateTimeImmutable

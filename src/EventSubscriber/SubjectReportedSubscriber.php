@@ -36,6 +36,7 @@ class SubjectReportedSubscriber implements EventSubscriberInterface
         $this->bus->dispatch(new FlagMessage($reportedEvent->report->getId()));
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

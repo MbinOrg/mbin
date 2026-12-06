@@ -16,6 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 #[AsCommand(
     name: 'mbin:images:refresh-meta',
@@ -25,6 +26,7 @@ class RefreshImageMetaDataCommand extends Command
 {
     public function __construct(
         private readonly ImageRepository $imageRepository,
+        #[Target('publicUploadsFilesystem')]
         private readonly FilesystemOperator $publicUploadsFilesystem,
         private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $entityManager,
@@ -32,12 +34,14 @@ class RefreshImageMetaDataCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addOption('batch-size', null, InputOption::VALUE_REQUIRED, 'The number of images to handle at once, the higher the number the faster the command, but it also takes more memory', '10000');
         $this->addOption('dry-run', null, InputOption::VALUE_NONE, 'Do a trial without removing any media');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

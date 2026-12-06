@@ -31,6 +31,7 @@ class RemoveRemoteMediaCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addOption('days', 'd', InputOption::VALUE_REQUIRED, 'Delete media that is older than x days, if you omit this parameter or set it to 0 it will remove all cached remote media');
@@ -38,6 +39,7 @@ class RemoveRemoteMediaCommand extends Command
         $this->addOption('dry-run', null, InputOption::VALUE_NONE, 'Do a trial without removing any media');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

@@ -16,10 +16,8 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\OneToMany;
-use Doctrine\ORM\Mapping\Table;
 
 #[Entity(repositoryClass: DomainRepository::class)]
-#[Table]
 #[ORM\UniqueConstraint(name: 'domain_name_idx', columns: ['name'])]
 class Domain
 {
@@ -72,19 +70,6 @@ class Domain
         return $this->id;
     }
 
-    public function removeEntry(DomainInterface $subject): self
-    {
-        if ($this->entries->removeElement($subject)) {
-            if ($subject->getDomain() === $this) {
-                $subject->setDomain(null);
-            }
-        }
-
-        $this->updateCounts();
-
-        return $this;
-    }
-
     public function subscribe(User $user): self
     {
         if (!$this->isSubscribed($user)) {
@@ -118,6 +103,7 @@ class Domain
         $subscription = $this->subscriptions->matching($criteria)->first();
 
         if ($this->subscriptions->removeElement($subscription)) {
+            /** @var DomainSubscription $subscription */
             if ($subscription->domain === $this) {
                 $subscription->domain = null;
             }

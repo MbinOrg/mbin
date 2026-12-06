@@ -14,6 +14,7 @@ class HashtagBlockSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [HashtagBlockChangedEvent::class => 'handleHashtagBlockChangedEvent'];

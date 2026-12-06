@@ -13,7 +13,10 @@ use App\Entity\DomainBlock;
 use App\Entity\DomainSubscription;
 use App\Entity\Entry;
 use App\Entity\EntryFavourite;
+use App\Entity\HashtagBlock;
 use App\Entity\HashtagLink;
+use App\Entity\HashtagSubscription;
+use App\Entity\InstanceBlock;
 use App\Entity\Magazine;
 use App\Entity\MagazineBlock;
 use App\Entity\MagazineSubscription;
@@ -64,9 +67,10 @@ class EntryRepository extends ServiceEntityRepository
         parent::__construct($registry, Entry::class);
     }
 
-    public function findByCriteria(EntryPageView|Criteria $criteria): Pagerfanta
+    public function findByCriteria(EntryPageView|Criteria $criteria, ?User $loggedInUser = null): Pagerfanta
     {
-        $pagerfanta = new Pagerfanta($this->adapterFactory->create($this->getEntryQueryBuilder($criteria)));
+        $user = $loggedInUser ?? $this->security->getUser();
+        $pagerfanta = new Pagerfanta($this->adapterFactory->create($this->getEntryQueryBuilder($criteria, $user)));
 
         try {
             $pagerfanta->setMaxPerPage($criteria->perPage ?? self::PER_PAGE);
@@ -81,10 +85,8 @@ class EntryRepository extends ServiceEntityRepository
         return $pagerfanta;
     }
 
-    private function getEntryQueryBuilder(EntryPageView $criteria): QueryBuilder
+    private function getEntryQueryBuilder(EntryPageView $criteria, ?User $user): QueryBuilder
     {
-        $user = $this->security->getUser();
-
         $qb = $this->createQueryBuilder('e')
             ->addSelect('e', 'm', 'u', 'd')
             ->where('e.visibility = :visibility')
@@ -110,7 +112,7 @@ class EntryRepository extends ServiceEntityRepository
 
         $this->addTimeClause($qb, $criteria);
         $this->addStickyClause($qb, $criteria);
-        $this->filter($qb, $criteria);
+        $this->filter($qb, $criteria, $user);
         $this->addBannedHashtagClause($qb);
 
         return $qb;
@@ -130,7 +132,7 @@ class EntryRepository extends ServiceEntityRepository
     {
         if ($criteria->stickiesFirst) {
             if (1 === $criteria->page) {
-                $qb->addOrderBy('e.sticky', 'DESC');
+                $qb->addOrderBy('e.sticky', \SortDirection::Descending);
             } else {
                 $qb->andWhere($qb->expr()->eq('e.sticky', 'false'));
             }
@@ -153,11 +155,8 @@ class EntryRepository extends ServiceEntityRepository
         );
     }
 
-    private function filter(QueryBuilder $qb, EntryPageView $criteria): QueryBuilder
+    private function filter(QueryBuilder $qb, EntryPageView $criteria, ?User $user): QueryBuilder
     {
-        /** @var User $user */
-        $user = $this->security->getUser();
-
         if (Criteria::AP_LOCAL === $criteria->federation) {
             $qb->andWhere('e.apId IS NULL');
         } elseif (Criteria::AP_FEDERATED === $criteria->federation) {
@@ -196,7 +195,7 @@ class EntryRepository extends ServiceEntityRepository
                 ->setParameter('languages', $criteria->languages, ArrayParameterType::STRING);
         }
 
-        if ($criteria->subscribed) {
+        if ($user && $criteria->subscribed) {
             $qb->andWhere(
                 'e.magazine IN (SELECT IDENTITY(ms.magazine) FROM '.MagazineSubscription::class.' ms WHERE ms.user = :user)
                 OR
@@ -204,23 +203,25 @@ class EntryRepository extends ServiceEntityRepository
                 OR
                 e.domain IN (SELECT IDENTITY(ds.domain) FROM '.DomainSubscription::class.' ds WHERE ds.user = :user)
                 OR
-                e.user = :user'
+                e.user = :user
+                OR
+                EXISTS (SELECT 1 FROM '.HashtagSubscription::class.' hs INNER JOIN '.HashtagLink::class.' hsl ON hs.hashtag = hsl.hashtag WHERE hsl.entry = e AND hs.user = :user)'
             )
-                ->setParameter('user', $this->security->getUser());
+                ->setParameter('user', $user);
         }
 
         if ($criteria->moderated) {
             $qb->andWhere(
                 'e.magazine IN (SELECT IDENTITY(mm.magazine) FROM '.Moderator::class.' mm WHERE mm.user = :user)'
             );
-            $qb->setParameter('user', $this->security->getUser());
+            $qb->setParameter('user', $user);
         }
 
         if ($criteria->favourite) {
             $qb->andWhere(
                 'e.id IN (SELECT IDENTITY(mf.entry) FROM '.EntryFavourite::class.' mf WHERE mf.user = :user)'
             );
-            $qb->setParameter('user', $this->security->getUser());
+            $qb->setParameter('user', $user);
         }
 
         if ($user && (!$criteria->magazine || !$criteria->magazine->userIsModerator($user)) && !$criteria->moderated) {
@@ -238,6 +239,44 @@ class EntryRepository extends ServiceEntityRepository
                 );
             }
 
+            if (!$criteria->magazine) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = e.magazine AND ib1.user = :blocker'
+                    .') OR e.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib1 INNER JOIN '.Magazine::class.' ibm ON ib1.instanceDomain = ibm.apDomain '
+                    .'WHERE ibm = e.magazine AND ib1.user = :blocker AND ibm.id != '.$criteria->magazine->getId()
+                    .') OR e.user = :blocker'
+                );
+            }
+            if (!$criteria->user) {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = e.user AND ib2.user = :blocker'
+                    .') OR e.user = :blocker'
+                );
+            } else {
+                $qb->andWhere(
+                    'NOT EXISTS ('
+                    .'SELECT 1 FROM '.InstanceBlock::class.' ib2 INNER JOIN '.User::class.' ibu ON ib2.instanceDomain = ibu.apDomain '
+                    .'WHERE ibu = e.user AND ib2.user = :blocker AND ibu.id != '.$criteria->user->getId()
+                    .') OR e.user = :blocker'
+                );
+            }
+
+            $qb->andWhere(
+                '(NOT EXISTS ('
+                .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hbl ON hb.hashtag = hbl.hashtag '
+                .'WHERE hbl.entry = e AND hb.user = :blocker'
+                .') OR e.user = :blocker)'
+            );
+
             $qb->setParameter('blocker', $user);
         }
 
@@ -249,22 +288,22 @@ class EntryRepository extends ServiceEntityRepository
 
         switch ($criteria->sortOption) {
             case Criteria::SORT_TOP:
-                $qb->addOrderBy('e.score', 'DESC');
+                $qb->addOrderBy('e.score', \SortDirection::Descending);
                 break;
             case Criteria::SORT_HOT:
-                $qb->addOrderBy('e.ranking', 'DESC');
+                $qb->addOrderBy('e.ranking', \SortDirection::Descending);
                 break;
             case Criteria::SORT_COMMENTED:
-                $qb->addOrderBy('e.commentCount', 'DESC');
+                $qb->addOrderBy('e.commentCount', \SortDirection::Descending);
                 break;
             case Criteria::SORT_ACTIVE:
-                $qb->addOrderBy('e.lastActive', 'DESC');
+                $qb->addOrderBy('e.lastActive', \SortDirection::Descending);
                 break;
             default:
         }
 
-        $qb->addOrderBy('e.createdAt', Criteria::SORT_OLD === $criteria->sortOption ? 'ASC' : 'DESC');
-        $qb->addOrderBy('e.id', 'DESC');
+        $qb->addOrderBy('e.createdAt', Criteria::SORT_OLD === $criteria->sortOption ? \SortDirection::Ascending : \SortDirection::Descending);
+        $qb->addOrderBy('e.id', \SortDirection::Descending);
 
         return $qb;
     }
@@ -343,7 +382,7 @@ class EntryRepository extends ServiceEntityRepository
             ->andWhere('e.user = :user')
             ->setParameter('visibility', VisibilityInterface::VISIBILITY_SOFT_DELETED)
             ->setParameter('user', $user)
-            ->orderBy('e.id', 'DESC')
+            ->orderBy('e.id', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
@@ -365,7 +404,7 @@ class EntryRepository extends ServiceEntityRepository
             ->join('e.user', 'u')
             ->join('e.hashtags', 'hl')
             ->join('hl.hashtag', 'h')
-            ->orderBy('e.createdAt', 'DESC')
+            ->orderBy('e.createdAt', \SortDirection::Descending)
             ->setParameter('visibility', VisibilityInterface::VISIBILITY_VISIBLE)
             ->setParameter('tag', $tag)
             ->setMaxResults($limit);
@@ -394,7 +433,7 @@ class EntryRepository extends ServiceEntityRepository
             ->andWhere('e.isAdult = false')
             ->join('e.magazine', 'm')
             ->join('e.user', 'u')
-            ->orderBy('e.createdAt', 'DESC')
+            ->orderBy('e.createdAt', \SortDirection::Descending)
             ->setParameter('name', "%{$name}%")
             ->setParameter('title', "%{$name}%")
             ->setParameter('visibility', VisibilityInterface::VISIBILITY_VISIBLE)
@@ -439,7 +478,7 @@ class EntryRepository extends ServiceEntityRepository
 
         return $qb->join('e.magazine', 'm')
             ->join('e.user', 'u')
-            ->orderBy('e.createdAt', 'DESC')
+            ->orderBy('e.createdAt', \SortDirection::Descending)
             ->setParameter('visibility', VisibilityInterface::VISIBILITY_VISIBLE)
             ->setMaxResults($limit)
             ->getQuery()
@@ -521,7 +560,7 @@ class EntryRepository extends ServiceEntityRepository
             ->innerJoin('e.magazine', 'm')
             ->setParameter('id', $entry->getId())
             ->setParameter('visibility', VisibilityInterface::VISIBILITY_VISIBLE)
-            ->orderBy('e.createdAt', 'DESC')
+            ->orderBy('e.createdAt', \SortDirection::Descending)
             ->setMaxResults(5);
 
         return $qb->getQuery()->getResult();

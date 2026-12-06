@@ -34,6 +34,7 @@ class UserRotatePrivateKeys extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('username', InputArgument::OPTIONAL)
@@ -41,6 +42,7 @@ class UserRotatePrivateKeys extends Command
             ->addOption('revert', 'r', description: 'revert a previous rotation of private keys');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

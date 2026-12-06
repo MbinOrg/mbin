@@ -8,12 +8,13 @@ use App\Entity\Contracts\VisibilityInterface;
 use App\Entity\Entry;
 use App\Entity\Post;
 use App\Entity\User;
+use App\Factory\ExtendedContentPopulationTransformerFactory;
 use App\Pagination\Cursor\CursorPagination;
 use App\Pagination\Cursor\CursorPaginationInterface;
 use App\Pagination\Cursor\NativeQueryCursorAdapter;
 use App\Pagination\NativeQueryAdapter;
 use App\Pagination\Pagerfanta;
-use App\Pagination\Transformation\ContentPopulationTransformer;
+use App\Service\SettingsManager;
 use App\Utils\SqlHelpers;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,7 +31,8 @@ class ContentRepository
     public function __construct(
         private readonly Security $security,
         private readonly EntityManagerInterface $entityManager,
-        private readonly ContentPopulationTransformer $contentPopulationTransformer,
+        private readonly ExtendedContentPopulationTransformerFactory $contentPopulationTransformerFactory,
+        private readonly SettingsManager $settingsManager,
         private readonly CacheInterface $cache,
         private readonly LoggerInterface $logger,
         private readonly KernelInterface $kernel,
@@ -47,7 +49,14 @@ class ContentRepository
             // pre-set the results to 1000 pages for queries not very limited by the parameters so the count query is not being executed
             $numResults = 1000 * ($criteria->perPage ?? self::PER_PAGE);
         }
-        $fanta = new Pagerfanta(new NativeQueryAdapter($conn, $query['sql'], $query['parameters'], numOfResults: $numResults, transformer: $this->contentPopulationTransformer, cache: $this->cache));
+        $fanta = new Pagerfanta(new NativeQueryAdapter(
+            $conn,
+            $query['sql'],
+            $query['parameters'],
+            numOfResults: $numResults,
+            transformer: $this->contentPopulationTransformerFactory->create($criteria, $this->security->getUser()),
+            cache: $this->cache
+        ));
         $fanta->setMaxPerPage($criteria->perPage ?? self::PER_PAGE);
         $fanta->setCurrentPage($criteria->page);
 
@@ -84,7 +93,7 @@ class ContentRepository
                 $this->getSecondaryCursorWhereFromCriteriaInverted($criteria),
                 'c.created_at DESC',
                 'c.created_at',
-                transformer: $this->contentPopulationTransformer,
+                transformer: $this->contentPopulationTransformerFactory->create($criteria, $this->security->getUser()),
             ),
             $this->getCursorFieldFromCriteria($criteria),
             $criteria->perPage ?? self::PER_PAGE,
@@ -103,8 +112,8 @@ class ContentRepository
     {
         $includeEntries = Criteria::CONTENT_COMBINED === $criteria->content || Criteria::CONTENT_THREADS === $criteria->content;
         $includePosts = Criteria::CONTENT_COMBINED === $criteria->content || Criteria::CONTENT_MICROBLOG === $criteria->content;
-        $includeEntryComments = Criteria::CONTENT_COMBINED === $criteria->content && $criteria->includeBoosts;
-        $includePostComments = $includePosts && $criteria->includeBoosts;
+        $includeEntryComments = $this->settingsManager->getDto()->MBIN_FEED_ALLOW_ENTRY_COMMENTS && $criteria->subscribed && Criteria::CONTENT_COMBINED === $criteria->content && $criteria->includeBoosts;
+        $includePostComments = $this->settingsManager->getDto()->MBIN_FEED_ALLOW_POST_COMMENTS && $criteria->subscribed && $includePosts && $criteria->includeBoosts;
 
         $parameters = [
             'visible' => VisibilityInterface::VISIBILITY_VISIBLE,
@@ -195,6 +204,10 @@ class ContentRepository
         $subClauseEntry = '';
         $subClauseEntryComment = '';
         $subClausePostComment = '';
+        $selectPostBoosted = '';
+        $selectEntryBoosted = '';
+        $selectPostCommentBoosted = '';
+        $selectEntryCommentBoosted = '';
         if ($user && $criteria->subscribed) {
             $clauseFragmentHashtag = '';
             // only include the subclause if there are (/ might be) subscriptions
@@ -224,29 +237,42 @@ class ContentRepository
             $subClauseEntry = str_replace('%hl_type%', 'entry', $subClauseEntry);
 
             if ($criteria->includeBoosts) {
-                // TODO should comments with a subscribed hashtag be included too?
                 $repliesCommonWhere = 'c.user_id = :loggedInUser'
                     .(null === $criteria->cachedUserFollows ?
                         ' OR EXISTS (SELECT 1 FROM user_follow uf WHERE uf.follower_id = :loggedInUser AND uf.following_id = c.user_id)' :
                         ' OR c.user_id IN (:cachedUserFollows)');
 
-                $subClauseEntryComment = $repliesCommonWhere.
-                    (null === $criteria->cachedUserFollows ?
-                        ' OR EXISTS (SELECT 1 FROM user_follow uf RIGHT OUTER JOIN entry_comment_vote v ON uf.following_id = v.user_id WHERE c.id = v.comment_id AND (uf.follower_id = :loggedInUser OR v.user_id = :loggedInUser) AND v.choice = 1)' :
-                        ' OR EXISTS (SELECT 1 FROM entry_comment_vote v WHERE c.id = v.comment_id AND (v.user_id IN (:cachedUserFollows) OR v.user_id = :loggedInUser) AND v.choice = 1)');
-                $subClausePostComment = $repliesCommonWhere.
-                    (null === $criteria->cachedUserFollows ?
-                        ' OR EXISTS (SELECT 1 FROM user_follow uf RIGHT OUTER JOIN post_comment_vote v ON uf.following_id = v.user_id WHERE c.id = v.comment_id AND (uf.follower_id = :loggedInUser OR v.user_id = :loggedInUser) AND v.choice = 1)' :
-                        ' OR EXISTS (SELECT 1 FROM post_comment_vote v WHERE c.id = v.comment_id AND (v.user_id IN (:cachedUserFollows) OR v.user_id = :loggedInUser) AND v.choice = 1)');
+                if ($criteria->includeCommentsWithSubscribedHashtag) {
+                    // only include the subclause if there are (/ might be) subscriptions
+                    if (null === $criteria->cachedUserSubscribedHashtags || !empty($criteria->cachedUserSubscribedHashtags)) {
+                        if (null === $criteria->cachedUserSubscribedHashtags) {
+                            $repliesCommonWhere .= ' OR EXISTS (SELECT 1 FROM hashtag_subscription hs INNER JOIN hashtag_link hl ON hs.hashtag_id = hl.hashtag_id WHERE hs.user_id = :loggedInUser AND hl.%hl_type%_id = c.id)';
+                        } else {
+                            $repliesCommonWhere .= ' OR EXISTS (SELECT 1 FROM hashtag_link hl WHERE hl.%hl_type%_id = c.id AND hl.hashtag_id IN (:cachedUserSubscribedHashtags))';
+                            $parameters['cachedUserSubscribedHashtags'] = $criteria->cachedUserSubscribedHashtags;
+                        }
+                    }
+                }
 
-                $subClausePost = $subClausePost
-                    .(null === $criteria->cachedUserFollows ?
-                        ' OR EXISTS (SELECT 1 FROM user_follow uf RIGHT OUTER JOIN post_vote v ON uf.following_id = v.user_id WHERE c.id = v.post_id AND (uf.follower_id = :loggedInUser OR v.user_id = :loggedInUser) AND v.choice = 1)' :
-                        ' OR EXISTS (SELECT 1 FROM post_vote v WHERE c.id = v.post_id AND (v.user_id IN (:cachedUserFollows) OR v.user_id = :loggedInUser) AND v.choice = 1)');
-                $subClauseEntry = $subClauseEntry
-                    .(null === $criteria->cachedUserFollows ?
-                        ' OR EXISTS (SELECT 1 FROM user_follow uf RIGHT OUTER JOIN entry_vote v ON uf.following_id = v.user_id WHERE c.id = v.entry_id AND (uf.follower_id = :loggedInUser OR v.user_id = :loggedInUser) AND v.choice = 1)' :
-                        ' OR EXISTS (SELECT 1 FROM entry_vote v WHERE c.id = v.entry_id AND (v.user_id IN (:cachedUserFollows) OR v.user_id = :loggedInUser) AND v.choice = 1)');
+                $boostCheckTpl = null === $criteria->cachedUserFollows ?
+                    'EXISTS (SELECT 1 FROM user_follow uf RIGHT OUTER JOIN %v_type%_vote v ON uf.following_id = v.user_id WHERE c.id = v.%fk_type%_id AND (uf.follower_id = :loggedInUser OR v.user_id = :loggedInUser) AND v.choice = 1)' :
+                    'EXISTS (SELECT 1 FROM %v_type%_vote v WHERE c.id = v.%fk_type%_id AND (v.user_id IN (:cachedUserFollows) OR v.user_id = :loggedInUser) AND v.choice = 1)';
+
+                $subClauseEntryComment = $repliesCommonWhere.' OR '.str_replace('%v_type%', 'entry_comment', str_replace('%fk_type%', 'comment', $boostCheckTpl));
+                $subClausePostComment = $repliesCommonWhere.' OR '.str_replace('%v_type%', 'post_comment', str_replace('%fk_type%', 'comment', $boostCheckTpl));
+
+                if ($criteria->includeCommentsWithSubscribedHashtag) {
+                    $subClauseEntryComment = str_replace('%hl_type%', 'entry_comment', $subClauseEntryComment);
+                    $subClausePostComment = str_replace('%hl_type%', 'post_comment', $subClausePostComment);
+                }
+
+                $subClausePost = $subClausePost.' OR '.str_replace('%v_type%', 'post', str_replace('%fk_type%', 'post', $boostCheckTpl));
+                $subClauseEntry = $subClauseEntry.' OR '.str_replace('%v_type%', 'entry', str_replace('%fk_type%', 'entry', $boostCheckTpl));
+
+                $selectPostBoosted = ', '.str_replace('%v_type%', 'post', str_replace('%fk_type%', 'post', $boostCheckTpl)).' AS was_boosted';
+                $selectEntryBoosted = ', '.str_replace('%v_type%', 'entry', str_replace('%fk_type%', 'entry', $boostCheckTpl)).' AS was_boosted';
+                $selectPostCommentBoosted = ', '.str_replace('%v_type%', 'post_comment', str_replace('%fk_type%', 'comment', $boostCheckTpl)).' AS was_boosted';
+                $selectEntryCommentBoosted = ', '.str_replace('%v_type%', 'entry_comment', str_replace('%fk_type%', 'comment', $boostCheckTpl)).' AS was_boosted';
             }
 
             if (null !== $criteria->cachedUserSubscribedMagazines) {
@@ -321,7 +347,7 @@ class ContentRepository
             $blockingClauseEntryComment = $blockingClausePost;
             $blockingClausePostComment = $blockingClausePost;
 
-            // only include the subcluase if there are (/ might be) blocks
+            // only include the subclause if there are (/ might be) blocks
             if (null === $criteria->cachedUserBlockedHashtags || !empty($criteria->cachedUserBlockedHashtags)) {
                 if (null === $criteria->cachedUserBlockedHashtags) {
                     $blockingClauseEntry = $blockingClauseEntry.' AND NOT EXISTS (SELECT 1 FROM hashtag_link hl INNER JOIN hashtag_block hb ON hl.hashtag_id = hb.hashtag_id WHERE hl.entry_id = c.id AND hb.user_id = :loggedInUser)';
@@ -338,17 +364,31 @@ class ContentRepository
                 }
             }
 
+            $blockingClauseEntry = "(c.user_id = :loggedInUser OR ($blockingClauseEntry))";
+            $blockingClausePost = "(c.user_id = :loggedInUser OR ($blockingClausePost))";
+            $blockingClauseEntryComment = "(c.user_id = :loggedInUser OR ($blockingClauseEntryComment))";
+            $blockingClausePostComment = "(c.user_id = :loggedInUser OR ($blockingClausePostComment))";
+
             if (null === $criteria->cachedUserBlockedInstances) {
-                $instanceBlockClauseUser = 'u.ap_domain IS NULL OR NOT EXISTS (SELECT id FROM instance_block ib WHERE ib.user_id = :loggedInUser AND ib.instance_domain = u.ap_domain)';
+                if (!$criteria->user) {
+                    $instanceBlockClauseUser = 'u.ap_domain IS NULL OR NOT EXISTS (SELECT id FROM instance_block ib WHERE ib.user_id = :loggedInUser AND ib.instance_domain = u.ap_domain)';
+                }
                 if (!$criteria->magazine) {
                     $instanceBlockClauseMagazine = 'm.ap_domain IS NULL OR NOT EXISTS (SELECT id FROM instance_block ib WHERE ib.user_id = :loggedInUser AND ib.instance_domain = m.ap_domain)';
                 }
             } else {
-                $instanceBlockClauseUser = 'u.ap_domain IS NULL OR u.ap_domain NOT IN (:cachedUserBlockedInstances)';
+                $instanceBlocksParamNeeded = false;
+                if (!$criteria->user) {
+                    $instanceBlockClauseUser = 'u.ap_domain IS NULL OR u.ap_domain NOT IN (:cachedUserBlockedInstances)';
+                    $instanceBlocksParamNeeded = true;
+                }
                 if (!$criteria->magazine) {
                     $instanceBlockClauseMagazine = 'm.ap_domain IS NULL OR m.ap_domain NOT IN (:cachedUserBlockedInstances)';
+                    $instanceBlocksParamNeeded = true;
                 }
-                $parameters['cachedUserBlockedInstances'] = $criteria->cachedUserBlockedInstances;
+                if ($instanceBlocksParamNeeded) {
+                    $parameters['cachedUserBlockedInstances'] = $criteria->cachedUserBlockedInstances;
+                }
             }
         }
 
@@ -520,17 +560,17 @@ class ContentRepository
         // only join domain if we are explicitly looking at one
         $domainJoin = $criteria->domain ? 'LEFT JOIN domain d ON d.id = c.domain_id' : '';
 
-        $entrySql = "SELECT c.id, 'entry' as type, c.type as content_type, c.created_at, c.last_boosted_at, c.ranking, c.score, c.comment_count, c.sticky, c.last_active, c.user_id FROM entry c
+        $entrySql = "SELECT c.id, 'entry' as type, c.type as content_type, c.created_at, c.last_boosted_at, c.ranking, c.score, c.comment_count, c.sticky, c.last_active, c.user_id $selectEntryBoosted FROM entry c
             LEFT JOIN magazine m ON c.magazine_id = m.id
             $domainJoin
             $entryWhere";
-        $postSql = "SELECT c.id, 'post' as type, 'microblog' as content_type, c.created_at, c.last_boosted_at, c.ranking, c.score, c.comment_count, c.sticky, c.last_active, c.user_id FROM post c
+        $postSql = "SELECT c.id, 'post' as type, 'microblog' as content_type, c.created_at, c.last_boosted_at, c.ranking, c.score, c.comment_count, c.sticky, c.last_active, c.user_id $selectPostBoosted FROM post c
             LEFT JOIN magazine m ON c.magazine_id = m.id
             $postWhere";
-        $entryCommentSql = "SELECT c.id, 'entry_comment' as type, 'microblog' as content_type, c.created_at, c.last_boosted_at, 0 as ranking, 0 as score, 0 as comment_count, false as sticky, c.last_active, c.user_id FROM entry_comment c
+        $entryCommentSql = "SELECT c.id, 'entry_comment' as type, 'microblog' as content_type, c.created_at, c.last_boosted_at, 0 as ranking, 0 as score, 0 as comment_count, false as sticky, c.last_active, c.user_id $selectEntryCommentBoosted FROM entry_comment c
             LEFT JOIN magazine m ON c.magazine_id = m.id
             $entryCommentWhere";
-        $postCommentSql = "SELECT c.id, 'post_comment' as type, 'microblog' as content_type, c.created_at, c.last_boosted_at, 0 as ranking, 0 as score, 0 as comment_count, false as sticky, c.last_active, c.user_id FROM post_comment c
+        $postCommentSql = "SELECT c.id, 'post_comment' as type, 'microblog' as content_type, c.created_at, c.last_boosted_at, 0 as ranking, 0 as score, 0 as comment_count, false as sticky, c.last_active, c.user_id $selectPostCommentBoosted FROM post_comment c
             LEFT JOIN magazine m ON c.magazine_id = m.id
             $postCommentWhere";
 

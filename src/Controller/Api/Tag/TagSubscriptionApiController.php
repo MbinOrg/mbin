@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controller\Api\Tag;
 
-use App\DTO\DomainDto;
 use App\DTO\HashtagResponseDto;
 use App\Entity\Hashtag;
 use App\Entity\HashtagSubscription;
 use App\Repository\TagRepository;
 use App\Schema\PaginationSchema;
 use App\Service\TagManager;
+use App\Utils\Polyfills;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
@@ -79,7 +79,7 @@ class TagSubscriptionApiController extends TagBaseApi
     #[OA\Response(
         response: 200,
         description: 'Hashtag unsubscribed',
-        content: new Model(type: DomainDto::class),
+        content: new Model(type: HashtagResponseDto::class),
         headers: [
             new OA\Header(header: 'X-RateLimit-Remaining', schema: new OA\Schema(type: 'integer'), description: 'Number of requests left until you will be rate limited'),
             new OA\Header(header: 'X-RateLimit-Retry-After', schema: new OA\Schema(type: 'integer'), description: 'Unix timestamp to retry the request after'),
@@ -193,7 +193,7 @@ class TagSubscriptionApiController extends TagBaseApi
         $subs = $this->tagRepository->findSubscribedTags(
             $this->getPageNb($request),
             $this->getUserOrThrow(),
-            self::constrainPerPage($request->get('perPage', TagRepository::PER_PAGE))
+            self::constrainPerPage(Polyfills::requestParam($request, 'perPage', TagRepository::PER_PAGE))
         );
 
         $dtos = [];

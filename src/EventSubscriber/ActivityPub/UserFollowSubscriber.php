@@ -21,6 +21,7 @@ class UserFollowSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([UserFollowEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {

@@ -15,6 +15,7 @@ class HashtagFollowSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [HashtagSubscriptionChangedEvent::class => 'handleHashtagSubscriptionChangedEvent'];
