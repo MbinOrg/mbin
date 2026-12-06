@@ -11,12 +11,14 @@ class HashtagSearchView extends Criteria
     public ?string $query = null;
 
     public function __construct(
+        #[\Override]
         public int $page,
     ) {
         parent::__construct($page);
         $this->setContent('_search_hashtags');
     }
 
+    #[\Override]
     protected function routes(): array
     {
         return [];

@@ -230,7 +230,7 @@ class TagManager
 
     public function search(string $term, int $page, int $perPage): PagerfantaInterface
     {
-        $name = $this->tagExtractor->transliterate($term);
+        $name = $this->tagExtractor->transliterate(strtolower($term));
         return $this->tagRepository->searchByName($name, $page, $perPage);
     }
 }
