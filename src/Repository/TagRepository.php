@@ -41,7 +41,7 @@ class TagRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('t')
             ->andWhere('t.banned = false')
-            ->addOrderBy('t.tag', 'ASC');
+            ->addOrderBy('t.tag', \SortDirection::Ascending);
 
         $pagerfanta = new Pagerfanta(new QueryAdapter($qb));
 
@@ -187,8 +187,8 @@ class TagRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('t')
             ->andWhere('t.tag LIKE :q')
             ->andWhere('t.banned = false')
-            ->orderBy('LENGTH(t.tag)', 'ASC')
-            ->addOrderBy('t.tag', 'ASC')
+            ->orderBy('LENGTH(t.tag)', \SortDirection::Ascending)
+            ->addOrderBy('t.tag', \SortDirection::Ascending)
             ->setParameter('q', '%'.$name.'%');
 
         $pagerfanta = new Pagerfanta(new QueryAdapter($qb));
