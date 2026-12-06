@@ -135,6 +135,7 @@ class OAuth2ClientDto extends ImageUploadDto implements \JsonSerializable
         'admin:user:verify',
         'admin:user:delete',
         'admin:user:purge',
+        'admin:user:application',
         'admin:instance',
         'admin:instance:stats',
         'admin:instance:settings',

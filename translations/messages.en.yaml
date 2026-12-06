@@ -704,6 +704,7 @@ oauth2.grant.admin.user.ban: Ban or unban users from your instance.
 oauth2.grant.admin.user.verify: Verify users on your instance.
 oauth2.grant.admin.user.delete: Delete users from your instance.
 oauth2.grant.admin.user.purge: Completely delete users from your instance.
+oauth2.grant.admin.user.application: Approve or reject registration applications on your instance.
 oauth2.grant.admin.instance.all: View and update instance settings or
   information.
 oauth2.grant.admin.instance.stats: View your instance's stats.

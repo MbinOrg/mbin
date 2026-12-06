@@ -205,6 +205,7 @@ nelmio_api_doc:
                                 admin:user:verify: Verify users on your instance.
                                 admin:user:delete: Delete a user from your instance, leaving a record of their username.
                                 admin:user:purge: Completely delete a user from your instance.
+                                admin:user:application: Approve or reject registration applications on your instance.
                                 admin:instance: View your instance's stats and settings, or update instance settings or information.
                                 admin:instance:stats: View your instance's stats.
                                 admin:instance:settings: View or update settings on your instance.
@@ -321,6 +322,7 @@ nelmio_api_doc:
                                 admin:user:verify: Verify users on your instance.
                                 admin:user:delete: Delete a user from your instance, leaving a record of their username.
                                 admin:user:purge: Completely delete a user from your instance.
+                                admin:user:application: Approve or reject registration applications on your instance.
                                 admin:instance: View your instance's stats and settings, or update instance settings or information.
                                 admin:instance:stats: View your instance's stats.
                                 admin:instance:settings: View or update settings on your instance.
