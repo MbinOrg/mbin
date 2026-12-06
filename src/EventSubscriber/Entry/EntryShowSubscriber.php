@@ -23,6 +23,7 @@ class EntryShowSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([EntryHasBeenSeenEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {

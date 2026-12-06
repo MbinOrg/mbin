@@ -19,6 +19,7 @@ class MagazineFollowSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([MagazineSubscribedEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {

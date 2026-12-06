@@ -23,6 +23,7 @@ class PostShowSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([PostHasBeenSeenEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {

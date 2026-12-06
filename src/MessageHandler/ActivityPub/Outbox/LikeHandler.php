@@ -51,6 +51,7 @@ class LikeHandler extends MbinMessageHandler
         $this->workWrapper($message);
     }
 
+    #[\Override]
     public function doWork(MessageInterface $message): void
     {
         if (!($message instanceof LikeMessage)) {

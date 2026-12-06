@@ -18,6 +18,7 @@ class EntryCommentCreateSubscriber implements EventSubscriberInterface
     {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

@@ -24,6 +24,7 @@ class DeleteMonitoringDataCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addOption('all', 'a', InputOption::VALUE_NONE, 'Delete all monitoring data');
@@ -33,6 +34,7 @@ class DeleteMonitoringDataCommand extends Command
         $this->addOption('before', null, InputOption::VALUE_OPTIONAL, 'Limit the deletion to contexts before the date');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

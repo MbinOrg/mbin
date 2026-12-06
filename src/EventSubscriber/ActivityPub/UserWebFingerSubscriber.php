@@ -21,6 +21,7 @@ class UserWebFingerSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([WebfingerResponseEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {

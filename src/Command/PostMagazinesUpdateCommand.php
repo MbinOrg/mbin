@@ -29,6 +29,7 @@ class PostMagazinesUpdateCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $posts = $this->postRepository->findTaggedFederatedInRandomMagazine();

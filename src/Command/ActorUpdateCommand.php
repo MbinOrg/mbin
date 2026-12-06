@@ -31,6 +31,7 @@ class ActorUpdateCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('user', InputArgument::OPTIONAL, 'AP url of the actor to update')
@@ -39,11 +40,12 @@ class ActorUpdateCommand extends Command
             ->addOption('force', null, InputOption::VALUE_NONE, 'force actor update even if they are recently updated');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         $userArg = $input->getArgument('user');
-        $force = (bool) $input->getOption('force');
+        $force = $input->getOption('force');
 
         if ($userArg) {
             $this->bus->dispatch(new UpdateActorMessage($userArg, $force), [new TransportNamesStamp('sync')]);
