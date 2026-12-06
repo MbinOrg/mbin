@@ -28,11 +28,13 @@ class RemoveDMAndBanCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this->addArgument('body', InputArgument::REQUIRED, 'Search query for direct message body.');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

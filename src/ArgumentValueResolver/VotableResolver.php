@@ -16,6 +16,7 @@ class VotableResolver implements ValueResolverInterface
     {
     }
 
+    #[\Override]
     public function resolve(Request $request, ArgumentMetadata $argument): \Generator
     {
         if (

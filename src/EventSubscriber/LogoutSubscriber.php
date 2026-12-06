@@ -20,6 +20,7 @@ class LogoutSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [LogoutEvent::class => 'onLogout'];

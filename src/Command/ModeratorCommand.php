@@ -27,6 +27,7 @@ class ModeratorCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -34,6 +35,7 @@ class ModeratorCommand extends Command
             ->addOption('remove', 'r', InputOption::VALUE_NONE, 'Remove privileges');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
