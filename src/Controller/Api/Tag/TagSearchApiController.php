@@ -79,7 +79,7 @@ class TagSearchApiController extends TagBaseApi
         $page = $this->getPageNb($request);
         $perPage = self::constrainPerPage($perPage);
 
-        $hashtags = $this->tagRepository->findAllPaginated($page, $perPage);
+        $hashtags = $this->repository->findAllPaginated($page, $perPage);
 
         $dtos = [];
         foreach ($hashtags->getCurrentPageResults() as $value) {
