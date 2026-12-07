@@ -8,12 +8,21 @@ use App\DTO\HashtagResponseDto;
 use App\Entity\Hashtag;
 use App\Factory\HashtagFactory;
 use App\Repository\TagRepository;
+use App\Service\TagManager;
 use Symfony\Contracts\Service\Attribute\Required;
 
 abstract class TagBaseApi extends BaseApi
 {
     private HashtagFactory $factory;
+
     protected private(set) TagRepository $repository;
+    protected private(set) TagManager $tagManager;
+
+    #[Required]
+    public function setTagManager(TagManager $tagManager): void
+    {
+        $this->tagManager = $tagManager;
+    }
 
     #[Required]
     public function setFactory(HashtagFactory $factory): void
@@ -28,7 +37,7 @@ abstract class TagBaseApi extends BaseApi
     }
 
     /**
-     * Serialize a domain to JSON.
+     * Serialize a hashtag to JSON.
      */
     protected function serializeHashtag(Hashtag $tag): HashtagResponseDto
     {
