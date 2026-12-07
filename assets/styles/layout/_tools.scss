@@ -130,3 +130,15 @@ a.link-muted:hover {
   height: 0;
   margin: 2px 5px;
 }
+
+.btn-row-left {
+  border-radius: var(--kbin-rounded-edges-radius) 0 0 var(--kbin-rounded-edges-radius) !important;
+}
+
+.btn-row-middle {
+  border-radius: 0 !important;
+}
+
+.btn-row-right {
+  border-radius: 0 var(--kbin-rounded-edges-radius) var(--kbin-rounded-edges-radius) 0 !important;
+}
