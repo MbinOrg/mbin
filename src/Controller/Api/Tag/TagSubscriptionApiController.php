@@ -190,7 +190,7 @@ class TagSubscriptionApiController extends TagBaseApi
         $headers = $this->rateLimit($apiReadLimiter);
 
         $request = $this->request->getCurrentRequest();
-        $subs = $this->tagRepository->findSubscribedTags(
+        $subs = $this->repository->findSubscribedTags(
             $this->getPageNb($request),
             $this->getUserOrThrow(),
             self::constrainPerPage(Polyfills::requestParam($request, 'perPage', TagRepository::PER_PAGE))

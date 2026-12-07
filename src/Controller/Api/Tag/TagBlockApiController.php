@@ -190,7 +190,7 @@ class TagBlockApiController extends TagBaseApi
         $headers = $this->rateLimit($apiReadLimiter);
 
         $request = $this->request->getCurrentRequest();
-        $blocks = $this->tagRepository->findBlockedTags(
+        $blocks = $this->repository->findBlockedTags(
             $this->getPageNb($request),
             $this->getUserOrThrow(),
             self::constrainPerPage(Polyfills::requestParam($request, 'perPage', TagRepository::PER_PAGE))
