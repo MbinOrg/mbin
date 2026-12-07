@@ -1,0 +1,46 @@
+.markdown-preview-host {
+
+  .markdown-preview-controls {
+    margin-bottom: 0.2rem;
+
+    button {
+      padding: 0.3rem 1rem;
+      border: var(--kbin-button-secondary-border);
+      color: var(--kbin-button-secondary-text-color) !important;
+    }
+  }
+
+  .markdown-preview {
+    padding-top: 0.1rem;
+    margin-bottom: 0.5rem;
+    word-break: break-word;
+
+    h1, h2, h3, h4, h5, h6 {
+      margin: 1rem auto;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    h2 {
+      font-size: 1.20rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+    }
+
+    h4 {
+      font-size: 1.10rem;
+    }
+
+    h5 {
+      font-size: 1.05rem;
+    }
+
+    h6 {
+      font-size: 1rem;
+    }
+  }
+}

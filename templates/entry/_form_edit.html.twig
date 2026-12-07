@@ -21,15 +21,21 @@
             'data-action' : 'input-length#updateDisplay',
             'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_TITLE_LENGTH')
         }}) }}
-    {{ component('editor_toolbar', {id: 'entry_edit_body'}) }}
-    {{ form_row(form.body, {
-        label: false, attr: {
-            placeholder: 'body',
-            'data-controller': 'rich-textarea input-length autogrow',
-            'data-entry-link-create-target': 'description',
-            'data-action' : 'input-length#updateDisplay',
-            'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_BODY_LENGTH')
-        }}) }}
+
+    {% embed "layout/markdown_preview.html.twig" %}
+        {% block input %}
+        {{ component('editor_toolbar', {id: 'entry_edit_body'}) }}
+        {{ form_row(form.body, {
+            label: false, attr: {
+                placeholder: 'body',
+                'data-controller': 'rich-textarea input-length autogrow markdown-preview',
+                'data-entry-link-create-target': 'description',
+                'data-action' : 'input-length#updateDisplay',
+                'data-input-length-max-value' : constant('App\\Entity\\Entry::MAX_BODY_LENGTH')
+            }}) }}
+        {% endblock %}
+    {% endembed %}
+
     {{ form_row(form.magazine, {label: false}) }}
     {{ form_row(form.tags, {label: 'tags'}) }}
     {# form_row(form.badges, {label: 'badges'}) #}

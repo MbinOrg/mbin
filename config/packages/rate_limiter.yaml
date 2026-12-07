@@ -116,6 +116,10 @@ framework:
       policy: 'fixed_window'
       limit: 4
       interval: '1 day'
+    markdown_preview:
+      policy: 'sliding_window'
+      limit: 8
+      interval: '1 minute'
     ap_update_actor:
       policy: 'sliding_window'
       limit: 1
