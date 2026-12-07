@@ -58,6 +58,7 @@ class MagazineModeratorAddedRemovedSubscriber implements EventSubscriberInterfac
         $this->deleteCache($event->magazine);
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

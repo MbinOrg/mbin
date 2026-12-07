@@ -18,6 +18,7 @@ class DoctrineMiddleware implements Middleware
     ) {
     }
 
+    #[\Override]
     public function wrap(Driver $driver): Driver
     {
         return new DoctrineDriverMiddleware($this->monitor, $driver);

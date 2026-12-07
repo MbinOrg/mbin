@@ -19,6 +19,7 @@ readonly class ImageCompressSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

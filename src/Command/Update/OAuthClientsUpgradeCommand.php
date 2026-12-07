@@ -29,6 +29,7 @@ class OAuthClientsUpgradeCommand extends Command
         $this->passwordHasher = new NativePasswordHasher();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var EntityRepository $repository */

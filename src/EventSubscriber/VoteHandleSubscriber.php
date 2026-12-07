@@ -34,6 +34,7 @@ class VoteHandleSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    #[\Override]
     #[ArrayShape([VoteEvent::class => 'string'])]
     public static function getSubscribedEvents(): array
     {
