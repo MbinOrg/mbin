@@ -64,11 +64,28 @@ final class ExternalImagesRenderer implements NodeRendererInterface, Configurati
             if ($node->hasChildren()) {
                 $cnodes = [];
                 foreach ($node->children() as $n) {
-                    \assert($n instanceof StringContainerInterface);
-                    if (!EmbedElement::checkForbiddenDescendantNodes($n, true)) {
-                        $cnodes[] = new Text($n->getLiteral());
+                    // try searching for the first StringContainerInterface child as only such can be converted to a literal
+                    if (!$n instanceof StringContainerInterface) {
+                        $c = $n->firstChild();
+                        for ($depth = 0; $depth < 4; ++$depth) {
+                            if (null === $c || $c instanceof StringContainerInterface) {
+                                break;
+                            }
+                            $c = $c->firstChild();
+                        }
+                        if (null !== $c) {
+                            $n = $c;
+                        }
+                    }
+
+                    if ($n instanceof StringContainerInterface) {
+                        if (!EmbedElement::checkForbiddenDescendantNodes($n, true)) {
+                            $cnodes[] = new Text($n->getLiteral());
+                        } else {
+                            $cnodes[] = $n;
+                        }
                     } else {
-                        $cnodes[] = $n;
+                        $cnodes[] = new Text('_'.new \ReflectionClass($n)->getShortName().'_');
                     }
                 }
                 $label = $childRenderer->renderNodes($cnodes);
