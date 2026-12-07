@@ -29,9 +29,9 @@ class TagSearchApiTest extends WebTestCase
         self::assertCount(25, $tags);
 
         $this->checkHashtagDto($tags[0], 'some_text');
-        $this->checkHashtagDto($tags[1], 'test3');
-        $this->checkHashtagDto($tags[2], 'test_1');
-        $this->checkHashtagDto($tags[3], 'test_2');
+        $this->checkHashtagDto($tags[1], 'test03');
+        $this->checkHashtagDto($tags[2], 'test1');
+        $this->checkHashtagDto($tags[3], 'test2');
         $this->checkHashtagDto($tags[4], 'thehashtag');
         for ($i = 6; $i <= 25; ++$i) {
             $num = str_pad(''.($i - 5), 2, '0', STR_PAD_LEFT);
@@ -60,7 +60,32 @@ class TagSearchApiTest extends WebTestCase
     }
 
     #[Group(name: 'NonThreadSafe')]
-    public function testApiCanSearchHashtags(): void
+    public function testApiCanSearchHashtagsSinglePage(): void
+    {
+        $this->loadExampleHashtags();
+
+        $this->client->request('GET', '/api/tags/search?q=te');
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertIsArray($jsonData);
+        self::assertArrayKeysMatch(self::PAGINATED_KEYS, $jsonData);
+
+        self::assertIsArray($jsonData['pagination']);
+        self::assertArrayKeysMatch(self::PAGINATION_KEYS, $jsonData['pagination']);
+
+        $tags = $jsonData['items'];
+        self::assertIsArray($tags);
+        self::assertCount(4, $tags);
+
+        $this->checkHashtagDto($tags[0], 'test1');
+        $this->checkHashtagDto($tags[1], 'test2');
+        $this->checkHashtagDto($tags[2], 'test03');
+        $this->checkHashtagDto($tags[3], 'some_text');
+    }
+
+    #[Group(name: 'NonThreadSafe')]
+    public function testApiCanSearchHashtagsMultiPage(): void
     {
         $this->loadExampleHashtags();
 
@@ -103,9 +128,9 @@ class TagSearchApiTest extends WebTestCase
 
     private function loadExampleHashtags(): void
     {
-        $this->createHashtag('test_1');
-        $this->createHashtag('test_2');
-        $this->createHashtag('test3');
+        $this->createHashtag('test1');
+        $this->createHashtag('test2');
+        $this->createHashtag('test03');
         $this->createHashtag('some_text');
         $this->createHashtag('thehashtag');
 

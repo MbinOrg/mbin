@@ -21,9 +21,9 @@ class HashtagSearchTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $this->assertSelectorCount(25, $tagElementSelector);
         $this->assertSelectorTextSame(str_replace('$i', '1', $tagElementIndexedSelector), 'some_text');
-        $this->assertSelectorTextSame(str_replace('$i', '2', $tagElementIndexedSelector), 'test3');
-        $this->assertSelectorTextSame(str_replace('$i', '3', $tagElementIndexedSelector), 'test_1');
-        $this->assertSelectorTextSame(str_replace('$i', '4', $tagElementIndexedSelector), 'test_2');
+        $this->assertSelectorTextSame(str_replace('$i', '2', $tagElementIndexedSelector), 'test03');
+        $this->assertSelectorTextSame(str_replace('$i', '3', $tagElementIndexedSelector), 'test1');
+        $this->assertSelectorTextSame(str_replace('$i', '4', $tagElementIndexedSelector), 'test2');
         $this->assertSelectorTextSame(str_replace('$i', '5', $tagElementIndexedSelector), 'thehashtag');
         for ($i = 6; $i <= 25; ++$i) {
             $num = str_pad(''.($i - 5), 2, '0', STR_PAD_LEFT);
@@ -56,9 +56,9 @@ class HashtagSearchTest extends WebTestCase
         $this->client->request('GET', '/search/hashtag?query=te');
         self::assertResponseIsSuccessful();
         $this->assertSelectorCount(4, $tagElementSelector);
-        $this->assertSelectorTextSame(str_replace('$i', '1', $tagElementIndexedSelector), 'test3');
-        $this->assertSelectorTextSame(str_replace('$i', '2', $tagElementIndexedSelector), 'test_1');
-        $this->assertSelectorTextSame(str_replace('$i', '3', $tagElementIndexedSelector), 'test_2');
+        $this->assertSelectorTextSame(str_replace('$i', '1', $tagElementIndexedSelector), 'test1');
+        $this->assertSelectorTextSame(str_replace('$i', '2', $tagElementIndexedSelector), 'test2');
+        $this->assertSelectorTextSame(str_replace('$i', '3', $tagElementIndexedSelector), 'test03');
         $this->assertSelectorTextSame(str_replace('$i', '4', $tagElementIndexedSelector), 'some_text');
 
         self::assertSelectorNotExists('.page-search #content .pagination');
@@ -66,9 +66,9 @@ class HashtagSearchTest extends WebTestCase
 
     private function loadExampleHashtags(): void
     {
-        $this->createHashtag('test_1');
-        $this->createHashtag('test_2');
-        $this->createHashtag('test3');
+        $this->createHashtag('test1');
+        $this->createHashtag('test2');
+        $this->createHashtag('test03');
         $this->createHashtag('some_text');
         $this->createHashtag('thehashtag');
 

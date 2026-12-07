@@ -39,6 +39,7 @@ class TagRepository extends ServiceEntityRepository
 
     public function findAllPaginated(int $page, int $perPage = self::PER_PAGE): PagerfantaInterface
     {
+        // sort only alphabetical, as this seems natural for a listing of all tags
         $qb = $this->createQueryBuilder('t')
             ->andWhere('t.banned = false')
             ->addOrderBy('t.tag', \SortDirection::Ascending);
@@ -184,6 +185,7 @@ class TagRepository extends ServiceEntityRepository
 
     public function searchByName(string $name, int $page, int $perPage = self::PER_PAGE): PagerfantaInterface
     {
+        // sort by length first, then alphabetical, as shorter tags which match the search are likely more relevant
         $qb = $this->createQueryBuilder('t')
             ->andWhere('t.tag LIKE :q')
             ->andWhere('t.banned = false')
