@@ -4,9 +4,11 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Controller\Search;
 
 use App\Tests\WebTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 class HashtagSearchTest extends WebTestCase
 {
+    #[Group(name: 'NonThreadSafe')]
     public function testListAllHashtags(): void
     {
         $this->loadExampleHashtags();
@@ -42,6 +44,7 @@ class HashtagSearchTest extends WebTestCase
         self::assertSelectorExists('.page-search #content .pagination .pagination__item--next-page.pagination__item--disabled');
     }
 
+    #[Group(name: 'NonThreadSafe')]
     public function testSearchHashtags(): void
     {
         $this->loadExampleHashtags();

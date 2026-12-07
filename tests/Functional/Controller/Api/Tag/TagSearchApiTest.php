@@ -4,9 +4,11 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Controller\Api\Tag;
 
 use App\Tests\WebTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 class TagSearchApiTest extends WebTestCase
 {
+    #[Group(name: 'NonThreadSafe')]
     public function testApiCanListAllHashtags()
     {
         $this->loadExampleHashtags();
@@ -57,6 +59,7 @@ class TagSearchApiTest extends WebTestCase
         }
     }
 
+    #[Group(name: 'NonThreadSafe')]
     public function testApiCanSearchHashtags(): void
     {
         $this->loadExampleHashtags();
