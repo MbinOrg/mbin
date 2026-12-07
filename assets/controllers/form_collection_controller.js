@@ -5,7 +5,7 @@ export default class extends Controller {
     static targets = ['collectionContainer'];
 
     static values = {
-        index    : Number,
+        index: Number,
         prototype: String,
     };
 
