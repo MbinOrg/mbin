@@ -1,0 +1,13 @@
+<div data-controller="markdown-preview" class="markdown-preview-host">
+    <div class="markdown-preview-controls">
+        <button class="btn ignore-edges btn-row-left" data-action="markdown-preview#showInput">{{ 'input'|trans }}</button>
+        {#--#}
+        <button class="btn ignore-edges btn-row-right" data-action="markdown-preview#showPreview">{{ 'preview'|trans }}</button>
+    </div>
+
+    <div data-markdown-preview-target="inputContainer">
+        {{ block('input') }}
+    </div>
+
+    <div data-markdown-preview-target="previewContainer"></div>
+</div>

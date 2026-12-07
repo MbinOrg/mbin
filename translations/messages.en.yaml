@@ -361,6 +361,7 @@ unmark_as_adult: Unmark NSFW
 change: Change
 pinned: Pinned
 preview: Preview
+input: Input
 article: Thread
 reputation: Reputation
 note: Note
