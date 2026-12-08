@@ -10,8 +10,12 @@ export default class extends Controller {
 
     // map: allowed enclosure key -> max repeats
     enclosureKeys = {
-        '`': 1, '"': 1, "'": 1,
-        '*': 2, '_': 2, '~': 2,
+        '`': 1,
+        '"': 1,
+        "'": 1,
+        '*': 2,
+        '_': 2,
+        '~': 2,
     };
 
     emojiAutocompleteActive = false;
