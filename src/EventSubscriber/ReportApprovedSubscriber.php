@@ -20,6 +20,7 @@ class ReportApprovedSubscriber implements EventSubscriberInterface
         $this->notificationManager->sendReportApprovedNotification($reportedEvent->report);
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

@@ -68,7 +68,7 @@ class JsonRd
      *
      * The "properties" member is OPTIONAL in the JRD.
      *
-     * @var array<string, string>
+     * @var array<string, string|null>
      */
     protected $properties = [];
 
@@ -137,7 +137,7 @@ class JsonRd
 
     public function toJSON(): string
     {
-        return json_encode($this->toArray());
+        return json_encode($this->toArray(), JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -210,7 +210,7 @@ class JsonRd
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|null>
      */
     public function getProperties(): array
     {
@@ -218,7 +218,7 @@ class JsonRd
     }
 
     /**
-     * @param array<string, string> $properties
+     * @param array<string, string|null> $properties
      */
     protected function setProperties(array $properties): static
     {

@@ -14,7 +14,9 @@ use App\Entity\DomainSubscription;
 use App\Entity\Entry;
 use App\Entity\EntryComment;
 use App\Entity\EntryCommentFavourite;
+use App\Entity\HashtagBlock;
 use App\Entity\HashtagLink;
+use App\Entity\HashtagSubscription;
 use App\Entity\Image;
 use App\Entity\InstanceBlock;
 use App\Entity\Magazine;
@@ -58,11 +60,11 @@ class EntryCommentRepository extends ServiceEntityRepository
         parent::__construct($registry, EntryComment::class);
     }
 
-    public function findByCriteria(Criteria $criteria): Pagerfanta
+    public function findByCriteria(EntryCommentPageView $criteria, ?User $loggedInUser = null): Pagerfanta
     {
         $pagerfanta = new Pagerfanta(
             new QueryAdapter(
-                $this->getEntryQueryBuilder($criteria),
+                $this->getEntryQueryBuilder($criteria, $loggedInUser),
                 false
             )
         );
@@ -77,9 +79,9 @@ class EntryCommentRepository extends ServiceEntityRepository
         return $pagerfanta;
     }
 
-    private function getEntryQueryBuilder(Criteria $criteria): QueryBuilder
+    private function getEntryQueryBuilder(EntryCommentPageView $criteria, ?User $user): QueryBuilder
     {
-        $user = $this->security->getUser();
+        $user = $user ?? $this->security->getUser();
 
         $qb = $this->createQueryBuilder('c')
             ->select('c', 'u')
@@ -106,7 +108,7 @@ class EntryCommentRepository extends ServiceEntityRepository
             ->setParameter('visible', VisibilityInterface::VISIBILITY_VISIBLE);
 
         $this->addTimeClause($qb, $criteria);
-        $this->filter($qb, $criteria);
+        $this->filter($qb, $criteria, $user);
         $this->addBannedHashtagClause($qb);
         if ($user instanceof User) {
             $this->filterWords($qb, $user);
@@ -137,10 +139,8 @@ class EntryCommentRepository extends ServiceEntityRepository
         $qb->andWhere($qb->expr()->not($qb->expr()->exists($dql)));
     }
 
-    private function filter(QueryBuilder $qb, Criteria $criteria): QueryBuilder
+    private function filter(QueryBuilder $qb, EntryCommentPageView $criteria, ?User $user): QueryBuilder
     {
-        $user = $this->security->getUser();
-
         if (Criteria::AP_LOCAL === $criteria->federation) {
             $qb->andWhere('c.apId IS NULL');
         }
@@ -186,7 +186,7 @@ class EntryCommentRepository extends ServiceEntityRepository
                 ->setParameter('tag', $criteria->tag);
         }
 
-        if ($criteria->subscribed) {
+        if ($user && $criteria->subscribed) {
             $qb->andWhere(
                 'c.magazine IN (SELECT IDENTITY(ms.magazine) FROM '.MagazineSubscription::class.' ms WHERE ms.user = :follower)
                 OR
@@ -194,7 +194,9 @@ class EntryCommentRepository extends ServiceEntityRepository
                 OR
                 c.user = :follower
                 OR
-                ce.domain IN (SELECT IDENTITY(ds.domain) FROM '.DomainSubscription::class.' ds WHERE ds.user = :follower)'
+                ce.domain IN (SELECT IDENTITY(ds.domain) FROM '.DomainSubscription::class.' ds WHERE ds.user = :follower)
+                OR
+                EXISTS (SELECT 1 FROM '.HashtagSubscription::class.' hs INNER JOIN '.HashtagLink::class.' hsl ON hs.hashtag = hsl.hashtag WHERE hsl.entryComment = c AND hs.user = :follower)'
             );
             $qb->setParameter('follower', $user);
         }
@@ -203,14 +205,14 @@ class EntryCommentRepository extends ServiceEntityRepository
             $qb->andWhere(
                 'c.magazine IN (SELECT IDENTITY(cm.magazine) FROM '.Moderator::class.' cm WHERE cm.user = :user)'
             );
-            $qb->setParameter('user', $this->security->getUser());
+            $qb->setParameter('user', $user);
         }
 
         if ($criteria->favourite) {
             $qb->andWhere(
                 'c.id IN (SELECT IDENTITY(cf.entryComment) FROM '.EntryCommentFavourite::class.' cf WHERE cf.user = :user)'
             );
-            $qb->setParameter('user', $this->security->getUser());
+            $qb->setParameter('user', $user);
         }
 
         if ($user && (!$criteria->magazine || !$criteria->magazine->userIsModerator($user)) && !$criteria->moderated) {
@@ -256,6 +258,13 @@ class EntryCommentRepository extends ServiceEntityRepository
                     .') OR c.user = :blocker'
                 );
             }
+
+            $qb->andWhere(
+                '(NOT EXISTS ('
+                .'SELECT 1 FROM '.HashtagBlock::class.' hb INNER JOIN '.HashtagLink::class.' hbl ON hb.hashtag = hbl.hashtag '
+                .'WHERE hbl.entryComment = c AND hb.user = :blocker'
+                .') OR c.user = :blocker)'
+            );
 
             if (!$criteria->domain) {
                 $qb->andWhere(
@@ -357,7 +366,7 @@ class EntryCommentRepository extends ServiceEntityRepository
 
         $criteria = new EntryCommentPageView(1, $this->security);
         $criteria->onlyParents = false;
-        $this->filter($qb, $criteria);
+        $this->filter($qb, $criteria, $this->security->getUser());
 
         $children = $qb->getQuery()->getResult();
         $this->hydrate(...$children);

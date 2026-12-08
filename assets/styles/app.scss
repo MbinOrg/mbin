@@ -50,17 +50,19 @@
 @use 'components/inline_md';
 @use 'components/emoji_picker';
 @use 'components/filter_list';
+@use 'components/markdown_preview';
+@use 'components/tag';
 @use 'pages/post_single';
 @use 'pages/post_front';
 @use 'pages/page_bookmarks';
 @use 'pages/page_modlog';
 @use 'pages/page_profile';
+@use 'pages/page_search';
 @use 'pages/page_filter_lists';
 @use 'themes/kbin';
 @use 'themes/default';
 @use 'themes/solarized';
 @use 'themes/tokyo-night';
-@use 'components/tag';
 @use 'widgets/boosted_by';
 
 @import 'glightbox/dist/css/glightbox.min.css';

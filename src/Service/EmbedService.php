@@ -7,6 +7,8 @@ use App\DTO\internal\EmbedDto;
 use App\Event\ActivityPub\CurlRequestBeginningEvent;
 use App\Event\ActivityPub\CurlRequestFinishedEvent;
 use App\Factory\WwwHttpClientFactory;
+use App\Utils\M3u8EmbedFixture;
+use App\Utils\UrlUtils;
 use Embed\Embed as BaseEmbed;
 use Embed\Extractor;
 use League\Uri\Http;
@@ -29,13 +31,26 @@ readonly class EmbedService
         private UrlAccessChecker $urlAccessChecker,
         private TranslatorInterface $translator,
         private string $kernelEnvironment,
+        private M3u8EmbedFixture $m3u8EmbedFixture,
     ) {
     }
 
     public function fetch(string $url): EmbedDto
     {
+        if ('dev' === $this->kernelEnvironment && $this->m3u8EmbedFixture->getMasterUrl() === $url) {
+            $fixture = new EmbedDto();
+            $fixture->synthetic = false;
+            $fixture->url = $url;
+            $fixture->title = 'Mbin master.m3u8 iframe regression fixture';
+            $fixture->html = $this->cleanIframe($this->m3u8EmbedFixture->getIframeHtml());
+
+            return $fixture;
+        }
+
         if (!(str_starts_with($url, 'https://') || ('dev' === $this->kernelEnvironment && str_starts_with($url, 'http://')))) {
-            if (str_contains($url, '://')) {
+            if (!UrlUtils::checkValidUrl($url)) {
+                return $this->createUnsafeEmbed($url);
+            } elseif (str_contains($url, '://')) {
                 // only allow https protocol
                 return $this->createFallbackEmbed($url);
             } else {
@@ -85,6 +100,7 @@ readonly class EmbedService
         $urlEnc = htmlspecialchars($url);
         $embed = new EmbedDto();
         $embed->synthetic = true;
+        $embed->pageAllowsIfameEmbeds = false;
         $embed->url = $url;
         $embed->html = \sprintf('<a href="%s">%s</a>', $urlEnc, 'Embed for '.$urlEnc);
         return $embed;
@@ -95,6 +111,7 @@ readonly class EmbedService
         $urlEnc = htmlspecialchars($url);
         $embed = new EmbedDto();
         $embed->synthetic = true;
+        $embed->pageAllowsIfameEmbeds = false;
         $embed->url = $url;
         $embed->html = \sprintf('<a href="%s">%s</a>', $urlEnc, $this->translator->trans('malicious_embed'));
         return $embed;
@@ -129,6 +146,7 @@ readonly class EmbedService
         $dto->description = $embed->description;
         $dto->image = null !== $embed->image ? \strval($embed->image) : null;
         $dto->embedUrl = $this->extractEmbedUrl($embed);
+        $dto->pageAllowsIfameEmbeds = $this->checkUrlAllowsEmbedding($url);
 
         if ($dto->embedUrl && !$this->urlAccessChecker->checkNoPrivateNetwork($dto->embedUrl)) {
             return $this->createUnsafeEmbed($dto->embedUrl);
@@ -303,6 +321,46 @@ readonly class EmbedService
         }
 
         return $ret;
+    }
+
+    /**
+     * @psalm-suppress TaintedSSRF
+     */
+    private function checkUrlAllowsEmbedding(string $url): bool
+    {
+        try {
+            $client = $this->httpClientFactory->getClient(clientOptions: ['max_redirects' => 2]);
+            $resp = $client->request('GET', $url);
+
+            // check response code; don't fail on server failures or forbidden as just the IP of this instance might be blocked
+            $respCode = $resp->getStatusCode();
+            if (200 !== $respCode) {
+                return 403 === $respCode || 418 === $respCode || 420 === $respCode || 429 === $respCode || $respCode >= 500;
+            }
+
+            foreach ($resp->getHeaders() as $headerName => $headerValue) {
+                if (0 === \count($headerValue)) {
+                    continue;
+                }
+                if (0 === strcasecmp($headerName, 'X-Frame-Options')) {
+                    return false;
+                } elseif (0 === strcasecmp($headerName, 'Content-Security-Policy')) {
+                    foreach ($headerValue as $csp) {
+                        foreach (explode(';', $csp) as $directive) {
+                            $directive = trim($directive);
+                            if (str_starts_with($directive, 'frame-ancestors')) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return true;
+        } catch (\Throwable) {
+            // be optimistic
+            return true;
+        }
     }
 
     private function parseXmlToDom(string $src): \DOMDocument

@@ -25,6 +25,7 @@ class PostCommentRootUpdateCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $queryBuilder = $this->repository->createQueryBuilder('c')

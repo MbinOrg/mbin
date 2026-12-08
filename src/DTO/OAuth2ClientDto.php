@@ -31,6 +31,9 @@ class OAuth2ClientDto extends ImageUploadDto implements \JsonSerializable
         'domain',
         'domain:subscribe',
         'domain:block',
+        'hashtag',
+        'hashtag:block',
+        'hashtag:subscribe',
         'entry',
         'entry:create',
         'entry:edit',
@@ -248,6 +251,7 @@ class OAuth2ClientDto extends ImageUploadDto implements \JsonSerializable
         return $dto;
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         return [

@@ -44,6 +44,7 @@ class RemoveOldImagesCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     public function configure(): void
     {
         $this
@@ -56,6 +57,7 @@ class RemoveOldImagesCommand extends Command
     /**
      * Starting point, switch what image will get deleted based on the type input arg.
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

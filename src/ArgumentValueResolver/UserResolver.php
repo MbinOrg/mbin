@@ -22,6 +22,7 @@ class UserResolver implements ValueResolverInterface
     ) {
     }
 
+    #[\Override]
     public function resolve(Request $request, ArgumentMetadata $argument): \Generator
     {
         if (User::class !== $argument->getType()) {

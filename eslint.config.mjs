@@ -36,7 +36,13 @@ export default [
             }],
             "@stylistic/no-trailing-spaces": ["error"],
             "@stylistic/no-multi-spaces": ["error"],
-            "@stylistic/object-curly-spacing": ["error", "always"],
+            "@stylistic/list-style": ["error", {
+                singleLine: { maxItems: 8, spacing: "never" },
+                multiLine: { minItems: 1 },
+                overrides: {
+                    "{}": { singleLine: { spacing: "always" } },
+                },
+            }],
             "@stylistic/quotes": ["error", "single", {
                 avoidEscape: true,
             }],

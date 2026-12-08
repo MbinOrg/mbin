@@ -43,6 +43,7 @@ class DeduplicateUsersMagazines extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -50,6 +51,7 @@ class DeduplicateUsersMagazines extends Command
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Dry run, don\'t delete anything (only for users + handle mode)');
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);

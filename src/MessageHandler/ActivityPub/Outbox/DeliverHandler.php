@@ -53,6 +53,7 @@ class DeliverHandler extends MbinMessageHandler
         $this->workWrapper($message);
     }
 
+    #[\Override]
     public function workWrapper(MessageInterface $message): void
     {
         $conn = $this->entityManager->getConnection();
@@ -98,6 +99,7 @@ class DeliverHandler extends MbinMessageHandler
      * @throws InstanceBannedException
      * @throws InvalidWebfingerException
      */
+    #[\Override]
     public function doWork(MessageInterface $message): void
     {
         if (!($message instanceof DeliverMessage)) {
