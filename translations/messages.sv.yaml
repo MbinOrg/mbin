@@ -559,15 +559,15 @@ oauth2.grant.delete.general: Ta bort dina trådar, inlägg och kommentarer.
 oauth2.grant.report.general: Anmäla trådar, inlägg och kommentarer.
 oauth2.grant.vote.general: Rösta upp, rösta ned eller dela vidare trådar, inlägg
   och kommentarer.
-oauth2.grant.subscribe.general: Prenumerera på eller följa magasin, domäner och 
-  användare samt visa de magasin, domäner och användare du prenumererar på eller
-  följer.
-oauth2.grant.block.general: Blockera eller avblockera magasin, domäner och 
-  användare samt visa dem du har blockerat.
-oauth2.grant.domain.all: Prenumerera på eller blockera domäner samt visa dem du 
-  prenumererar på eller blockerar.
-oauth2.grant.domain.subscribe: Prenumerera på eller avsluta prenumerationer på 
-  domäner samt visa dem du prenumererar på.
+oauth2.grant.subscribe.general: Prenumerera på eller följa magasin, domäner, 
+  hashtagg och användare samt visa de magasin, domäner och användare du 
+  prenumererar på eller följer.
+oauth2.grant.block.general: Blockera eller avblockera magasin, domäner, hashtagg
+  och användare samt visa dem du har blockerat.
+oauth2.grant.domain.all: Prenumerera på eller blockera domäner, och se vilka 
+  domäner du prenumererar på eller har blockerat.
+oauth2.grant.domain.subscribe: Prenumerera på eller avsluta prenumerationen på 
+  domäner, och se vilka domäner du prenumererar på.
 oauth2.grant.domain.block: Blockera eller avblockera domäner samt visa dem du 
   har blockerat.
 oauth2.grant.entry.all: Skapa, redigera eller ta bort dina trådar samt rösta på,
@@ -585,10 +585,10 @@ oauth2.grant.entry_comment.delete: Ta bort dina befintliga kommentarer i trådar
 oauth2.grant.entry_comment.vote: Rösta upp, dela vidare eller rösta ned valfri 
   kommentar i en tråd.
 oauth2.grant.entry_comment.report: Anmäla valfri kommentar i en tråd.
-oauth2.grant.magazine.all: Prenumerera på eller blockera magasin samt visa dem 
-  du prenumererar på eller blockerar.
-oauth2.grant.magazine.subscribe: Prenumerera på eller avsluta prenumerationer på
-  magasin samt visa dem du prenumererar på.
+oauth2.grant.magazine.all: Prenumerera på eller blockera tidskrifter, och se 
+  vilka tidskrifter du prenumererar på eller har blockerat.
+oauth2.grant.magazine.subscribe: Prenumerera på eller avsluta prenumerationen på
+  tidskrifter, och se vilka tidskrifter du prenumererar på.
 oauth2.grant.magazine.block: Blockera eller avblockera magasin samt visa dem du 
   har blockerat.
 oauth2.grant.post.all: Skapa, redigera eller ta bort dina mikroblogginlägg samt 
@@ -1270,3 +1270,17 @@ in_reply_to: som svar på
 original_image: Originalbild
 invisible_or_deleted: osynlig eller borttagen
 malicious_embed: 'Bädda in innehåll (varning: potentiellt skadligt)'
+hashtag: Hashtagg
+hashtags: Hashtaggar
+input: Indata
+oauth2.grant.hashtag.all: Prenumerera på eller blockera hashtaggar, och se vilka
+  hashtaggar du prenumererar på eller har blockerat.
+oauth2.grant.hashtag.subscribe: Prenumerera på eller avsluta prenumerationen på 
+  hashtaggar, och se vilka hashtaggar du prenumererar på.
+oauth2.grant.hashtag.block: Blockera eller avblockera hashtaggar och se vilka 
+  hashtaggar du har blockerat.
+show_hashtag_sub_comments_label: Visa kommentarer som innehåller en hashtagg man
+  prenumererar på, i Microblogg och kombinerad vy
+show_hashtag_sub_comments_help: Kräver att aktivering av förstärkningar (boosts)
+  är tillåten för att dessa ska vara aktiva i vissa vyer.
+content_and_users: Innehåll och användare
