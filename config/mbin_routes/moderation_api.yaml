@@ -222,6 +222,12 @@ api_moderate_magazine_delete_icon:
   methods: [ DELETE ]
   format: json
 
+api_moderate_magazine_delete_banner:
+  controller: App\Controller\Api\Magazine\Admin\MagazineDeleteBannerApi
+  path: /api/moderate/magazine/{magazine_id}/banner
+  methods: [ DELETE ]
+  format: json
+
 api_moderate_magazine_retrieve_votes:
   controller: App\Controller\Api\Magazine\Admin\MagazineRetrieveStatsApi::votes
   path: /api/stats/magazine/{magazine_id}/votes
