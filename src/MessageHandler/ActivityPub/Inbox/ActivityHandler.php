@@ -34,6 +34,7 @@ use App\Service\SettingsManager;
 use App\Utils\LogContext;
 use App\Utils\UrlUtils;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -54,6 +55,8 @@ class ActivityHandler extends MbinMessageHandler
         private readonly InstanceRepository $instanceRepository,
         private readonly RemoteInstanceManager $remoteInstanceManager,
         private readonly LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        protected readonly LoggerInterface $loggerEx,
     ) {
         parent::__construct($this->entityManager, $this->kernel);
     }
@@ -73,6 +76,9 @@ class ActivityHandler extends MbinMessageHandler
         $payload = @json_decode($message->payload, true);
 
         if (null === $payload) {
+            $this->loggerEx->warning('[ActivityHandler::doWork] Activity message from was empty or invalid JSON. Truncated content: {content}. Ignoring it.', [
+                'content' => substr($message->payload ?? 'No payload provided', 0, 200),
+            ]);
             throw new UnrecoverableMessageHandlingException('Activity message from was empty or invalid JSON');
         }
 
@@ -98,6 +104,9 @@ class ActivityHandler extends MbinMessageHandler
         }
 
         if (null === ($payload['id'] ?? null)) {
+            $this->loggerEx->warning('[ActivityHandler::doWork] Activity message has no id field which is required: {json}. Ignoring it.', [
+                'json' => substr(json_encode($message->payload), 0, 600),
+            ]);
             throw new UnrecoverableMessageHandlingException('Activity message has no id field');
         }
 

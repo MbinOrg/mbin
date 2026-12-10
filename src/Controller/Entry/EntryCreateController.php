@@ -22,6 +22,7 @@ use App\Service\EntryCommentManager;
 use App\Service\EntryManager;
 use App\Service\IpResolver;
 use App\Service\SettingsManager;
+use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormInterface;
@@ -41,6 +42,8 @@ class EntryCreateController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly SettingsManager $settingsManager,
         private readonly LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        protected readonly LoggerInterface $loggerEx,
         private readonly TagLinkRepository $tagLinkRepository,
         private readonly TagRepository $tagRepository,
         private readonly EntryManager $manager,
@@ -146,18 +149,22 @@ class EntryCreateController extends AbstractController
             );
         } catch (TagBannedException) {
             $this->logger->info('[EntryCreateController::__invoke] Thread tag is banned');
+            $this->loggerEx->info('[EntryCreateController::__invoke] entry tags: {t}', ['t' => $dto->tags]);
 
             return $this->showFailure('flash_thread_tag_banned_error', 422, $magazine, $user, $form, $maxBytes);
         } catch (InstanceBannedException) {
             $this->logger->info('[EntryCreateController::__invoke] Thread links to a banned instance');
+            $this->loggerEx->info('[EntryCreateController::__invoke] entry magazine: {m}', ['m' => $magazine?->getApId()]);
 
             return $this->showFailure('flash_thread_instance_banned', 422, $magazine, $user, $form, $maxBytes);
         } catch (PostingRestrictedException) {
             $this->logger->info('[EntryCreateController::__invoke] Thread posting is restricted');
+            $this->loggerEx->info('[EntryCreateController::__invoke] poster: {u}, magazine: {m}', ['u' => $this->getUserOrThrow()->getUsername(), 'm' => $magazine?->getApId() ?? $magazine?->name]);
 
             return $this->showFailure('flash_posting_restricted_error', 422, $magazine, $user, $form, $maxBytes);
         } catch (ImageDownloadTooLargeException) {
             $this->logger->info('[EntryCreateController::__invoke] Thread image exceeds download size limit');
+            $this->loggerEx->info('[EntryCreateController::__invoke] poster: {u}, url: {url}, image url: {iurl}', ['u' => $this->getUserOrThrow()->getUsername(), 'url' => $dto->url, $dto->imageUrl]);
 
             return $this->showFailure(
                 $this->translator->trans('flash_image_download_too_large_error', ['%bytes%' => $maxBytes]),
@@ -178,6 +185,7 @@ class EntryCreateController extends AbstractController
                 'magazine_id' => $magazineId,
                 'exception_type' => $e::class,
             ]);
+            $this->loggerEx->error('[EntryCreateController::__invoke] exception message: {msg}', ['msg' => $e->getMessage(), 'exception' => $e]);
 
             return $this->showFailure('flash_thread_new_error', 422, $magazine, $user, $form, $maxBytes);
         }

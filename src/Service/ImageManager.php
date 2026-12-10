@@ -20,6 +20,7 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
+use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
@@ -46,6 +47,8 @@ class ImageManager implements ImageManagerInterface
         private readonly MimeTypesInterface $mimeTypeGuesser,
         private readonly ValidatorInterface $validator,
         private readonly LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        protected readonly LoggerInterface $loggerEx,
         private readonly SettingsManager $settings,
         private readonly FormattingExtensionRuntime $formattingExtensionRuntime,
         private readonly float $imageCompressionQuality,
@@ -215,6 +218,7 @@ class ImageManager implements ImageManagerInterface
                 ? '[ImageManager::download] Could not download remote image from {host} ({exception_type})'
                 : '[ImageManager::download] Remote image from {host} failed validation ({exception_type})';
             $this->logger->warning($message, ['host' => LogContext::host($url) ?? 'unknown host', 'stage' => $failure, 'exception_type' => $e::class]);
+            $this->loggerEx->warning('[ImageManager::download] url: {url}', ['url' => $url]);
 
             return null;
         }
