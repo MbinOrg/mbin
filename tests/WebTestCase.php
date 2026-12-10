@@ -211,11 +211,12 @@ abstract class WebTestCase extends BaseWebTestCase
         self::getContainer()->set(ApHttpClientInterface::class, $this->testingApHttpClient);
 
         $this->imageManager = new TestingImageManager(
-            $this->getContainer()->getParameter('kbin_storage_url'),
+            self::getContainer()->getParameter('kbin_storage_url'),
             $this->getService(Filesystem::class),
             $this->getService(MimeTypesInterface::class),
             $this->getService(ValidatorInterface::class),
             $this->getService(LoggerInterface::class),
+            self::getContainer()->get('monolog.logger.extended_error'),
             $this->getService(SettingsManager::class),
             $this->getService(FormattingExtensionRuntime::class),
             self::getContainer()->getParameter('mbin_image_compression_quality'),
