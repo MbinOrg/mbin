@@ -78,6 +78,35 @@ class MagazineUpdateApiTest extends WebTestCase
         self::assertFalse($jsonData['indexable']);
     }
 
+    public function testApiUpdateMagazineKeepsPostingRestrictionWhenOmitted(): void
+    {
+        $user = $this->getUserByUsername('JohnDoe');
+        $this->client->loginUser($user);
+        self::createOAuth2AuthCodeClient();
+
+        $magazine = $this->getMagazineByName('test');
+        $magazine->postingRestrictedToMods = true;
+        $this->entityManager->persist($magazine);
+        $this->entityManager->flush();
+
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read write moderate:magazine_admin:update');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->jsonRequest(
+            'PUT', "/api/moderate/magazine/{$magazine->getId()}",
+            parameters: [
+                'title' => 'Only the title changes',
+            ],
+            server: ['HTTP_AUTHORIZATION' => $token]
+        );
+
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertEquals('Only the title changes', $jsonData['title']);
+        self::assertTrue($jsonData['isPostingRestrictedToMods']);
+    }
+
     public function testApiCannotUpdateMagazineWithInvalidParams(): void
     {
         $user = $this->getUserByUsername('JohnDoe');
