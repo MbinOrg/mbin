@@ -22,11 +22,13 @@ class DoctrineConnectionMiddleware extends AbstractConnectionMiddleware
         parent::__construct($wrappedConnection);
     }
 
+    #[\Override]
     public function prepare(string $sql): Statement
     {
         return new DoctrineStatementMiddleware(parent::prepare($sql), $this->monitor, $sql);
     }
 
+    #[\Override]
     public function query(string $sql): Result
     {
         if (!$this->monitor->shouldRecordQueries() || null === $this->monitor->currentContext) {
@@ -42,6 +44,7 @@ class DoctrineConnectionMiddleware extends AbstractConnectionMiddleware
         }
     }
 
+    #[\Override]
     public function exec(string $sql): int
     {
         if (!$this->monitor->shouldRecordQueries() || null === $this->monitor->currentContext) {
@@ -57,6 +60,7 @@ class DoctrineConnectionMiddleware extends AbstractConnectionMiddleware
         }
     }
 
+    #[\Override]
     public function beginTransaction(): void
     {
         if (!$this->monitor->shouldRecordQueries() || null === $this->monitor->currentContext) {
@@ -74,6 +78,7 @@ class DoctrineConnectionMiddleware extends AbstractConnectionMiddleware
         }
     }
 
+    #[\Override]
     public function commit(): void
     {
         if (!$this->monitor->shouldRecordQueries() || null === $this->monitor->currentContext) {
@@ -91,6 +96,7 @@ class DoctrineConnectionMiddleware extends AbstractConnectionMiddleware
         }
     }
 
+    #[\Override]
     public function rollBack(): void
     {
         if (!$this->monitor->shouldRecordQueries() || null === $this->monitor->currentContext) {

@@ -5,7 +5,7 @@ owner: May-ari
 replies: Mga tugon
 sort_by: Isaayos ayon sa
 more: Higit pa
-favourites: Mga paborito
+favourites: Mga pagboto pataas
 newest: Pinakabago
 search: Maghanap
 added: Idinagdag
@@ -34,7 +34,7 @@ add_new: Magdagdag ng bago
 12h: 12o
 1w: 1l
 1d: 1a
-save: IImbak
+save: Iimbak
 subscription_sort: Isaayos
 up_votes: Mga pagpalakas
 down_votes: Mga pagpahina
@@ -316,5 +316,49 @@ edit_post: Baguhin ang post
 oauth2.grant.post.report: Iulat ang anumang post.
 oauth2.grant.post.create: Gumawa ng mga bagong post.
 created_since: Ginawa noong
-add_ban: Idagdag and pagbabawal
+add_ban: Idagdag ang pagbabawal
 resend_account_activation_email_question: Hindi aktibong account?
+type.photo: Larawan
+type.article: Sinulid
+add_new_photo: Magdagdag ng bagong larawan
+downvotes_mode: Uri ng mga pagboto pababa
+change_downvotes_mode: Baguhin ang uri ng mga pagboto pabaab
+change_view: Baguhin ang pananaw
+filter_by_time: Salain ayon sa oras
+remove_user_cover: Tanggalin ang pangtakip
+login_or_email: Login o email
+disabled: Nakapatay
+classic_view: Klasikong pananaw
+photos: Mga larawan
+moderate: Itimpi
+boosted_by: Pinapalakas ni/ng
+parent_post: Magulang na post
+filters: Mga pangsala
+add_moderator: Magdagdag ng tagatimpi
+related_magazines: Kaugnay na mga magasin
+toolbar.image: Larawan
+in_reply_to: sa pag-tugon ni/ng
+feed_allow_comments_hint: (maaaring magresulta sa mahinang pagkarga)
+invisible_or_deleted: hindi nakita o binura
+last_successful_deliver: Huling matagumpay na pagpadala
+image: Larawan
+federated_magazine_info: Ang magasin na ito ay mula sa isang na-federate na 
+  serbiro at maaaring hindi kumpleto.
+everyone: Lahat ng sinuman
+error: May pagkamali
+errors.server500.description: Paumanhin, may nangyaring mali sa aming panig. 
+  Kung patuloy mong nakikita ang error na ito, subukang makipag-ugnayan sa 
+  may-ari ng instance. Kung hindi gumagana ang instance na ito, tingnan ang 
+  %link_start%ibang mga instance ng Mbin%link_end% pansamantala hanggang sa 
+  malutas ang problema.
+email_confirm_link_help: Bilang kahalili, maaari mong kopyahin at idikit ang 
+  sumusunod sa iyong browser
+edit_my_profile: Baguhin ang aking profile
+email_confirm_content: 'Handa na bang paganahin ang account sa Mbin? Pindutin ang
+  link sa ibaba:'
+favourite: Idagdag sa mga paborito
+federated_user_info: Ang profile na ito ay mula sa isang na-federate na serbiro 
+  at maaaring hindi kumpleto.
+go_to_original_instance: Tingnan sa malayuang instance
+displayname: Pamagat ng pagpakita
+local_and_federated: Lokal at na-federate

@@ -36,6 +36,7 @@ readonly class RouterContextHostSubscriber implements EventSubscriberInterface
         $this->port = false !== $parts ? $parts['port'] ?? null : null;
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [

@@ -12,6 +12,8 @@ use App\Pagination\Transformation\ContentPopulationTransformer;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use JetBrains\PhpStorm\ArrayShape;
+use Pagerfanta\Doctrine\Collections\CollectionAdapter;
+use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Exception\NotValidCurrentPageException;
 use Pagerfanta\Pagerfanta;
 use Pagerfanta\PagerfantaInterface;
@@ -33,6 +35,25 @@ class TagRepository extends ServiceEntityRepository
         private readonly ContentPopulationTransformer $populationTransformer,
     ) {
         parent::__construct($registry, Hashtag::class);
+    }
+
+    public function findAllPaginated(int $page, int $perPage = self::PER_PAGE): PagerfantaInterface
+    {
+        // sort only alphabetical, as this seems natural for a listing of all tags
+        $qb = $this->createQueryBuilder('t')
+            ->andWhere('t.banned = false')
+            ->addOrderBy('t.tag', \SortDirection::Ascending);
+
+        $pagerfanta = new Pagerfanta(new QueryAdapter($qb));
+
+        try {
+            $pagerfanta->setMaxPerPage($perPage);
+            $pagerfanta->setCurrentPage($page);
+        } catch (NotValidCurrentPageException $e) {
+            throw new NotFoundHttpException();
+        }
+
+        return $pagerfanta;
     }
 
     public function findOverall(int $page, string $tag, ?User $user): PagerfantaInterface
@@ -124,5 +145,63 @@ class TagRepository extends ServiceEntityRepository
             'post' => 0,
             'post_comment' => 0,
         ];
+    }
+
+    public function findSubscribedTags(int $page, User $user, int $perPage = self::PER_PAGE): Pagerfanta
+    {
+        $pagerfanta = new Pagerfanta(
+            new CollectionAdapter(
+                $user->subscribedHashtags
+            )
+        );
+
+        try {
+            $pagerfanta->setMaxPerPage($perPage);
+            $pagerfanta->setCurrentPage($page);
+        } catch (NotValidCurrentPageException $e) {
+            throw new NotFoundHttpException();
+        }
+
+        return $pagerfanta;
+    }
+
+    public function findBlockedTags(int $page, User $user, int $perPage = self::PER_PAGE): Pagerfanta
+    {
+        $pagerfanta = new Pagerfanta(
+            new CollectionAdapter(
+                $user->blockedHashtags
+            )
+        );
+
+        try {
+            $pagerfanta->setMaxPerPage($perPage);
+            $pagerfanta->setCurrentPage($page);
+        } catch (NotValidCurrentPageException $e) {
+            throw new NotFoundHttpException();
+        }
+
+        return $pagerfanta;
+    }
+
+    public function searchByName(string $name, int $page, int $perPage = self::PER_PAGE): PagerfantaInterface
+    {
+        // sort by length first, then alphabetical, as shorter tags which match the search are likely more relevant
+        $qb = $this->createQueryBuilder('t')
+            ->andWhere('t.tag LIKE :q')
+            ->andWhere('t.banned = false')
+            ->orderBy('LENGTH(t.tag)', \SortDirection::Ascending)
+            ->addOrderBy('t.tag', \SortDirection::Ascending)
+            ->setParameter('q', '%'.$name.'%');
+
+        $pagerfanta = new Pagerfanta(new QueryAdapter($qb));
+
+        try {
+            $pagerfanta->setMaxPerPage($perPage);
+            $pagerfanta->setCurrentPage($page);
+        } catch (NotValidCurrentPageException $e) {
+            throw new NotFoundHttpException();
+        }
+
+        return $pagerfanta;
     }
 }

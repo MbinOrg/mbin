@@ -12,7 +12,9 @@ use App\Entity\PostComment;
 use App\Entity\User;
 use App\Entity\UserPushSubscription;
 use App\Form\UserNoteType;
+use App\Markdown\MarkdownConverter;
 use App\PageView\PostCommentPageView;
+use App\Payloads\MarkdownPreviewPayload;
 use App\Payloads\NotificationsCountResponsePayload;
 use App\Payloads\PushNotification;
 use App\Payloads\RegisterPushRequestPayload;
@@ -39,8 +41,12 @@ use Symfony\Component\Emoji\EmojiTransliterator;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -96,7 +102,9 @@ class AjaxController extends AbstractController
         $srcUrl = Polyfills::requestParam($request, 'url');
         $data = $this->embedService->fetch($srcUrl);
         // only wrap embed link for image embed as it doesn't make much sense for any other type for embed
-        if (!$data->isValid()) {
+        if (!$data->synthetic && null === $data->embedUrl && (null === $data->html || '' === $data->html)) {
+            $html = '';
+        } elseif (!$data->isValid() && null === $data->embedUrl) {
             if ($data->synthetic) {
                 // just return the generated placeholder
                 $html = $data->html;
@@ -115,7 +123,7 @@ class AjaxController extends AbstractController
                 $data->url,
                 $text
             );
-        } else {
+        } elseif (null !== $data->html || null !== $data->embedUrl || $data->pageAllowsIfameEmbeds) {
             $useEmbedUrl = true; // servers might have not configured their CORS correct, so it might be better to not use the URL
 
             if ($host = parse_url($data->url ?? $data->embedUrl ?? $srcUrl, PHP_URL_HOST)) {
@@ -134,6 +142,9 @@ class AjaxController extends AbstractController
                 'height' => GeneralUtil::intBound($data->height, 120, 480, 250),
             ]);
             $html = str_replace('\n', '', $frame);
+        } else {
+            // website seems to not want to be embedded
+            $html = \sprintf('<div><!-- nothing to embed for %s --></div>', htmlspecialchars($srcUrl));
         }
 
         return new JsonResponse(
@@ -398,5 +409,22 @@ class AjaxController extends AbstractController
 
             return new JsonResponse(status: 500);
         }
+    }
+
+    #[Route('/ajax/preview_markdown', name: 'app_markdown_preview', methods: 'post')]
+    #[IsGranted('ROLE_USER')]
+    public function previewMarkdown(
+        MarkdownConverter $markdownConverter,
+        #[MapRequestPayload] MarkdownPreviewPayload $payload,
+        RateLimiterFactoryInterface $markdownPreviewLimiter,
+    ): Response {
+        $limiter = $markdownPreviewLimiter->create($this->getUserOrThrow()->getUserIdentifier());
+        if (!$limiter->consume()->isAccepted()) {
+            throw new TooManyRequestsHttpException();
+        }
+
+        $compiled = $markdownConverter->convertToHtml($payload->markdown);
+
+        return new JsonResponse(['html' => $compiled]);
     }
 }

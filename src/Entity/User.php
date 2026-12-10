@@ -20,7 +20,6 @@ use App\Service\ActivityPub\ApHttpClientInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
 use Doctrine\Common\Collections\ReadableCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -115,6 +114,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     public string $homepage = self::HOMEPAGE_ALL;
     #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
     public bool $showBoostsOfFollowing = false;
+    #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
+    public bool $showCommentsOfSubscribedHashtags = false;
     #[Column(type: 'enum', enumType: ESortOptions::class, nullable: false, options: ['default' => ESortOptions::Hot])]
     public ESortOptions $frontDefaultSort = ESortOptions::Hot;
     #[Column(type: 'enum', enumType: EFrontContentOptions::class, nullable: true)]
@@ -229,6 +230,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     public Collection $subscriptions;
     #[OneToMany(mappedBy: 'user', targetEntity: DomainSubscription::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     public Collection $subscribedDomains;
+    #[OneToMany(mappedBy: 'user', targetEntity: HashtagSubscription::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    public Collection $subscribedHashtags;
     #[OneToMany(mappedBy: 'follower', targetEntity: UserFollow::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $follows;
@@ -249,6 +252,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     public Collection $blockedDomains;
     #[OneToMany(mappedBy: 'user', targetEntity: InstanceBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     public Collection $blockedInstances;
+    #[OneToMany(mappedBy: 'user', targetEntity: HashtagBlock::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[OrderBy(['createdAt' => 'DESC'])]
+    public Collection $blockedHashtags;
     #[OneToMany(mappedBy: 'reporting', targetEntity: Report::class, cascade: ['persist'], fetch: 'EXTRA_LAZY')]
     #[OrderBy(['createdAt' => \SortDirection::Descending])]
     public Collection $reports;
@@ -324,6 +330,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->postCommentVotes = new ArrayCollection();
         $this->subscriptions = new ArrayCollection();
         $this->subscribedDomains = new ArrayCollection();
+        $this->subscribedHashtags = new ArrayCollection();
         $this->follows = new ArrayCollection();
         $this->followers = new ArrayCollection();
         $this->blocks = new ArrayCollection();
@@ -331,6 +338,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->blockedMagazines = new ArrayCollection();
         $this->blockedDomains = new ArrayCollection();
         $this->blockedInstances = new ArrayCollection();
+        $this->blockedHashtags = new ArrayCollection();
         $this->reports = new ArrayCollection();
         $this->favourites = new ArrayCollection();
         $this->violations = new ArrayCollection();
@@ -695,7 +703,42 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         if ($this->blockedDomains->removeElement($domainBlock)) {
             if ($domainBlock->user === $this) {
                 $domainBlock->domain = null;
-                $this->blockedMagazines->removeElement($domainBlock);
+                $this->blockedDomains->removeElement($domainBlock);
+            }
+        }
+    }
+
+    public function blockHashtag(Hashtag $hashtag): self
+    {
+        if (!$this->isBlockedHashtag($hashtag)) {
+            $this->blockedHashtags->add(new HashtagBlock($this, $hashtag));
+        }
+
+        return $this;
+    }
+
+    public function isBlockedHashtag(Hashtag $hashtag): bool
+    {
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('hashtag', $hashtag));
+
+        return $this->blockedHashtags->matching($criteria)->count() > 0;
+    }
+
+    public function unblockHashtag(Hashtag $hashtag): void
+    {
+        $criteria = Criteria::create()
+            ->where(Criteria::expr()->eq('hashtag', $hashtag));
+
+        /**
+         * @var HashtagBlock $hashtagBlock
+         */
+        $hashtagBlock = $this->blockedHashtags->matching($criteria)->first();
+
+        if ($this->blockedHashtags->removeElement($hashtagBlock)) {
+            if ($hashtagBlock->user === $this) {
+                $hashtagBlock->hashtag = null;
+                $this->blockedHashtags->removeElement($hashtagBlock);
             }
         }
     }
