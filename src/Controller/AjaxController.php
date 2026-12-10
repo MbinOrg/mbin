@@ -34,6 +34,7 @@ use App\Utils\Polyfills;
 use App\Utils\UrlUtils;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -59,6 +60,8 @@ class AjaxController extends AbstractController
         private readonly UserPushSubscriptionRepository $repository,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        protected readonly LoggerInterface $loggerEx,
         private readonly UserPushSubscriptionManager $pushSubscriptionManager,
         private readonly EmbedService $embedService,
         private readonly TranslatorInterface $translator,
@@ -362,11 +365,8 @@ class AjaxController extends AbstractController
 
             return new JsonResponse();
         } catch (\ErrorException $e) {
-            $this->logger->error('[AjaxController::handle] There was an exception while deleting a UserPushSubscription: {e} - {m}. {o}', [
-                'e' => \get_class($e),
-                'm' => $e->getMessage(),
-                'o' => json_encode($e),
-            ]);
+            $this->logger->error('[AjaxController::registerPushNotifications] Could not send push test after registration for user {user_id} ({exception_type})', ['user_id' => $user->getId(), 'exception_type' => $e::class]);
+            $this->loggerEx->error('[AjaxController::registerPushNotifications] exception message: {msg}', ['msg' => $e->getMessage(), 'exception' => $e]);
 
             return new JsonResponse(status: 500);
         }
@@ -374,20 +374,23 @@ class AjaxController extends AbstractController
 
     public function unregisterPushNotifications(#[MapRequestPayload] UnRegisterPushRequestPayload $payload): JsonResponse
     {
+        $userId = null;
         try {
             $conn = $this->entityManager->getConnection();
             $stmt = $conn->prepare('DELETE FROM user_push_subscription WHERE user_id = :user AND device_key = :device');
-            $stmt->bindValue('user', $this->getUserOrThrow()->getId(), ParameterType::INTEGER);
+            $userId = $this->getUserOrThrow()->getId();
+            $stmt->bindValue('user', $userId, ParameterType::INTEGER);
             $stmt->bindValue('device', $payload->deviceKey, ParameterType::STRING);
             $stmt->executeQuery();
 
             return new JsonResponse();
         } catch (\Exception $e) {
-            $this->logger->error('[AjaxController::unregisterPushNotifications] There was an exception while deleting a UserPushSubscription: {e} - {m}. {o}', [
-                'e' => \get_class($e),
-                'm' => $e->getMessage(),
-                'o' => json_encode($e),
-            ]);
+            $message = '[AjaxController::unregisterPushNotifications] Could not delete push subscription';
+            if (null !== $userId) {
+                $message .= ' for user {user_id}';
+            }
+            $this->logger->error($message.' ({exception_type})', ['user_id' => $userId, 'exception_type' => $e::class]);
+            $this->loggerEx->error('[AjaxController::unregisterPushNotifications] exception message: {msg}', ['msg' => $e->getMessage(), 'exception' => $e]);
 
             return new JsonResponse(status: 500);
         }
@@ -401,11 +404,8 @@ class AjaxController extends AbstractController
 
             return new JsonResponse();
         } catch (\ErrorException $e) {
-            $this->logger->error('[AjaxController::testPushNotification] There was an exception while deleting a UserPushSubscription: {e} - {m}. {o}', [
-                'e' => \get_class($e),
-                'm' => $e->getMessage(),
-                'o' => json_encode($e),
-            ]);
+            $this->logger->error('[AjaxController::testPushNotification] Could not send push test for user {user_id} ({exception_type})', ['user_id' => $user->getId(), 'exception_type' => $e::class]);
+            $this->loggerEx->error('[AjaxController::testPushNotification] exception message: {msg}', ['msg' => $e->getMessage(), 'exception' => $e]);
 
             return new JsonResponse(status: 500);
         }

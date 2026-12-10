@@ -11,6 +11,7 @@ use App\Factory\WwwHttpClientFactory;
 use App\Repository\ImageRepository;
 use App\Twig\Runtime\FormattingExtensionRuntime;
 use App\Utils\GeneralUtil;
+use App\Utils\LogContext;
 use App\Utils\UrlUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Imagine\Gd\Imagine;
@@ -19,6 +20,7 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
+use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
@@ -45,6 +47,8 @@ class ImageManager implements ImageManagerInterface
         private readonly MimeTypesInterface $mimeTypeGuesser,
         private readonly ValidatorInterface $validator,
         private readonly LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        protected readonly LoggerInterface $loggerEx,
         private readonly SettingsManager $settings,
         private readonly FormattingExtensionRuntime $formattingExtensionRuntime,
         private readonly float $imageCompressionQuality,
@@ -183,6 +187,7 @@ class ImageManager implements ImageManagerInterface
 
         $fh = fopen($tempFile, 'wb');
 
+        $failure = 'download';
         try {
             $response = $this->httpClient->request(
                 'GET',
@@ -201,14 +206,19 @@ class ImageManager implements ImageManagerInterface
 
             fclose($fh);
 
+            $failure = 'validation';
             $this->validate($tempFile);
-            $this->logger->debug('downloaded file from {url}', ['url' => $url]);
+            $this->logger->debug('[ImageManager::download] Downloaded remote image from {host}', ['host' => LogContext::host($url) ?? 'unknown host']);
         } catch (\Exception $e) {
             if ($fh && \is_resource($fh)) {
                 fclose($fh);
             }
             unlink($tempFile);
-            $this->logger->warning("couldn't download file from {url}", ['url' => $url]);
+            $message = 'download' === $failure
+                ? '[ImageManager::download] Could not download remote image from {host} ({exception_type})'
+                : '[ImageManager::download] Remote image from {host} failed validation ({exception_type})';
+            $this->logger->warning($message, ['host' => LogContext::host($url) ?? 'unknown host', 'stage' => $failure, 'exception_type' => $e::class]);
+            $this->loggerEx->warning('[ImageManager::download] url: {url}', ['url' => $url]);
 
             return null;
         }

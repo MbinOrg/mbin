@@ -14,6 +14,7 @@ use App\Twig\Runtime\FormattingExtensionRuntime;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\FilesystemOperator;
 use Liip\ImagineBundle\Imagine\Cache\CacheManager;
+use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -33,6 +34,8 @@ class TestingImageManager implements ImageManagerInterface
         MimeTypesInterface $mimeTypeGuesser,
         ValidatorInterface $validator,
         LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        LoggerInterface $loggerEx,
         SettingsManager $settings,
         FormattingExtensionRuntime $formattingExtensionRuntime,
         float $imageCompressionQuality,
@@ -40,7 +43,7 @@ class TestingImageManager implements ImageManagerInterface
         EntityManagerInterface $entityManager,
         WwwHttpClientFactory $wwwHttpClientFactory,
     ) {
-        $this->innerImageManager = new ImageManager($storageUrl, $publicUploadsFilesystem, $mimeTypeGuesser, $validator, $logger, $settings, $formattingExtensionRuntime, $imageCompressionQuality, $imagineCacheManager, $entityManager, $wwwHttpClientFactory);
+        $this->innerImageManager = new ImageManager($storageUrl, $publicUploadsFilesystem, $mimeTypeGuesser, $validator, $logger, $loggerEx, $settings, $formattingExtensionRuntime, $imageCompressionQuality, $imagineCacheManager, $entityManager, $wwwHttpClientFactory);
     }
 
     public function setKibbyPath(string $kibbyPath): void

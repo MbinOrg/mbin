@@ -1,6 +1,7 @@
 monolog:
     channels:
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - extended_error
 
 when@dev:
     monolog:
@@ -69,7 +70,10 @@ when@prod:
                 action_level: error
                 handler: filtered
                 excluded_http_codes: [404, 405]
-                channels: ["!deprecation"]
+                # change to `channels: ['!deprecation']` when collecting debug info
+                channels: ['!deprecation', '!extended_error']
+                # change to `true` when collecting debug info
+                include_stacktraces: false
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
             filtered:
                 type: service
