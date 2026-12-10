@@ -9,6 +9,7 @@ use App\DTO\MagazineBanDto;
 use App\DTO\MagazineBanResponseDto;
 use App\Entity\Magazine;
 use App\Entity\User;
+use App\Exception\UserCannotBeBanned;
 use App\Factory\MagazineFactory;
 use App\Service\MagazineManager;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -36,7 +37,7 @@ class MagazineUserBanApi extends MagazineBaseApi
     )]
     #[OA\Response(
         response: 400,
-        description: 'The ban\'s body was not formatted correctly',
+        description: 'The ban\'s body was not formatted correctly, or the user is a moderator or an admin and cannot be banned',
         content: new OA\JsonContent(ref: new Model(type: \App\Schema\Errors\BadRequestErrorSchema::class))
     )]
     #[OA\Response(
@@ -107,7 +108,11 @@ class MagazineUserBanApi extends MagazineBaseApi
             throw new BadRequestHttpException((string) $errors);
         }
 
-        $ban = $manager->ban($magazine, $user, $moderator, $ban);
+        try {
+            $ban = $manager->ban($magazine, $user, $moderator, $ban);
+        } catch (UserCannotBeBanned) {
+            throw new BadRequestHttpException('Moderators and admins cannot be banned');
+        }
 
         if (!$ban) {
             throw new BadRequestHttpException('Failed to ban user');
