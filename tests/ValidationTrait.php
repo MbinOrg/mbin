@@ -24,6 +24,8 @@ trait ValidationTrait
             switch ($item['type']) {
                 case 'log_entry_deleted':
                 case 'log_entry_restored':
+                case 'log_entry_locked':
+                case 'log_entry_unlocked':
                     self::assertArrayKeysMatch(WebTestCase::ENTRY_RESPONSE_KEYS, $item['subject']);
                     break;
                 case 'log_entry_comment_deleted':
@@ -32,6 +34,8 @@ trait ValidationTrait
                     break;
                 case 'log_post_deleted':
                 case 'log_post_restored':
+                case 'log_post_locked':
+                case 'log_post_unlocked':
                     self::assertArrayKeysMatch(WebTestCase::POST_RESPONSE_KEYS, $item['subject']);
                     break;
                 case 'log_post_comment_deleted':
