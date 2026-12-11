@@ -7,8 +7,6 @@ namespace App\Utils;
 use League\Uri\UriString;
 use Symfony\Component\HttpFoundation\Request;
 
-use function Embed\isEmpty;
-
 class UrlUtils
 {
     public static function isActivityPubRequest(?Request $request): bool
