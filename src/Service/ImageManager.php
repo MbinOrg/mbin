@@ -57,6 +57,11 @@ class ImageManager implements ImageManagerInterface
 
     public static function isImageUrl(string $url): bool
     {
+        if (str_starts_with($url, 'https://cdn.bsky.app/img/feed_fullsize/plain/')) {
+            // QUIRK Bluesky does not expose the image format in all URLs; we just assume it is an image if it comes from /img/
+            return true;
+        }
+
         $urlExt = UrlUtils::getFileExtension($url);
         if (!$urlExt) {
             return false;

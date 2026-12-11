@@ -144,6 +144,27 @@ class UrlUtils
             if ($markerIdx) {
                 return mb_strtolower(substr($path, $markerIdx + 2));
             }
+        } elseif ('/api/v3/image_proxy' === $parsed['path'] && isset($parsed['query'])) {
+            // QUIRK Lemmy image proxy has the real URL in a query param
+            $query = [];
+            parse_str($parsed['query'], $query);
+            if (isset($query['url'])) {
+                return self::getFileExtension(rawurldecode($query['url']));
+            }
+        } elseif (str_starts_with($parsed['path'], '/pictrs/image/') && isset($parsed['query'])) {
+            // QUIRK Lemmy pictrs has a query param for requested image format
+            $query = [];
+            parse_str($parsed['query'], $query);
+            if (isset($query['format'])) {
+                return $query['format'];
+            }
+        } elseif ('external-content.duckduckgo.com' === $parsed['host'] && isset($parsed['query'])) {
+            // QUIRK DDG has the real URL in a query param
+            $query = [];
+            parse_str($parsed['query'], $query);
+            if (isset($query['u'])) {
+                return self::getFileExtension(rawurldecode($query['u']));
+            }
         }
 
         return mb_strtolower(pathinfo($parsed['path'], PATHINFO_EXTENSION));
