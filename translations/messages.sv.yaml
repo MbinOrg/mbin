@@ -506,7 +506,7 @@ resend_account_activation_email_success: Om det finns ett konto kopplat till
   e-postadressen skickar vi ett nytt aktiveringsmeddelande.
 resend_account_activation_email_description: Ange e-postadressen som är kopplad 
   till ditt konto. Vi skickar ett nytt aktiveringsmeddelande till dig.
-custom_css: Anpassad CSS
+custom_css: Anpassad CSS för sidan (gäller hela sidan, syns endast för dig)
 ignore_magazines_custom_css: Ignorera magasinens anpassade CSS
 oauth.consent.title: Samtycke för OAuth2
 oauth.consent.grant_permissions: Ge behörigheter
@@ -1284,3 +1284,10 @@ show_hashtag_sub_comments_label: Visa kommentarer som innehåller en hashtagg ma
 show_hashtag_sub_comments_help: Kräver att aktivering av förstärkningar (boosts)
   är tillåten för att dessa ska vara aktiva i vissa vyer.
 content_and_users: Innehåll och användare
+custom_styles: Stilar
+custom_public_content_css: CSS för offentligt innehåll (gäller ditt innehåll, 
+  synligt för alla)
+custom_public_profile_css: CSS för offentlig profil (gäller din profilsida, 
+  synlig för alla)
+ignore_users_content_custom_css: Ignorera användares anpassade CSS-innehåll
+ignore_users_profile_custom_css: Ignorera användares anpassade profil-CSS
