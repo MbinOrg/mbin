@@ -38,8 +38,6 @@ class UserSettingsDto implements \JsonSerializable
         public ?array $featuredMagazines = null,
         #[OA\Property(type: 'array', items: new OA\Items(type: 'string'))]
         public ?array $preferredLanguages = null,
-        public ?string $customCss = null,
-        public ?bool $ignoreMagazinesCustomCss = null,
         public ?bool $notifyOnUserSignup = null,
         #[OA\Property(type: 'string', enum: EDirectMessageSettings::OPTIONS)]
         public ?string $directMessageSetting = null,
@@ -73,8 +71,6 @@ class UserSettingsDto implements \JsonSerializable
             'showCommentsOfSubscribedHashtags' => $this->showCommentsOfSubscribedHashtags,
             'featuredMagazines' => $this->featuredMagazines,
             'preferredLanguages' => $this->preferredLanguages,
-            'customCss' => $this->customCss,
-            'ignoreMagazinesCustomCss' => $this->ignoreMagazinesCustomCss,
             'notifyOnUserSignup' => $this->notifyOnUserSignup,
             'directMessageSetting' => $this->directMessageSetting,
             'discoverable' => $this->discoverable,
@@ -102,8 +98,6 @@ class UserSettingsDto implements \JsonSerializable
         $dto->showCommentsOfSubscribedHashtags = $this->showCommentsOfSubscribedHashtags ?? $dto->showCommentsOfSubscribedHashtags;
         $dto->featuredMagazines = $this->featuredMagazines ?? $dto->featuredMagazines;
         $dto->preferredLanguages = $this->preferredLanguages ?? $dto->preferredLanguages;
-        $dto->customCss = $this->customCss ?? $dto->customCss;
-        $dto->ignoreMagazinesCustomCss = $this->ignoreMagazinesCustomCss ?? $dto->ignoreMagazinesCustomCss;
         $dto->directMessageSetting = $this->directMessageSetting ?? $dto->directMessageSetting;
         $dto->frontDefaultContent = $this->frontDefaultContent ?? $dto->frontDefaultContent;
         $dto->discoverable = $this->discoverable ?? $dto->discoverable;

@@ -190,8 +190,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     public bool $isDeleted = false;
     #[Column(type: 'text', nullable: true)]
     public ?string $customCss = null;
+    #[Column(type: 'text', nullable: true)]
+    public ?string $customPublicContentCss = null;
+    #[Column(type: 'text', nullable: true)]
+    public ?string $customPublicContentCssIntegrity = null;
+    #[Column(type: 'text', nullable: true)]
+    public ?string $customPublicProfileCss = null;
+    #[Column(type: 'text', nullable: true)]
+    public ?string $customPublicProfileCssIntegrity = null;
     #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
     public bool $ignoreMagazinesCustomCss = false;
+    #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
+    public bool $ignoreUserContentCss = false;
+    #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
+    public bool $ignoreUserProfileCss = false;
     #[OneToMany(mappedBy: 'user', targetEntity: Moderator::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     public Collection $moderatorTokens;
     #[OneToMany(mappedBy: 'user', targetEntity: MagazineOwnershipRequest::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -391,7 +403,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     #[\Override]
     public function getPassword(): string
     {
-        return (string) $this->password;
+        return $this->password;
     }
 
     public function setPassword(string $password): self
@@ -586,9 +598,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
 
     public function toggleTheme(): self
     {
+        throw new \LogicException('invalid implementation');
+        /*
         $this->theme = self::THEME_LIGHT === $this->theme ? self::THEME_DARK : self::THEME_LIGHT;
 
         return $this;
+        */
     }
 
     public function isBlocker(User $user): bool
