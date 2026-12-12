@@ -532,7 +532,7 @@ class EntryRepository extends ServiceEntityRepository
 
     public function findCross(Entry $entry): array
     {
-        if (\strlen($entry->title) <= 10 && !$entry->url) {
+        if (\strlen($entry->title) <= 20 && !$entry->url) {
             return [];
         }
 
