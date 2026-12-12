@@ -532,7 +532,7 @@ class EntryRepository extends ServiceEntityRepository
 
     public function findCross(Entry $entry): array
     {
-        if (!$entry->url && !$entry->image) {
+        if (\strlen($entry->title) <= 10 && !$entry->url) {
             return [];
         }
 
@@ -541,6 +541,10 @@ class EntryRepository extends ServiceEntityRepository
         if ($entry->url) {
             $qb->where('e.url = :url')
                 ->setParameter('url', $entry->url);
+        } else {
+            $qb->where('e.titleTs = TO_TSVECTOR(:tsLang, :title)')
+                ->setParameter('title', $entry->title)
+                ->setParameter('tsLang', $this->settingsManager->getSearchLang());
         }
 
         if ($entry->image) {

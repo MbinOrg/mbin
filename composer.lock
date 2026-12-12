@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d4db31196ed12c136a5f186a1ddf7ef7",
+    "content-hash": "944f6f014a3c1274e1d9deb471303dda",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -4246,6 +4246,139 @@
                 "source": "https://github.com/liip/LiipImagineBundle/tree/2.19.0"
             },
             "time": "2026-11-18T20:57:27+00:00"
+        },
+        {
+            "name": "martin-georgiev/postgresql-for-doctrine",
+            "version": "v4.11.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/martin-georgiev/postgresql-for-doctrine.git",
+                "reference": "0b809a961e80b59db652573fd91bb4ff2bd1a2c6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/martin-georgiev/postgresql-for-doctrine/zipball/0b809a961e80b59db652573fd91bb4ff2bd1a2c6",
+                "reference": "0b809a961e80b59db652573fd91bb4ff2bd1a2c6",
+                "shasum": ""
+            },
+            "require": {
+                "doctrine/dbal": "~2.10||~3.0||~4.0",
+                "ext-ctype": "*",
+                "ext-json": "*",
+                "ext-mbstring": "*",
+                "php": "^8.2 <8.7"
+            },
+            "require-dev": {
+                "brianium/paratest": "^7.0",
+                "deptrac/deptrac": "^4.7.1",
+                "doctrine/orm": "~2.14||~3.0",
+                "ekino/phpstan-banned-code": "^3.2.0",
+                "friendsofphp/php-cs-fixer": "^3.95.15",
+                "league/commonmark": "^2.10.3",
+                "nikic/php-parser": "^5.9.0",
+                "phpstan/phpstan": "^2.2.8",
+                "phpstan/phpstan-deprecation-rules": "^2.0.4",
+                "phpstan/phpstan-doctrine": "^2.0.28",
+                "phpstan/phpstan-phpunit": "^2.0.18",
+                "phpunit/phpunit": "^10.5.63||^11.5.56",
+                "rector/rector": "^2.6.1",
+                "symfony/cache": "^6.4||^7.0",
+                "symfony/var-exporter": "^6.4||^7.0"
+            },
+            "suggest": {
+                "doctrine/orm": "~2.14||~3.0",
+                "php": "^8.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "MartinGeorgiev\\": "src/MartinGeorgiev/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Martin Georgiev",
+                    "email": "martin.georgiev@gmail.com",
+                    "role": "author"
+                }
+            ],
+            "description": "Extends Doctrine with native PostgreSQL support for arrays, JSONB, ranges, PostGIS geometries, text search, ltree, uuid, and 100+ PostgreSQL-specific functions.",
+            "homepage": "https://postgresql-for-doctrine.dev",
+            "keywords": [
+                "array-data-types",
+                "arrays",
+                "binary-data",
+                "cidr",
+                "date-interval",
+                "dbal",
+                "doctrine",
+                "doctrine-dbal",
+                "doctrine-dql",
+                "doctrine-orm",
+                "doctrine-types",
+                "dql",
+                "embeddings",
+                "full-text-search",
+                "fuzzystrmatch",
+                "geo",
+                "geography",
+                "geometry",
+                "geospatial",
+                "gis",
+                "hash-store",
+                "hstore",
+                "inet",
+                "json",
+                "json-data",
+                "jsonb",
+                "jsonpath",
+                "levenshtein",
+                "ltree",
+                "macaddr",
+                "martin-georgiev",
+                "math-functions",
+                "money",
+                "multirange",
+                "network-types",
+                "pgsql",
+                "pgvector",
+                "postgis",
+                "postgis-geometry",
+                "postgres",
+                "postgres-extension",
+                "postgresql",
+                "range",
+                "soundex",
+                "spatial",
+                "text-search",
+                "trigonometry",
+                "tsquery",
+                "tsvector",
+                "uuid",
+                "vector",
+                "vector-search",
+                "xml"
+            ],
+            "support": {
+                "docs": "https://postgresql-for-doctrine.dev",
+                "issues": "https://github.com/martin-georgiev/postgresql-for-doctrine/issues",
+                "source": "https://github.com/martin-georgiev/postgresql-for-doctrine/tree/v4.11.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/martin-georgiev",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/martin-georgiev",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-11-20T00:34:47+00:00"
         },
         {
             "name": "meteo-concept/hcaptcha-bundle",
