@@ -45,14 +45,17 @@ class CrosspostDetectionTest extends WebTestCase
         sleep(1);
         $magazine4 = $this->getMagazineByName('acme4');
         $entry4 = $this->createEntry('article 002', $magazine4, $user);
+        $entry5 = $this->createEntry('001 article', $magazine4, $user);
         $this->entityManager->persist($entry1);
         $this->entityManager->persist($entry2);
         $this->entityManager->persist($entry3);
         $this->entityManager->persist($entry4);
+        $this->entityManager->persist($entry5);
         $this->entityManager->flush();
 
         $this->checkCrossposts([$entry1, $entry2, $entry3]);
         $this->checkCrossposts([$entry4]);
+        $this->checkCrossposts([$entry5]);
     }
 
     public function testCrosspostsByUrl(): void
