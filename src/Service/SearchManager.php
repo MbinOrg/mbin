@@ -18,7 +18,6 @@ use App\Utils\RegPatterns;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use Pagerfanta\PagerfantaInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
 
@@ -31,7 +30,6 @@ class SearchManager
         private readonly ActivityPubManager $activityPubManager,
         private readonly MessageBusInterface $bus,
         private readonly ApHttpClientInterface $apHttpClient,
-        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -229,7 +227,7 @@ class SearchManager
             }
         }
 
-        return $objects ?? [];
+        return $objects;
     }
 
     /**
@@ -252,7 +250,7 @@ class SearchManager
             $this->bus->dispatch(new ActivityMessage($body));
         }
 
-        return $objects ?? [];
+        return $objects;
     }
     // endregion
 }
