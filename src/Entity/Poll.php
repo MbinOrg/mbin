@@ -118,7 +118,7 @@ class Poll
             $result[] = [
                 'name' => $choice->name,
                 'userVoted' => $user ? $choice->hasUserVoted($user) : false,
-                'percentage' => $this->voterCount ? round(100 / $this->voterCount * $choice->voteCount, 2) : 0,
+                'percentage' => $this->voterCount ? round(100.0 / \floatval($this->voterCount) * \floatval($choice->voteCount), 2) : 0,
             ];
         }
 

@@ -20,9 +20,9 @@ readonly class DeliverManager
     }
 
     /**
-     * @param string[]|ActivityPubActorTrait[] $inboxes
+     * @param iterable<string>|string[]|iterable<ActivityPubActorTrait>|ActivityPubActorTrait[] $inboxes
      */
-    public function deliver(array $inboxes, array $activity, bool $useOldPrivateKey = false): void
+    public function deliver(iterable $inboxes, array $activity, bool $useOldPrivateKey = false): void
     {
         $skipped = 0;
         foreach ($inboxes as $inbox) {

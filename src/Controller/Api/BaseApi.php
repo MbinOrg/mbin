@@ -479,7 +479,7 @@ class BaseApi extends AbstractController
         }
 
         if ($user = $this->getUser()) {
-            $response->canAuthUserModerate = $entry->getMagazine()->userIsModerator($user) || $user->isModerator() || $user->isAdmin();
+            $response->canAuthUserModerate = ($entry->getMagazine()?->userIsModerator($user) ?? false) || $user->isModerator() || $user->isAdmin();
             $response->notificationStatus = $this->notificationSettingsRepository->findOneByTarget($user, $entry)?->getStatus() ?? ENotificationStatus::Default;
         }
 
@@ -518,7 +518,7 @@ class BaseApi extends AbstractController
         }
 
         if ($user = $this->getUser()) {
-            $response->canAuthUserModerate = $post->getMagazine()->userIsModerator($user) || $user->isModerator() || $user->isAdmin();
+            $response->canAuthUserModerate = ($post->getMagazine()?->userIsModerator($user) ?? false) || $user->isModerator() || $user->isAdmin();
             $response->notificationStatus = $this->notificationSettingsRepository->findOneByTarget($user, $post)?->getStatus() ?? ENotificationStatus::Default;
         }
 
