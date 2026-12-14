@@ -71,6 +71,7 @@ use App\Utils\Polyfills;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Bundle\OAuth2ServerBundle\Model\AccessToken;
 use League\Bundle\OAuth2ServerBundle\Security\Authentication\Token\OAuth2Token;
+use Monolog\Attribute\WithMonologChannel;
 use Pagerfanta\PagerfantaInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -101,6 +102,8 @@ class BaseApi extends AbstractController
     public function __construct(
         protected readonly IpResolver $ipResolver,
         protected readonly LoggerInterface $logger,
+        #[WithMonologChannel('extended_error')]
+        protected readonly LoggerInterface $loggerEx,
         protected readonly SerializerInterface $serializer,
         protected readonly ValidatorInterface $validator,
         protected readonly EntityManagerInterface $entityManager,
