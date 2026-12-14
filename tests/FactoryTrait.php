@@ -28,6 +28,7 @@ use App\Entity\Post;
 use App\Entity\PostComment;
 use App\Entity\Site;
 use App\Entity\User;
+use App\Enums\EApplicationStatus;
 use App\Enums\EUserType;
 use App\Service\UserManager;
 use League\Bundle\OAuth2ServerBundle\Manager\ClientManagerInterface;
@@ -88,9 +89,9 @@ trait FactoryTrait
         ];
     }
 
-    private function createUser(string $username, ?string $email = null, ?string $password = null, EUserType $type = EUserType::Person, $active = true, $hideAdult = true, $about = null, $addImage = true): User
+    private function createUser(string $username, ?string $email = null, ?string $password = null, EUserType $type = EUserType::Person, $active = true, $hideAdult = true, $about = null, $addImage = true, ?string $applicationText = null): User
     {
-        $user = new User($email ?: $username.'@example.com', $username, $password ?: 'secret', $type);
+        $user = new User($email ?: $username.'@example.com', $username, $password ?: 'secret', $type, applicationStatus: null !== $applicationText ? EApplicationStatus::Pending : EApplicationStatus::Approved, applicationText: $applicationText);
 
         $user->isVerified = $active;
         $user->notifyOnNewEntry = true;
@@ -230,7 +231,7 @@ trait FactoryTrait
         ];
     }
 
-    protected function getUserByUsername(string $username, bool $isAdmin = false, bool $hideAdult = true, ?string $about = null, bool $active = true, bool $isModerator = false, bool $addImage = true, ?string $email = null): User
+    protected function getUserByUsername(string $username, bool $isAdmin = false, bool $hideAdult = true, ?string $about = null, bool $active = true, bool $isModerator = false, bool $addImage = true, ?string $email = null, ?string $applicationText = null): User
     {
         $user = $this->users->filter(fn (User $user) => $user->getUsername() === $username)->first();
 
@@ -238,7 +239,7 @@ trait FactoryTrait
             return $user;
         }
 
-        $user = $this->createUser($username, email: $email, active: $active, hideAdult: $hideAdult, about: $about, addImage: $addImage);
+        $user = $this->createUser($username, email: $email, active: $active, hideAdult: $hideAdult, about: $about, addImage: $addImage, applicationText: $applicationText);
 
         if ($isAdmin) {
             $user->roles = ['ROLE_ADMIN'];
