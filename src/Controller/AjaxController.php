@@ -299,7 +299,7 @@ class AjaxController extends AbstractController
         return new JsonResponse(
             [
                 'html' => $this->renderView(
-                    'search/_user_suggestion.html.twig',
+                    'search/general/_user_suggestion.html.twig',
                     [
                         'users' => $repository->findUsersSuggestions(ltrim($username, '@')),
                     ]
