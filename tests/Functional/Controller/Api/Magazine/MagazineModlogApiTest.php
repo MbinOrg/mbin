@@ -153,6 +153,8 @@ class MagazineModlogApiTest extends WebTestCase
         self::assertEquals($mod->getId(), $item['subject']['userId']);
         self::assertArrayKeysMatch(WebTestCase::USER_SMALL_RESPONSE_KEYS, $item['moderator']);
         self::assertEquals($user->getId(), $item['moderator']['userId']);
+
+        $this->validateModlog($jsonData, $magazine, $user);
     }
 
     public function testApiModlogReflectsModerationActionsTaken(): void
