@@ -29,8 +29,8 @@ export default class extends Controller {
 
         this.previewContainerTarget.style.display = 'none';
         this.inputContainerTarget.style.display = 'initial';
-        this.element.classList.add("input-active")
-        this.element.classList.remove("preview-active")
+        this.element.classList.add('input-active');
+        this.element.classList.remove('preview-active');
     }
 
     async showPreview(event) {
@@ -40,8 +40,8 @@ export default class extends Controller {
         this.inputContainerTarget.style.display = 'none';
         this.previewElement.innerHTML = 'loading...';
         this.previewContainerTarget.style.display = 'initial';
-        this.element.classList.remove("input-active")
-        this.element.classList.add("preview-active")
+        this.element.classList.remove('input-active');
+        this.element.classList.add('preview-active');
 
         try {
             const resp = await fetch('/ajax/preview_markdown', {
