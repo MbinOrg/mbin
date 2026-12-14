@@ -42,8 +42,10 @@ class TestingImageManager implements ImageManagerInterface
         CacheManager $imagineCacheManager,
         EntityManagerInterface $entityManager,
         WwwHttpClientFactory $wwwHttpClientFactory,
+        int $imageDownloadMaxBytes,
+        int $imageMaxPixels,
     ) {
-        $this->innerImageManager = new ImageManager($storageUrl, $publicUploadsFilesystem, $mimeTypeGuesser, $validator, $logger, $loggerEx, $settings, $formattingExtensionRuntime, $imageCompressionQuality, $imagineCacheManager, $entityManager, $wwwHttpClientFactory);
+        $this->innerImageManager = new ImageManager($storageUrl, $publicUploadsFilesystem, $mimeTypeGuesser, $validator, $logger, $loggerEx, $settings, $formattingExtensionRuntime, $imageCompressionQuality, $imagineCacheManager, $entityManager, $wwwHttpClientFactory, $imageDownloadMaxBytes, $imageMaxPixels);
     }
 
     public function setKibbyPath(string $kibbyPath): void

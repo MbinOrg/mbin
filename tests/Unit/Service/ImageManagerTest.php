@@ -10,64 +10,107 @@ use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Validator\Validation;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class ImageManagerTest extends TestCase
 {
-    public function testDownloadAcceptsNormalImage(): void
+    public function testDownloadAcceptsImageAtByteAndPixelLimits(): void
     {
-        $image = imagecreatetruecolor(10, 10);
-        ob_start();
-        imagepng($image);
-        $png = (string) ob_get_clean();
+        $png = self::png();
+        $path = $this->createManager(new MockHttpClient(new MockResponse($png)), \strlen($png), 100)->download('https://example.com/ok.png');
 
-        $path = $this->createManager(new MockResponse($png))->download('https://example.com/ok.png');
-
-        self::assertNotNull($path);
-        self::assertFileExists($path);
-        unlink($path);
+        try {
+            self::assertNotNull($path);
+            self::assertSame($png, file_get_contents($path));
+        } finally {
+            if (null !== $path) {
+                unlink($path);
+            }
+        }
     }
 
-    public function testDownloadRejectsImageWithTooManyPixels(): void
+    public function testDownloadRejectsTooManyPixelsBeforeValidation(): void
     {
-        // A tiny file that would need hundreds of megabytes once decoded.
-        $path = $this->createManager(new MockResponse(self::pngHeaderOnly(20000, 20000)))->download('https://example.com/bomb.png');
+        $validator = $this->createMock(ValidatorInterface::class);
+        $validator->expects(self::never())->method('validate');
+        $manager = $this->createManager(new MockHttpClient(new MockResponse(self::png())), maxPixels: 99, validator: $validator);
 
-        self::assertNull($path);
+        self::assertNull($manager->download('https://example.com/too-many-pixels.png'));
     }
 
-    public function testDownloadRejectsTooLargeResponse(): void
+    public function testDownloadRejectsTooLargeDeclaredResponse(): void
     {
-        $response = new MockResponse('x', ['response_headers' => ['Content-Length' => (string) (ImageManager::DOWNLOAD_MAX_BYTES + 1)]]);
+        $png = self::png();
+        // Both the body and its declared length are valid, so only the size guard should reject it.
+        $bodyRead = false;
+        $body = static function () use ($png, &$bodyRead): \Generator {
+            $bodyRead = true;
+            yield $png;
+        };
+        $response = new MockResponse($body(), ['response_headers' => ['Content-Length: '.\strlen($png)]]);
+        $manager = $this->createManager(new MockHttpClient($response), \strlen($png) - 1);
 
-        self::assertNull($this->createManager($response)->download('https://example.com/huge.png'));
+        self::assertNull($manager->download('https://example.com/too-large.png'));
+        self::assertFalse($bodyRead, 'Reject oversized Content-Length before reading the body');
     }
 
-    private function createManager(MockResponse $response): ImageManager
+    public function testDownloadRejectsTooLargeResponseWithoutContentLength(): void
+    {
+        $png = self::png();
+        $body = static function () use ($png): \Generator {
+            yield substr($png, 0, 20);
+            yield substr($png, 20);
+        };
+        $manager = $this->createManager(new MockHttpClient(new MockResponse($body())), \strlen($png) - 1);
+
+        self::assertNull($manager->download('https://example.com/unknown-length.png'));
+    }
+
+    public function testDownloadLimitsDecodedContentIndependentlyOfTransferProgress(): void
+    {
+        $png = self::png();
+        $inner = new MockHttpClient(new MockResponse($png));
+        $client = $this->createMock(HttpClientInterface::class);
+        $client->expects(self::once())->method('request')->willReturnCallback(static function (string $method, string $url, array $options) use ($inner) {
+            // Model a small encoded transfer whose decoded body is larger than the configured limit.
+            $options['on_progress'](1, 1);
+
+            return $inner->request($method, $url);
+        });
+        $client->expects(self::once())->method('stream')->willReturnCallback($inner->stream(...));
+        $manager = $this->createManager($client, \strlen($png) - 1);
+
+        self::assertNull($manager->download('https://example.com/encoded.png'));
+    }
+
+    public function testDownloadRejectsInvalidImage(): void
+    {
+        $manager = $this->createManager(new MockHttpClient(new MockResponse('invalid image')));
+
+        self::assertNull($manager->download('https://example.com/invalid.png'));
+    }
+
+    private function createManager(HttpClientInterface $client, int $maxBytes = 1024, int $maxPixels = 100, ?ValidatorInterface $validator = null): ImageManager
     {
         $reflection = new \ReflectionClass(ImageManager::class);
         $manager = $reflection->newInstanceWithoutConstructor();
-        $reflection->getProperty('validator')->setValue($manager, Validation::createValidator());
+        $reflection->getProperty('validator')->setValue($manager, $validator ?? Validation::createValidator());
         $reflection->getProperty('logger')->setValue($manager, new NullLogger());
         $reflection->getProperty('loggerEx')->setValue($manager, new NullLogger());
-        $reflection->getProperty('httpClient')->setValue($manager, new MockHttpClient($response));
+        $reflection->getProperty('httpClient')->setValue($manager, $client);
+        $reflection->getProperty('imageDownloadMaxBytes')->setValue($manager, $maxBytes);
+        $reflection->getProperty('imageMaxPixels')->setValue($manager, $maxPixels);
 
         return $manager;
     }
 
-    /**
-     * A valid PNG with the given dimensions and no pixel data to speak of: 1 bit per pixel, rows of zeros.
-     */
-    private static function pngHeaderOnly(int $width, int $height): string
+    private static function png(): string
     {
-        $chunk = static fn (string $type, string $data): string => pack('N', \strlen($data)).$type.$data.pack('N', crc32($type.$data));
-        $context = deflate_init(ZLIB_ENCODING_DEFLATE);
-        $row = str_repeat("\0", 1 + intdiv($width + 7, 8));
-        $data = '';
-        for ($i = 0; $i < $height; ++$i) {
-            $data .= deflate_add($context, $row, ZLIB_NO_FLUSH);
-        }
-        $data .= deflate_add($context, '', ZLIB_FINISH);
+        $image = imagecreatetruecolor(10, 10);
+        ob_start();
+        imagepng($image);
 
-        return "\x89PNG\r\n\x1a\n".$chunk('IHDR', pack('NNCCCCC', $width, $height, 1, 0, 0, 0, 0)).$chunk('IDAT', $data).$chunk('IEND', '');
+        return (string) ob_get_clean();
     }
 }
