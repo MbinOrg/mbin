@@ -1,12 +1,15 @@
 .markdown-preview-host {
+  &.preview-active .btn__preview,
+  &.input-active .btn__input {
+    background-color: var(--kbin-button-secondary-hover-bg);
+    color: var(--kbin-button-secondary-text-hover-color)!important;
+  }
 
   .markdown-preview-controls {
     margin-bottom: 0.2rem;
 
     button {
       padding: 0.3rem 1rem;
-      border: var(--kbin-button-secondary-border);
-      color: var(--kbin-button-secondary-text-color) !important;
     }
   }
 
