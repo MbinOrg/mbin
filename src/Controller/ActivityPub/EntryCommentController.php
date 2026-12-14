@@ -10,6 +10,7 @@ use App\Entity\Entry;
 use App\Entity\EntryComment;
 use App\Entity\Magazine;
 use App\Factory\ActivityPub\EntryCommentNoteFactory;
+use App\Factory\ActivityPub\TombstoneFactory;
 use App\Repository\TagLinkRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,6 +23,7 @@ class EntryCommentController extends AbstractController
 
     public function __construct(
         private readonly EntryCommentNoteFactory $commentNoteFactory,
+        private readonly TombstoneFactory $tombstoneFactory,
         private readonly TagLinkRepository $tagLinkRepository,
     ) {
     }
@@ -41,7 +43,12 @@ class EntryCommentController extends AbstractController
 
         $this->handlePrivateContent($comment);
 
-        $response = new JsonResponse($this->commentNoteFactory->create($comment, $this->tagLinkRepository->getTagsOfContent($comment), true));
+        if ($comment->isSoftDeleted()) {
+            $id = $this->commentNoteFactory->getActivityPubId($comment);
+            $response = new JsonResponse($this->tombstoneFactory->create($id), Response::HTTP_GONE);
+        } else {
+            $response = new JsonResponse($this->commentNoteFactory->create($comment, $this->tagLinkRepository->getTagsOfContent($comment), true));
+        }
 
         $response->headers->set('Content-Type', 'application/activity+json');
 
