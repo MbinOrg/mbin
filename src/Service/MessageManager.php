@@ -45,6 +45,18 @@ class MessageManager
         return $thread;
     }
 
+    public function toExistingOrNewThread(MessageDto $dto, User $sender, User ...$receivers): MessageThread
+    {
+        $threads = $this->messageThreadRepository->findByParticipants([$sender, ...$receivers]);
+        if (\count($threads) > 0) {
+            $this->toMessage($dto, $threads[0], $sender);
+
+            return $threads[0];
+        }
+
+        return $this->toThread($dto, $sender, ...$receivers);
+    }
+
     public function toMessage(MessageDto $dto, MessageThread $thread, User $sender): Message
     {
         if ($sender->isDeleted || $sender->isTrashed() || $sender->isSoftDeleted()) {
@@ -119,7 +131,7 @@ class MessageManager
      * @throws UserDeletedException
      * @throws UserCannotReceiveDirectMessage
      */
-    public function createMessage(array $object): Message|MessageThread
+    public function createMessage(array $object): MessageThread
     {
         $this->logger->debug('creating message from {o}', ['o' => $object]);
         $obj_to = \App\Utils\JsonldUtils::getArrayValue($object, 'to');
@@ -141,6 +153,7 @@ class MessageManager
             }
         }
 
+        $receivers = $participants;
         $participants[] = $author;
         foreach ($participants as $participant) {
             if (!($participant instanceof User)) {
@@ -152,12 +165,7 @@ class MessageManager
         $message->body = $this->activityPubManager->extractMarkdownContent($object);
         $message->apId = $object['id'] ?? null;
 
-        $threads = $this->messageThreadRepository->findByParticipants($participants);
-        if (\sizeof($threads) > 0) {
-            return $this->toMessage($message, $threads[0], $author);
-        } else {
-            return $this->toThread($message, $author, ...$participants);
-        }
+        return $this->toExistingOrNewThread($message, $author, ...$receivers);
     }
 
     public function editMessage(Message $message, array $object): void

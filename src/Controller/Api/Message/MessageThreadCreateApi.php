@@ -26,7 +26,7 @@ class MessageThreadCreateApi extends MessageBaseApi
 
     #[OA\Response(
         response: 201,
-        description: 'Message thread created',
+        description: 'Message thread created or joined',
         content: new Model(type: MessageThreadResponseDto::class),
         headers: [
             new OA\Header(header: 'X-RateLimit-Remaining', schema: new OA\Schema(type: 'integer'), description: 'Number of requests left until you will be rate limited'),
@@ -101,7 +101,7 @@ class MessageThreadCreateApi extends MessageBaseApi
             throw new BadRequestHttpException((string) $errors);
         }
 
-        $thread = $manager->toThread($dto, $this->getUserOrThrow(), $receiver);
+        $thread = $manager->toExistingOrNewThread($dto, $this->getUserOrThrow(), $receiver);
 
         return new JsonResponse(
             $this->serializeMessageThread($thread),
