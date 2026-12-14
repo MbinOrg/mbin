@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Controller\ActivityPub;
 
-use App\Factory\ActivityPub\EntryCommentNoteFactory;
-use App\Tests\WebTestCase;
+use App\Tests\ActivityPubTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class EntryCommentControllerTest extends WebTestCase
+class EntryCommentControllerTest extends ActivityPubTestCase
 {
     public function testDeletedParentIsATombstoneAndItsReplyRemainsReadable(): void
     {
@@ -16,9 +15,8 @@ class EntryCommentControllerTest extends WebTestCase
         $entry = $this->getEntryByTitle('Discussion', user: $author);
         $parent = $this->createEntryComment('Deleted text', $entry, $author);
         $reply = $this->createEntryComment('Visible reply', $entry, $author, $parent);
-        $factory = $this->getService(EntryCommentNoteFactory::class);
-        $parentId = $factory->getActivityPubId($parent);
-        $replyId = $factory->getActivityPubId($reply);
+        $parentId = $this->entryCommentNoteFactory->getActivityPubId($parent);
+        $replyId = $this->entryCommentNoteFactory->getActivityPubId($reply);
 
         $this->entityManager->refresh($parent);
         $this->entryCommentManager->delete($author, $parent);
@@ -28,11 +26,11 @@ class EntryCommentControllerTest extends WebTestCase
         $this->client->request('GET', $parentId, [], [], $headers);
         self::assertResponseStatusCodeSame(Response::HTTP_GONE);
         self::assertResponseHeaderSame('Content-Type', 'application/activity+json');
-        self::assertSame(['id' => $parentId, 'type' => 'Tombstone'], json_decode($this->client->getResponse()->getContent(), true));
+        self::assertSame(['id' => $parentId, 'type' => 'Tombstone'], self::getJsonResponse($this->client));
 
         $this->client->request('GET', $replyId, [], [], $headers);
         self::assertResponseIsSuccessful();
-        $note = json_decode($this->client->getResponse()->getContent(), true);
+        $note = self::getJsonResponse($this->client);
         self::assertSame('Note', $note['type']);
         self::assertSame($parentId, $note['inReplyTo']);
         self::assertSame('Visible reply', $note['source']['content']);
