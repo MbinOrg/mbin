@@ -45,6 +45,7 @@
         "league/oauth2-server-bundle": "^v2.0.0",
         "league/uri-interfaces": "^7.8",
         "liip/imagine-bundle": "^2.17.1",
+        "martin-georgiev/postgresql-for-doctrine": "^4.11",
         "meteo-concept/hcaptcha-bundle": "^4.5.0",
         "minishlink/web-push": "^v11.0.0",
         "neitanod/forceutf8": "^2.0.4",
