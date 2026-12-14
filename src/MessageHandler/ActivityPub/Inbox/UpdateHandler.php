@@ -215,6 +215,7 @@ class UpdateHandler extends MbinMessageHandler
     {
         $isContentSame = true;
         $this->logger->debug('[UpdateHandler::extractChanges] extracting changes from {c}', ['c' => \get_class($dto)]);
+
         if (!empty($payload['object']['content'])) {
             $previousBody = $dto->body;
             $dto->body = $this->objectExtractor->getMarkdownBody($payload['object']);
@@ -227,6 +228,7 @@ class UpdateHandler extends MbinMessageHandler
             }
             $dto->body = null;
         }
+
         if (!empty($payload['object']['attachment'])) {
             $this->logger->debug('[UpdateHandler::extractChanges] was not empty :)');
             $image = $this->activityPubManager->handleImages($payload['object']['attachment']);
@@ -246,6 +248,13 @@ class UpdateHandler extends MbinMessageHandler
                 $this->logger->debug('[UpdateHandler::extractChanges] setting url to {u} which was extracted from the attachment array', ['u' => $url]);
             }
         }
+
+        if ($dto instanceof PostDto || $dto instanceof PostCommentDto || $dto instanceof EntryCommentDto) {
+            if ($media = $this->objectExtractor->getExternalMediaBody($payload, $dto->image)) {
+                $dto->body .= $media;
+            }
+        }
+
         $dto->apLikeCount = $this->activityPubManager->extractRemoteLikeCount($payload['object']);
         $dto->apDislikeCount = $this->activityPubManager->extractRemoteDislikeCount($payload['object']);
         $dto->apShareCount = $this->activityPubManager->extractRemoteShareCount($payload['object']);

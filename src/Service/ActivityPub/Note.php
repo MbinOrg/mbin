@@ -273,7 +273,7 @@ class Note extends ActivityPubContent
         } elseif ($actor instanceof Magazine) {
             throw new UnrecoverableMessageHandlingException('Actor "'.$object['attributedTo'].'" is not a user, but a magazine for post "'.$dto->apId.'".');
         } else {
-            throw new UnrecoverableMessageHandlingException('Actor "'.$object['attributedTo'].'"could not be found for post "'.$dto->apId.'".');
+            throw new UnrecoverableMessageHandlingException('Actor "'.$object['attributedTo'].'" could not be found for post "'.$dto->apId.'".');
         }
     }
 
