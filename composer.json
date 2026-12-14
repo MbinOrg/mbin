@@ -178,7 +178,7 @@
         "symfony": {
             "allow-contrib": false,
             "docker": true,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     },
     "scripts": {
