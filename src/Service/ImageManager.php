@@ -23,6 +23,7 @@ use Liip\ImagineBundle\Imagine\Cache\CacheManager;
 use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Mime\MimeTypesInterface;
 use Symfony\Component\Validator\Constraints\Image;
@@ -36,6 +37,12 @@ class ImageManager implements ImageManagerInterface
         'image/jxl', 'image/heic', 'image/heif',
         'image/webp', 'image/avif',
     ];
+    /**
+     * Downloaded images are decoded completely to detect corruption, which needs far more memory than the file size.
+     * Both limits keep a single image from exhausting the PHP memory limit.
+     */
+    public const int DOWNLOAD_MAX_BYTES = 32 * 1024 * 1024;
+    public const int MAX_PIXELS = 40_000_000;
     public const string IMAGE_MIMETYPE_STR = 'image/jpeg, image/jpg, image/gif, image/png, image/jxl, image/heic, image/heif, image/webp, image/avif';
 
     private readonly HttpClientInterface $httpClient;
@@ -162,6 +169,12 @@ class ImageManager implements ImageManagerInterface
 
     private function validate(string $filePath): bool
     {
+        // The validator decodes the whole image even after reporting too many pixels, so check the header first.
+        $size = @getimagesize($filePath);
+        if (false !== $size && $size[0] * $size[1] > self::MAX_PIXELS) {
+            throw new CorruptedFileException('Image has too many pixels');
+        }
+
         $violations = $this->validator->validate(
             $filePath,
             [
@@ -194,6 +207,11 @@ class ImageManager implements ImageManagerInterface
                 $url,
                 [
                     'timeout' => 5,
+                    'on_progress' => static function (int $dlNow, int $dlSize): void {
+                        if ($dlNow > self::DOWNLOAD_MAX_BYTES || $dlSize > self::DOWNLOAD_MAX_BYTES) {
+                            throw new TransportException('Image is larger than '.self::DOWNLOAD_MAX_BYTES.' bytes');
+                        }
+                    },
                     'headers' => [
                         'Accept' => implode(', ', array_diff(self::IMAGE_MIMETYPES, ['image/webp', 'image/avif'])),
                     ],
