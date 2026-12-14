@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "944f6f014a3c1274e1d9deb471303dda",
+    "content-hash": "16419f82ec84ce6df45f346fbb30efcb",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -4248,139 +4248,6 @@
             "time": "2026-11-18T20:57:27+00:00"
         },
         {
-            "name": "martin-georgiev/postgresql-for-doctrine",
-            "version": "v4.11.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/martin-georgiev/postgresql-for-doctrine.git",
-                "reference": "0b809a961e80b59db652573fd91bb4ff2bd1a2c6"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/martin-georgiev/postgresql-for-doctrine/zipball/0b809a961e80b59db652573fd91bb4ff2bd1a2c6",
-                "reference": "0b809a961e80b59db652573fd91bb4ff2bd1a2c6",
-                "shasum": ""
-            },
-            "require": {
-                "doctrine/dbal": "~2.10||~3.0||~4.0",
-                "ext-ctype": "*",
-                "ext-json": "*",
-                "ext-mbstring": "*",
-                "php": "^8.2 <8.7"
-            },
-            "require-dev": {
-                "brianium/paratest": "^7.0",
-                "deptrac/deptrac": "^4.7.1",
-                "doctrine/orm": "~2.14||~3.0",
-                "ekino/phpstan-banned-code": "^3.2.0",
-                "friendsofphp/php-cs-fixer": "^3.95.15",
-                "league/commonmark": "^2.10.3",
-                "nikic/php-parser": "^5.9.0",
-                "phpstan/phpstan": "^2.2.8",
-                "phpstan/phpstan-deprecation-rules": "^2.0.4",
-                "phpstan/phpstan-doctrine": "^2.0.28",
-                "phpstan/phpstan-phpunit": "^2.0.18",
-                "phpunit/phpunit": "^10.5.63||^11.5.56",
-                "rector/rector": "^2.6.1",
-                "symfony/cache": "^6.4||^7.0",
-                "symfony/var-exporter": "^6.4||^7.0"
-            },
-            "suggest": {
-                "doctrine/orm": "~2.14||~3.0",
-                "php": "^8.5"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "MartinGeorgiev\\": "src/MartinGeorgiev/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Martin Georgiev",
-                    "email": "martin.georgiev@gmail.com",
-                    "role": "author"
-                }
-            ],
-            "description": "Extends Doctrine with native PostgreSQL support for arrays, JSONB, ranges, PostGIS geometries, text search, ltree, uuid, and 100+ PostgreSQL-specific functions.",
-            "homepage": "https://postgresql-for-doctrine.dev",
-            "keywords": [
-                "array-data-types",
-                "arrays",
-                "binary-data",
-                "cidr",
-                "date-interval",
-                "dbal",
-                "doctrine",
-                "doctrine-dbal",
-                "doctrine-dql",
-                "doctrine-orm",
-                "doctrine-types",
-                "dql",
-                "embeddings",
-                "full-text-search",
-                "fuzzystrmatch",
-                "geo",
-                "geography",
-                "geometry",
-                "geospatial",
-                "gis",
-                "hash-store",
-                "hstore",
-                "inet",
-                "json",
-                "json-data",
-                "jsonb",
-                "jsonpath",
-                "levenshtein",
-                "ltree",
-                "macaddr",
-                "martin-georgiev",
-                "math-functions",
-                "money",
-                "multirange",
-                "network-types",
-                "pgsql",
-                "pgvector",
-                "postgis",
-                "postgis-geometry",
-                "postgres",
-                "postgres-extension",
-                "postgresql",
-                "range",
-                "soundex",
-                "spatial",
-                "text-search",
-                "trigonometry",
-                "tsquery",
-                "tsvector",
-                "uuid",
-                "vector",
-                "vector-search",
-                "xml"
-            ],
-            "support": {
-                "docs": "https://postgresql-for-doctrine.dev",
-                "issues": "https://github.com/martin-georgiev/postgresql-for-doctrine/issues",
-                "source": "https://github.com/martin-georgiev/postgresql-for-doctrine/tree/v4.11.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/sponsors/martin-georgiev",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/martin-georgiev",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-11-20T00:34:47+00:00"
-        },
-        {
             "name": "meteo-concept/hcaptcha-bundle",
             "version": "v4.5.0",
             "source": {
@@ -6406,21 +6273,21 @@
         },
         {
             "name": "predis/predis",
-            "version": "v3.8.0",
+            "version": "v3.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/predis/predis.git",
-                "reference": "874b4e62982c541ffeea4dc7227a8965e695462d"
+                "reference": "3eb6e58b2719ce9d0fe1b91e426b992f4756d339"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/predis/predis/zipball/874b4e62982c541ffeea4dc7227a8965e695462d",
-                "reference": "874b4e62982c541ffeea4dc7227a8965e695462d",
+                "url": "https://api.github.com/repos/predis/predis/zipball/3eb6e58b2719ce9d0fe1b91e426b992f4756d339",
+                "reference": "3eb6e58b2719ce9d0fe1b91e426b992f4756d339",
                 "shasum": ""
             },
             "require": {
                 "php": "^7.2 || ^8.0",
-                "psr/http-message": "^1.0|^2.0"
+                "psr/http-message": "^1.1|^2.0"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.3",
@@ -6457,7 +6324,7 @@
             ],
             "support": {
                 "issues": "https://github.com/predis/predis/issues",
-                "source": "https://github.com/predis/predis/tree/v3.8.0"
+                "source": "https://github.com/predis/predis/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -6465,7 +6332,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-23T20:38:59+00:00"
+            "time": "2026-12-14T01:38:08+00:00",
+            "published-time": "2026-12-14T01:38:48+00:00"
         },
         {
             "name": "privacyportal/oauth2-privacyportal",
@@ -12443,16 +12311,16 @@
         },
         {
             "name": "symfony/runtime",
-            "version": "v8.1.14",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/runtime.git",
-                "reference": "69d33cad1a1388cb64ff06bfdd00151a932eca07"
+                "reference": "f73948381537bee9c97662d36ffe17d5658c9131"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/runtime/zipball/69d33cad1a1388cb64ff06bfdd00151a932eca07",
-                "reference": "69d33cad1a1388cb64ff06bfdd00151a932eca07",
+                "url": "https://api.github.com/repos/symfony/runtime/zipball/f73948381537bee9c97662d36ffe17d5658c9131",
+                "reference": "f73948381537bee9c97662d36ffe17d5658c9131",
                 "shasum": ""
             },
             "require": {
@@ -12503,7 +12371,7 @@
                 "runtime"
             ],
             "support": {
-                "source": "https://github.com/symfony/runtime/tree/v8.1.14"
+                "source": "https://github.com/symfony/runtime/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12523,7 +12391,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T16:32:31+00:00"
+            "time": "2026-11-28T16:34:09+00:00"
         },
         {
             "name": "symfony/scheduler",
@@ -12717,20 +12585,21 @@
         },
         {
             "name": "symfony/security-core",
-            "version": "v8.1.14",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-core.git",
-                "reference": "5480f9b8ba39c28268835d4572cc81cac75af31f"
+                "reference": "d12a5847b8b6e53e2fe9067e18ae4fb370fad783"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-core/zipball/5480f9b8ba39c28268835d4572cc81cac75af31f",
-                "reference": "5480f9b8ba39c28268835d4572cc81cac75af31f",
+                "url": "https://api.github.com/repos/symfony/security-core/zipball/d12a5847b8b6e53e2fe9067e18ae4fb370fad783",
+                "reference": "d12a5847b8b6e53e2fe9067e18ae4fb370fad783",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
+                "symfony/deprecation-contracts": "^2.5|^3",
                 "symfony/event-dispatcher-contracts": "^2.5|^3",
                 "symfony/password-hasher": "^7.4|^8.0",
                 "symfony/service-contracts": "^2.5|^3"
@@ -12740,9 +12609,10 @@
                 "psr/container": "^1.1|^2.0",
                 "psr/log": "^1|^2|^3",
                 "symfony/cache": "^7.4|^8.0",
+                "symfony/clock": "^7.4|^8.0",
                 "symfony/dependency-injection": "^7.4|^8.0",
                 "symfony/event-dispatcher": "^7.4|^8.0",
-                "symfony/expression-language": "^7.4|^8.0",
+                "symfony/expression-language": "^8.2",
                 "symfony/http-foundation": "^7.4|^8.0",
                 "symfony/ldap": "^7.4|^8.0",
                 "symfony/property-access": "^7.4|^8.0",
@@ -12776,7 +12646,7 @@
             "description": "Symfony Security Component - Core Library",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-core/tree/v8.1.14"
+                "source": "https://github.com/symfony/security-core/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12796,20 +12666,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T18:29:31+00:00"
+            "time": "2026-12-07T18:36:22+00:00"
         },
         {
             "name": "symfony/security-csrf",
-            "version": "v8.1.0",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-csrf.git",
-                "reference": "c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f"
+                "reference": "1accd7935b9e0113141e21903ebb8e8748825e1d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-csrf/zipball/c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f",
-                "reference": "c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f",
+                "url": "https://api.github.com/repos/symfony/security-csrf/zipball/1accd7935b9e0113141e21903ebb8e8748825e1d",
+                "reference": "1accd7935b9e0113141e21903ebb8e8748825e1d",
                 "shasum": ""
             },
             "require": {
@@ -12818,6 +12688,7 @@
                 "symfony/security-core": "^7.4|^8.0"
             },
             "require-dev": {
+                "psr/container": "^1.1|^2.0",
                 "psr/log": "^1|^2|^3",
                 "symfony/http-foundation": "^7.4|^8.0",
                 "symfony/http-kernel": "^7.4|^8.0"
@@ -12848,7 +12719,7 @@
             "description": "Symfony Security Component - CSRF Library",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-csrf/tree/v8.1.0"
+                "source": "https://github.com/symfony/security-csrf/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -12868,7 +12739,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-29T05:06:50+00:00"
+            "time": "2026-11-27T13:10:27+00:00"
         },
         {
             "name": "symfony/security-http",
@@ -13291,16 +13162,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v8.1.14",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "d3514d4f9eba62d89e6920d184de1f198a92f529"
+                "reference": "ff35e30c29ec3bccb8acf58e8b31f196596f0475"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/d3514d4f9eba62d89e6920d184de1f198a92f529",
-                "reference": "d3514d4f9eba62d89e6920d184de1f198a92f529",
+                "url": "https://api.github.com/repos/symfony/string/zipball/ff35e30c29ec3bccb8acf58e8b31f196596f0475",
+                "reference": "ff35e30c29ec3bccb8acf58e8b31f196596f0475",
                 "shasum": ""
             },
             "require": {
@@ -13357,7 +13228,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v8.1.14"
+                "source": "https://github.com/symfony/string/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -13377,7 +13248,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T11:01:10+00:00"
+            "time": "2026-12-09T11:01:32+00:00"
         },
         {
             "name": "symfony/translation",
@@ -18518,16 +18389,16 @@
         },
         {
             "name": "symfony/browser-kit",
-            "version": "v8.1.14",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/browser-kit.git",
-                "reference": "5d796873dc73c29043aa30ab1f5adc37a07d1253"
+                "reference": "84f59fa50ee54efdc9de543ec11759ebbcf848f1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/browser-kit/zipball/5d796873dc73c29043aa30ab1f5adc37a07d1253",
-                "reference": "5d796873dc73c29043aa30ab1f5adc37a07d1253",
+                "url": "https://api.github.com/repos/symfony/browser-kit/zipball/84f59fa50ee54efdc9de543ec11759ebbcf848f1",
+                "reference": "84f59fa50ee54efdc9de543ec11759ebbcf848f1",
                 "shasum": ""
             },
             "require": {
@@ -18567,7 +18438,7 @@
             "description": "Simulates the behavior of a web browser, allowing you to make requests, click on links and submit forms programmatically",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/browser-kit/tree/v8.1.14"
+                "source": "https://github.com/symfony/browser-kit/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -18587,7 +18458,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T15:14:01+00:00"
+            "time": "2026-12-05T15:43:54+00:00"
         },
         {
             "name": "symfony/debug-bundle",
@@ -18666,16 +18537,16 @@
         },
         {
             "name": "symfony/dom-crawler",
-            "version": "v8.1.14",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/dom-crawler.git",
-                "reference": "2cb9dc7b5616b0dc23989ad2aceaa8fc2caddaee"
+                "reference": "f6bcf79d1ff209b66faeadbb2d7f16f47a4e8616"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/dom-crawler/zipball/2cb9dc7b5616b0dc23989ad2aceaa8fc2caddaee",
-                "reference": "2cb9dc7b5616b0dc23989ad2aceaa8fc2caddaee",
+                "url": "https://api.github.com/repos/symfony/dom-crawler/zipball/f6bcf79d1ff209b66faeadbb2d7f16f47a4e8616",
+                "reference": "f6bcf79d1ff209b66faeadbb2d7f16f47a4e8616",
                 "shasum": ""
             },
             "require": {
@@ -18712,7 +18583,7 @@
             "description": "Eases DOM navigation for HTML and XML documents",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/dom-crawler/tree/v8.1.14"
+                "source": "https://github.com/symfony/dom-crawler/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -18732,7 +18603,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T22:36:06+00:00"
+            "time": "2026-12-09T22:47:44+00:00"
         },
         {
             "name": "symfony/maker-bundle",
@@ -19028,5 +18899,5 @@
         "ext-redis": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

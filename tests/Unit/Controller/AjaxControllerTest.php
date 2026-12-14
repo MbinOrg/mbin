@@ -37,6 +37,7 @@ class AjaxControllerTest extends TestCase
             $this->createStub(UserPushSubscriptionRepository::class),
             $this->createStub(EntityManagerInterface::class),
             $this->createStub(LoggerInterface::class),
+            $this->createStub(LoggerInterface::class),
             $this->createStub(UserPushSubscriptionManager::class),
             $service,
             $this->createStub(TranslatorInterface::class),
