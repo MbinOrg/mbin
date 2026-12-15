@@ -542,8 +542,9 @@ class EntryRepository extends ServiceEntityRepository
             $qb->where('e.url = :url')
                 ->setParameter('url', $entry->url);
         } else {
-            $qb->where('e.title = :title')
-                ->setParameter('title', $entry->title);
+            $qb->where('e.titleTs = TO_TSVECTOR(:tsLang, :title)')
+                ->setParameter('title', $entry->title)
+                ->setParameter('tsLang', $this->settingsManager->getSearchLang());
         }
 
         if ($entry->image) {

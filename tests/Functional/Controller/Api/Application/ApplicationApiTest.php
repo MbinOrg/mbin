@@ -83,7 +83,7 @@ class ApplicationApiTest extends WebTestCase
         $userId = $user->getId();
         $token = $this->loginModerator();
 
-        $this->client->request('GET', "/api/admin/users/applications/$userId/reject", server: ['HTTP_AUTHORIZATION' => $token]);
+        $this->client->request('POST', "/api/admin/users/applications/$userId/reject", server: ['HTTP_AUTHORIZATION' => $token]);
         self::assertResponseIsSuccessful();
 
         $user = $this->userRepository->find($userId);
@@ -96,7 +96,7 @@ class ApplicationApiTest extends WebTestCase
         $userId = $user->getId();
         $token = $this->loginModerator();
 
-        $this->client->request('GET', "/api/admin/users/applications/$userId/approve", server: ['HTTP_AUTHORIZATION' => $token]);
+        $this->client->request('POST', "/api/admin/users/applications/$userId/approve", server: ['HTTP_AUTHORIZATION' => $token]);
         self::assertResponseIsSuccessful();
 
         $user = $this->userRepository->find($userId);

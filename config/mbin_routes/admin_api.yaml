@@ -163,11 +163,11 @@ api_admin_view_user_applications:
 api_admin_view_user_application_approve:
     controller: App\Controller\Api\User\Admin\UserApplicationApi::approve
     path: /api/admin/users/applications/{user_id}/approve
-    methods: [ GET ]
+    methods: [ POST ]
     format: json
 
 api_admin_view_user_application_reject:
     controller: App\Controller\Api\User\Admin\UserApplicationApi::reject
     path: /api/admin/users/applications/{user_id}/reject
-    methods: [ GET ]
+    methods: [ POST ]
     format: json
