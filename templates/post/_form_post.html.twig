@@ -33,6 +33,7 @@
         {% endblock %}
     {% endembed %}
 </div>
+{{ include('form/_poll_form.html.twig') }}
 <div class="row params">
     {{ form_row(form.isAdult, {label:'is_adult'}) }}
     {{ form_row(form.magazine, {label: false, attr: {placeholder: false}}) }}

@@ -6,6 +6,7 @@ namespace App\MessageHandler\ActivityPub\Inbox;
 
 use App\Entity\Entry;
 use App\Entity\EntryComment;
+use App\Entity\PollVote;
 use App\Entity\Post;
 use App\Entity\PostComment;
 use App\Exception\EntityNotFoundException;
@@ -127,7 +128,7 @@ class ChainActivityHandler extends MbinMessageHandler
     /**
      * @param array{reason: string, level: string, dependency_id: ?string, exception_type?: class-string}|null $failure
      */
-    private function retrieveObject(string $apUrl, ?array &$failure): Entry|EntryComment|Post|PostComment|null
+    private function retrieveObject(string $apUrl, ?array &$failure): Entry|EntryComment|Post|PostComment|PollVote|null
     {
         $context = ['dependency_id' => LogContext::identifier($apUrl)];
         if ($this->settingsManager->isBannedInstance($apUrl)) {
@@ -164,7 +165,8 @@ class ChainActivityHandler extends MbinMessageHandler
             }
 
             $entity = match ($object['type'] ?? null) {
-                'Question', 'Note' => $this->note->create($object),
+                'Question' => isset($object['title']) ? $this->page->create($object) : $this->note->create($object),
+                'Note' => $this->note->create($object),
                 'Page', 'Article', 'Video' => $this->page->create($object),
                 default => null,
             };
