@@ -789,9 +789,9 @@ class EntryRetrieveApiTest extends WebTestCase
         $second = $this->getEntryByTitle('second', url: 'https://google.com');
         $third = $this->getEntryByTitle('third', url: 'https://google.com');
 
-        $first->lastActive = new \DateTime('-1 hour');
-        $second->lastActive = new \DateTime('-1 second');
-        $third->lastActive = new \DateTime();
+        $first->lastActive = new \DateTimeImmutable('-1 hour');
+        $second->lastActive = new \DateTimeImmutable('-1 second');
+        $third->lastActive = new \DateTimeImmutable();
 
         $entityManager = $this->entityManager;
         $entityManager->persist($first);

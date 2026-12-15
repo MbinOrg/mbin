@@ -277,7 +277,7 @@ readonly class UserManager
                 $user->setTotpSecret($dto->totpSecret);
             }
 
-            $user->lastActive = new \DateTime();
+            $user->lastActive = new \DateTimeImmutable();
 
             $this->entityManager->flush();
             $this->entityManager->commit();
@@ -536,7 +536,7 @@ readonly class UserManager
     /**
      * @return User[]
      */
-    public function getUsersMarkedForDeletionBefore(?\DateTime $dateTime = null): array
+    public function getUsersMarkedForDeletionBefore(?\DateTimeInterface $dateTime = null): array
     {
         $dateTime ??= new \DateTime();
 

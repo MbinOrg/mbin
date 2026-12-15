@@ -41,7 +41,7 @@ class EntryResponseDto implements \JsonSerializable
     public bool $isLocked = false;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     #[OA\Property(example: Entry::ENTRY_TYPE_ARTICLE, enum: Entry::ENTRY_TYPE_OPTIONS)]
     public ?string $type = null;
     public ?string $slug = null;
@@ -88,7 +88,7 @@ class EntryResponseDto implements \JsonSerializable
         ?bool $isAdult = null,
         ?\DateTimeImmutable $createdAt = null,
         ?\DateTimeImmutable $editedAt = null,
-        ?\DateTime $lastActive = null,
+        ?\DateTimeImmutable $lastActive = null,
         ?string $type = null,
         ?string $slug = null,
         ?string $apId = null,
@@ -132,6 +132,7 @@ class EntryResponseDto implements \JsonSerializable
         return $dto;
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         if (null === self::$keysToDelete) {

@@ -562,8 +562,8 @@ class MagazineRetrieveApiTest extends WebTestCase
         $magazine3 = $this->getMagazineByName('test3', $activeUser);
         $this->magazineManager->subscribe($magazine1, $activeUser);
 
-        $abandoningUser->lastActive = new \DateTime('-6 months');
-        $activeUser->lastActive = new \DateTime('-2 days');
+        $abandoningUser->lastActive = new \DateTimeImmutable('-6 months');
+        $activeUser->lastActive = new \DateTimeImmutable('-2 days');
         $this->userRepository->save($abandoningUser, true);
         $this->userRepository->save($activeUser, true);
 
@@ -593,9 +593,9 @@ class MagazineRetrieveApiTest extends WebTestCase
         $magazine2 = $this->getMagazineByName('test2', $abandoningUser2);
         $magazine3 = $this->getMagazineByName('test3', $abandoningUser3);
 
-        $abandoningUser1->lastActive = new \DateTime('-6 months');
-        $abandoningUser2->lastActive = new \DateTime('-5 months');
-        $abandoningUser3->lastActive = new \DateTime('-7 months');
+        $abandoningUser1->lastActive = new \DateTimeImmutable('-6 months');
+        $abandoningUser2->lastActive = new \DateTimeImmutable('-5 months');
+        $abandoningUser3->lastActive = new \DateTimeImmutable('-7 months');
         $this->userRepository->save($abandoningUser1, true);
         $this->userRepository->save($abandoningUser2, true);
         $this->userRepository->save($abandoningUser3, true);

@@ -285,9 +285,9 @@ class MagazineEntryRetrieveApiTest extends WebTestCase
         $third = $this->getEntryByTitle('third', url: 'https://google.com');
         $magazine = $first->magazine;
 
-        $first->lastActive = new \DateTime('-1 hour');
-        $second->lastActive = new \DateTime('-1 second');
-        $third->lastActive = new \DateTime();
+        $first->lastActive = new \DateTimeImmutable('-1 hour');
+        $second->lastActive = new \DateTimeImmutable('-1 second');
+        $third->lastActive = new \DateTimeImmutable();
 
         $entityManager = $this->entityManager;
         $entityManager->persist($first);
