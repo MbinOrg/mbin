@@ -126,10 +126,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     public EDirectMessageSettings $directMessageSetting = EDirectMessageSettings::Everyone;
     #[Column(type: 'text', nullable: true)]
     public ?string $about = null;
-    #[Column(type: 'datetimetz')]
-    public ?\DateTime $lastActive = null;
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $markedForDeletionAt = null;
+    #[Column(type: 'datetimetz_immutable')]
+    public ?\DateTimeImmutable $lastActive = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $markedForDeletionAt = null;
     #[Column(type: Types::JSONB, nullable: true)]
     public ?array $fields = null;
     #[Column(type: 'string', nullable: true)]
@@ -360,7 +360,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         $this->favourites = new ArrayCollection();
         $this->violations = new ArrayCollection();
         $this->notifications = new ArrayCollection();
-        $this->lastActive = new \DateTime();
+        $this->lastActive = new \DateTimeImmutable();
         $this->createdAtTraitConstruct();
         $this->oAuth2UserConsents = new ArrayCollection();
         $this->setApplicationStatus($applicationStatus);
@@ -581,7 +581,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
         if (null !== $this->apFollowersCount) {
             $criteria = Criteria::create();
             if ($this->apFetchedAt) {
-                $criteria->where(Criteria::expr()->gt('createdAt', \DateTimeImmutable::createFromMutable($this->apFetchedAt)));
+                $criteria->where(Criteria::expr()->gt('createdAt', $this->apFetchedAt));
             }
 
             $newFollowers = $this->followers->matching($criteria)->count();
@@ -985,7 +985,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Visibil
     #[\Override]
     public function softDelete(): void
     {
-        $this->markedForDeletionAt = new \DateTime('now + 30days');
+        $this->markedForDeletionAt = new \DateTimeImmutable('now + 30days');
         $this->visibility = VisibilityInterface::VISIBILITY_SOFT_DELETED;
         $this->isDeleted = true;
     }

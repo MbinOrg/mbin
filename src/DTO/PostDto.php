@@ -44,7 +44,7 @@ class PostDto implements ContentVisibilityInterface
     public ?int $apShareCount = null;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     public ?Collection $bestComments = null;
     private ?int $id = null;
 

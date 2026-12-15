@@ -433,7 +433,7 @@ class ActivityPubManager
             $user->apPublicUrl = $this->findBestActorUrl($actorUrl, $actor['url'] ?? null);
             $user->apDeletedAt = null;
             $user->apTimeoutAt = null;
-            $user->apFetchedAt = new \DateTime();
+            $user->apFetchedAt = new \DateTimeImmutable();
 
             if (isset($actor['published'])) {
                 try {
@@ -504,7 +504,7 @@ class ActivityPubManager
                 if (null !== $user->publicKey) {
                     // only log the message if there already was a public key. When initially created the actors do not get one
                     $this->logger->info('The public key of user "{u}" has changed', ['u' => $user->username]);
-                    $user->lastKeyRotationDate = new \DateTime();
+                    $user->lastKeyRotationDate = new \DateTimeImmutable();
                 }
                 $user->oldPublicKey = $user->publicKey;
                 $user->publicKey = $actor['publicKey']['publicKeyPem'];
@@ -833,7 +833,7 @@ class ActivityPubManager
             $magazine->apPublicUrl = $this->findBestActorUrl($actorUrl, $actor['url'] ?? null);
             $magazine->apDeletedAt = null;
             $magazine->apTimeoutAt = null;
-            $magazine->apFetchedAt = new \DateTime();
+            $magazine->apFetchedAt = new \DateTimeImmutable();
             $magazine->isAdult = $actor['sensitive'] ?? false;
             $magazine->postingRestrictedToMods = filter_var($actor['postingRestrictedToMods'] ?? false, FILTER_VALIDATE_BOOLEAN) ?? false;
             $magazine->apIndexable = $actor['indexable'] ?? null;
@@ -870,7 +870,7 @@ class ActivityPubManager
                 if (null !== $magazine->publicKey) {
                     // only log the message if there already was a public key. When initially created the actors do not get one
                     $this->logger->info('The public key of magazine "{m}" has changed', ['m' => $magazine->name]);
-                    $magazine->lastKeyRotationDate = new \DateTime();
+                    $magazine->lastKeyRotationDate = new \DateTimeImmutable();
                 }
                 $magazine->oldPublicKey = $magazine->publicKey;
                 $magazine->publicKey = $actor['publicKey']['publicKeyPem'];

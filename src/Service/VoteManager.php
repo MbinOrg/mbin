@@ -137,14 +137,14 @@ class VoteManager
         $votable->updateVoteCounts();
 
         $votable->updateLastBoostDate();
-        $votable->lastActive = new \DateTime();
+        $votable->lastActive = new \DateTimeImmutable();
 
         if ($votable instanceof PostComment) {
-            $votable->post->lastActive = new \DateTime();
+            $votable->post->lastActive = new \DateTimeImmutable();
         }
 
         if ($votable instanceof EntryComment) {
-            $votable->entry->lastActive = new \DateTime();
+            $votable->entry->lastActive = new \DateTimeImmutable();
         }
 
         if ($votable instanceof Entry || $votable instanceof EntryComment || $votable instanceof Post || $votable instanceof PostComment) {

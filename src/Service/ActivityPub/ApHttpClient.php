@@ -286,11 +286,11 @@ class ApHttpClient implements ApHttpClientInterface
             // If 4xx error response, try to find the actor locally
             if (str_starts_with((string) $response->getStatusCode(), '4')) {
                 if ($user = $this->userRepository->findOneByApProfileId($apProfileId)) {
-                    $user->apDeletedAt = new \DateTime();
+                    $user->apDeletedAt = new \DateTimeImmutable();
                     $this->userRepository->save($user, true);
                 }
                 if ($magazine = $this->magazineRepository->findOneByApProfileId($apProfileId)) {
-                    $magazine->apDeletedAt = new \DateTime();
+                    $magazine->apDeletedAt = new \DateTimeImmutable();
                     $this->magazineRepository->save($magazine, true);
                 }
             }
@@ -304,11 +304,11 @@ class ApHttpClient implements ApHttpClientInterface
         } catch (\Exception|TransportExceptionInterface $e) {
             // If an exception occurred, try to find the actor locally
             if ($user = $this->userRepository->findOneByApProfileId($apProfileId)) {
-                $user->apTimeoutAt = new \DateTime();
+                $user->apTimeoutAt = new \DateTimeImmutable();
                 $this->userRepository->save($user, true);
             }
             if ($magazine = $this->magazineRepository->findOneByApProfileId($apProfileId)) {
-                $magazine->apTimeoutAt = new \DateTime();
+                $magazine->apTimeoutAt = new \DateTimeImmutable();
                 $this->magazineRepository->save($magazine, true);
             }
             $this->logRequestException($response, $apProfileId, 'actor lookup', $e);

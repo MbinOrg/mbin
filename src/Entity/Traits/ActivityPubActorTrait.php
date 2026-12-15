@@ -63,17 +63,17 @@ trait ActivityPubActorTrait
     #[Column(type: 'text', nullable: true)]
     public ?string $oldPublicKey = null;
 
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $apFetchedAt = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $apFetchedAt = null;
 
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $apDeletedAt = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $apDeletedAt = null;
 
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $apTimeoutAt = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $apTimeoutAt = null;
 
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $lastKeyRotationDate = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $lastKeyRotationDate = null;
 
     public function getPrivateKey(): ?string
     {
@@ -103,6 +103,6 @@ trait ActivityPubActorTrait
             $this->oldPrivateKey = $newerPrivateKey;
             $this->oldPublicKey = $newerPublicKey;
         }
-        $this->lastKeyRotationDate = new \DateTime();
+        $this->lastKeyRotationDate = new \DateTimeImmutable();
     }
 }

@@ -37,7 +37,7 @@ class PostCommentResponseDto implements \JsonSerializable
     public ?array $tags = null;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     public int $childCount = 0;
     #[OA\Property(
         type: 'array',
@@ -110,7 +110,7 @@ class PostCommentResponseDto implements \JsonSerializable
         ?array $tags = null,
         ?\DateTimeImmutable $createdAt = null,
         ?\DateTimeImmutable $editedAt = null,
-        ?\DateTime $lastActive = null,
+        ?\DateTimeImmutable $lastActive = null,
         ?bool $canAuthUserModerate = null,
         ?array $bookmarks = null,
         ?bool $isAuthorModeratorInMagazine = null,

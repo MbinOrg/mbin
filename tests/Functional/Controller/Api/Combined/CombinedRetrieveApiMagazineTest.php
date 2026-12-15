@@ -272,9 +272,9 @@ class CombinedRetrieveApiMagazineTest extends WebTestCase
         $second = $this->getEntryByTitle('second', url: 'https://wikipedia.com');
         $third = $this->createPost('third', $magazine);
 
-        $first->lastActive = new \DateTime('now');
-        $second->lastActive = new \DateTime('-1sec');
-        $third->lastActive = new \DateTime('-1hour');
+        $first->lastActive = new \DateTimeImmutable('now');
+        $second->lastActive = new \DateTimeImmutable('-1sec');
+        $third->lastActive = new \DateTimeImmutable('-1hour');
         $this->entityManager->flush();
 
         self::createOAuth2AuthCodeClient();

@@ -78,16 +78,16 @@ class Magazine implements VisibilityInterface, ActivityPubActorInterface, ApiRes
     public ?string $customCss = null;
     #[Column(type: 'text', nullable: true)]
     public ?string $customCssIntegrity = null;
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $lastActive = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $lastActive = null;
     /**
-     * @var \DateTime|null this is set if this is a remote magazine.
-     *                     This is the last time we had an update from the origin of the magazine
+     * @var \DateTimeImmutable|null this is set if this is a remote magazine.
+     *                              This is the last time we had an update from the origin of the magazine
      */
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $lastOriginUpdate = null;
-    #[Column(type: 'datetimetz', nullable: true)]
-    public ?\DateTime $markedForDeletionAt = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $lastOriginUpdate = null;
+    #[Column(type: 'datetimetz_immutable', nullable: true)]
+    public ?\DateTimeImmutable $markedForDeletionAt = null;
     #[Column(type: Types::JSONB, nullable: true)]
     public ?array $tags = null;
     #[OneToMany(mappedBy: 'magazine', targetEntity: Moderator::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -363,7 +363,7 @@ class Magazine implements VisibilityInterface, ActivityPubActorInterface, ApiRes
     {
         if (null !== $this->apFollowersCount) {
             $criteria = Criteria::create()
-                ->where(Criteria::expr()->gt('createdAt', \DateTimeImmutable::createFromMutable($this->apFetchedAt)));
+                ->where(Criteria::expr()->gt('createdAt', $this->apFetchedAt));
 
             $newSubscribers = $this->subscriptions->matching($criteria)->count();
             $this->subscriptionsCount = $this->apFollowersCount + $newSubscribers;
@@ -392,7 +392,7 @@ class Magazine implements VisibilityInterface, ActivityPubActorInterface, ApiRes
     #[\Override]
     public function softDelete(): void
     {
-        $this->markedForDeletionAt = new \DateTime('now + 30days');
+        $this->markedForDeletionAt = new \DateTimeImmutable('now + 30days');
         $this->visibility = VisibilityInterface::VISIBILITY_SOFT_DELETED;
     }
 

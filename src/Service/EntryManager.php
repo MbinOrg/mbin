@@ -125,8 +125,8 @@ class EntryManager implements ContentManagerInterface
         $entry->apLikeCount = $dto->apLikeCount;
         $entry->apDislikeCount = $dto->apDislikeCount;
         $entry->apShareCount = $dto->apShareCount;
-        $entry->magazine->lastActive = new \DateTime();
-        $entry->user->lastActive = new \DateTime();
+        $entry->magazine->lastActive = new \DateTimeImmutable();
+        $entry->user->lastActive = new \DateTimeImmutable();
         $entry->lastActive = $dto->lastActive ?? $entry->lastActive;
         $entry->createdAt = $dto->createdAt ?? $entry->createdAt;
         if (empty($entry->body) && empty($entry->title) && null === $entry->image && null === $entry->url) {

@@ -82,8 +82,8 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
     public bool $sticky = false;
     #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
     public bool $isLocked = false;
-    #[Column(type: 'datetimetz')]
-    public ?\DateTime $lastActive;
+    #[Column(type: 'datetimetz_immutable')]
+    public ?\DateTimeImmutable $lastActive;
     #[Column(type: 'string', nullable: true)]
     public ?string $ip = null;
     #[Column(type: Types::JSONB, nullable: true)]
@@ -145,9 +145,9 @@ class Post implements VotableInterface, CommentInterface, VisibilityInterface, R
         $lastComment = $this->comments->matching($criteria)->first();
 
         if ($lastComment) {
-            $this->lastActive = \DateTime::createFromImmutable($lastComment->createdAt);
+            $this->lastActive = $lastComment->createdAt;
         } else {
-            $this->lastActive = \DateTime::createFromImmutable($this->getCreatedAt());
+            $this->lastActive = $this->getCreatedAt();
         }
     }
 

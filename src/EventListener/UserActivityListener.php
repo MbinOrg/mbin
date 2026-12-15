@@ -28,7 +28,7 @@ class UserActivityListener
             $user = $this->security->getToken()->getUser();
 
             if (($user instanceof User) && !$user->isActiveNow()) {
-                $user->lastActive = new \DateTime();
+                $user->lastActive = new \DateTimeImmutable();
                 $this->entityManager->flush();
             }
         }

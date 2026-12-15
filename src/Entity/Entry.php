@@ -112,8 +112,8 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
     public bool $sticky = false;
     #[Column(type: 'boolean', nullable: false, options: ['default' => false])]
     public bool $isLocked = false;
-    #[Column(type: 'datetimetz')]
-    public ?\DateTime $lastActive = null;
+    #[Column(type: 'datetimetz_immutable')]
+    public ?\DateTimeImmutable $lastActive = null;
     #[Column(type: 'string', nullable: true)]
     public ?string $ip = null;
     #[Column(type: Types::JSONB, nullable: true)]
@@ -194,9 +194,9 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         $lastComment = $this->comments->matching($criteria)->first();
 
         if ($lastComment) {
-            $this->lastActive = \DateTime::createFromImmutable($lastComment->createdAt);
+            $this->lastActive = $lastComment->createdAt;
         } else {
-            $this->lastActive = \DateTime::createFromImmutable($this->createdAt);
+            $this->lastActive = $this->createdAt;
         }
     }
 

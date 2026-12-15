@@ -37,7 +37,7 @@ class PostResponseDto implements \JsonSerializable
     public ?string $apId = null;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     public ?bool $canAuthUserModerate = null;
     public ?ENotificationStatus $notificationStatus = null;
 
@@ -69,7 +69,7 @@ class PostResponseDto implements \JsonSerializable
         ?string $apId = null,
         ?\DateTimeImmutable $createdAt = null,
         ?\DateTimeImmutable $editedAt = null,
-        ?\DateTime $lastActive = null,
+        ?\DateTimeImmutable $lastActive = null,
         ?string $slug = null,
         ?bool $canAuthUserModerate = null,
         ?array $bookmarks = null,
