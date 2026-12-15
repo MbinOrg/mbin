@@ -79,14 +79,14 @@ class MentionManager
     }
 
     /**
-     * Try to extract mentions from the body (eg. @username@domain.tld).
+     * Try to extract mentions from the body (e.g. @username@domain.tld).
      *
-     * @param val Body input string
-     * @param type Type of mentions to extract (ALL, LOCAL only or REMOTE only)
+     * @param ?string $body Body input string
+     * @param int $type Type of mentions to extract (ALL, LOCAL only or REMOTE only)
      *
-     * @return string[]
+     * @return string[]|null
      */
-    public function extract(?string $body, $type = self::ALL): ?array
+    public function extract(?string $body, int $type = self::ALL): ?array
     {
         if (!$body) {
             return null;
@@ -106,7 +106,7 @@ class MentionManager
     /**
      * Remote activitypub prefix, like @username@domain.tld.
      *
-     * @param value Input string
+     * @param string $value Input string
      *
      * @return string[]
      */
@@ -120,7 +120,7 @@ class MentionManager
     /**
      * Local username prefix, like @username.
      *
-     * @param value Input string
+     * @param string $value Input string
      *
      * @return string[]
      */
