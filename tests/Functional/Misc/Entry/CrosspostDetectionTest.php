@@ -13,10 +13,32 @@ class CrosspostDetectionTest extends WebTestCase
     {
         $user = $this->getUserByUsername('JohnDoe');
         $magazine1 = $this->getMagazineByName('acme1');
+        $entry1 = $this->createEntry('article for this test 001', $magazine1, $user);
+        sleep(1);
+        $magazine2 = $this->getMagazineByName('acme2');
+        $entry2 = $this->createEntry('article for this test 002', $magazine2, $user);
+        $this->entityManager->persist($entry1);
+        $this->entityManager->persist($entry2);
+        $this->entityManager->flush();
+
+        $this->client->request('GET', '/api/entries?sort=oldest');
+        self::assertResponseIsSuccessful();
+
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame(2, $jsonData['pagination']['count']);
+        self::assertNull($jsonData['items'][0]['crosspostedEntries']);
+        self::assertNull($jsonData['items'][1]['crosspostedEntries']);
+    }
+
+    public function testCrosspostsNoCrosspostWithShortTitle(): void
+    {
+        $user = $this->getUserByUsername('JohnDoe');
+        $magazine1 = $this->getMagazineByName('acme1');
         $entry1 = $this->createEntry('article 001', $magazine1, $user);
         sleep(1);
         $magazine2 = $this->getMagazineByName('acme2');
-        $entry2 = $this->createEntry('article 002', $magazine2, $user);
+        $entry2 = $this->createEntry('article 001', $magazine2, $user);
         $this->entityManager->persist($entry1);
         $this->entityManager->persist($entry2);
         $this->entityManager->flush();
@@ -35,24 +57,28 @@ class CrosspostDetectionTest extends WebTestCase
     {
         $user = $this->getUserByUsername('JohnDoe');
         $magazine1 = $this->getMagazineByName('acme1');
-        $entry1 = $this->createEntry('article 001', $magazine1, $user);
+        $entry1 = $this->createEntry('article for this test 001', $magazine1, $user);
         sleep(1);
         $magazine2 = $this->getMagazineByName('acme2');
-        $entry2 = $this->createEntry('article 001', $magazine2, $user);
+        $entry2 = $this->createEntry('article for this test 001', $magazine2, $user);
         sleep(1);
         $magazine3 = $this->getMagazineByName('acme3');
-        $entry3 = $this->createEntry('article 001', $magazine3, $user);
+        $entry3 = $this->createEntry('article for this test 001', $magazine3, $user);
+        $entry4 = $this->createEntry('article for this tests 001', $magazine3, $user);
         sleep(1);
         $magazine4 = $this->getMagazineByName('acme4');
-        $entry4 = $this->createEntry('article 002', $magazine4, $user);
+        $entry5 = $this->createEntry('article for this test 002', $magazine4, $user);
+        $entry6 = $this->createEntry('001 article for this test', $magazine4, $user);
         $this->entityManager->persist($entry1);
         $this->entityManager->persist($entry2);
         $this->entityManager->persist($entry3);
-        $this->entityManager->persist($entry4);
+        $this->entityManager->persist($entry5);
+        $this->entityManager->persist($entry6);
         $this->entityManager->flush();
 
-        $this->checkCrossposts([$entry1, $entry2, $entry3]);
-        $this->checkCrossposts([$entry4]);
+        $this->checkCrossposts([$entry1, $entry2, $entry3, $entry4]);
+        $this->checkCrossposts([$entry5]);
+        $this->checkCrossposts([$entry6]);
     }
 
     public function testCrosspostsByUrl(): void
@@ -60,16 +86,16 @@ class CrosspostDetectionTest extends WebTestCase
         $user = $this->getUserByUsername('JohnDoe');
         $magazine1 = $this->getMagazineByName('acme1');
         // make the URL invalid as else it would sometimes pull an image and sometimes it would not
-        $entry1 = $this->createEntry(' article 001', $magazine1, $user, url: 'https://duckduckgo-fake.com');
+        $entry1 = $this->createEntry(' article for this test 001', $magazine1, $user, url: 'https://duckduckgo-fake.com');
         sleep(1);
         $magazine2 = $this->getMagazineByName('acme2');
-        $entry2 = $this->createEntry('article 001', $magazine2, $user, url: 'https://duckduckgo-fake.com');
+        $entry2 = $this->createEntry('article for this test 001', $magazine2, $user, url: 'https://duckduckgo-fake.com');
         sleep(1);
         $magazine3 = $this->getMagazineByName('acme3');
-        $entry3 = $this->createEntry('article with url', $magazine3, $user, url: 'https://duckduckgo-fake.com');
+        $entry3 = $this->createEntry('article for this test with url', $magazine3, $user, url: 'https://duckduckgo-fake.com');
         sleep(1);
         $magazine4 = $this->getMagazineByName('acme4');
-        $entry4 = $this->createEntry('article 001', $magazine4, $user, url: 'https://google-fake.com');
+        $entry4 = $this->createEntry('article for this test 001', $magazine4, $user, url: 'https://google-fake.com');
         $this->entityManager->persist($entry1);
         $this->entityManager->persist($entry2);
         $this->entityManager->persist($entry3);
@@ -87,16 +113,16 @@ class CrosspostDetectionTest extends WebTestCase
         $img2 = $this->getKibbyFlippedImageDto();
 
         $magazine1 = $this->getMagazineByName('acme1');
-        $entry1 = $this->createEntry('article 001', $magazine1, $user, imageDto: $img1);
+        $entry1 = $this->createEntry('article for this test 001', $magazine1, $user, imageDto: $img1);
         sleep(1);
         $magazine2 = $this->getMagazineByName('acme2');
-        $entry2 = $this->createEntry('article 001', $magazine2, $user, imageDto: $img1);
+        $entry2 = $this->createEntry('article for this test 001', $magazine2, $user, imageDto: $img1);
         sleep(1);
         $magazine3 = $this->getMagazineByName('acme3');
-        $entry3 = $this->createEntry('article 001', $magazine3, $user, imageDto: $img2);
+        $entry3 = $this->createEntry('article for this test 001', $magazine3, $user, imageDto: $img2);
         sleep(1);
         $magazine4 = $this->getMagazineByName('acme4');
-        $entry4 = $this->createEntry('article 002', $magazine4, $user);
+        $entry4 = $this->createEntry('article for this test 002', $magazine4, $user);
         $this->entityManager->persist($entry1);
         $this->entityManager->persist($entry2);
         $this->entityManager->persist($entry3);
