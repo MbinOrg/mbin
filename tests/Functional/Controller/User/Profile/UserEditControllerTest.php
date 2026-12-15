@@ -7,9 +7,7 @@ namespace App\Tests\Functional\Controller\User\Profile;
 use App\Tests\WebTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Mailer\Event\MessageEvents;
 
 class UserEditControllerTest extends WebTestCase
 {

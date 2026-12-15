@@ -8,7 +8,6 @@ use App\Entity\Contracts\ContentVisibilityInterface;
 use App\Entity\Contracts\VisibilityInterface;
 use App\Entity\Entry;
 use App\Entity\EntryComment;
-use App\Entity\Image;
 use App\Entity\Magazine;
 use App\Entity\User;
 use Symfony\Component\HttpFoundation\Request;

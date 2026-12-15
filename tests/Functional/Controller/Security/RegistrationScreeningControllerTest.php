@@ -309,7 +309,6 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $container->get(UserManager::class)->deleteRequest($user, true);
     }
 
-
     public static function creationPaths(): iterable
     {
         yield 'SSO-like public signup' => [true, false];

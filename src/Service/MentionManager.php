@@ -82,7 +82,7 @@ class MentionManager
      * Try to extract mentions from the body (e.g. @username@domain.tld).
      *
      * @param ?string $body Body input string
-     * @param int $type Type of mentions to extract (ALL, LOCAL only or REMOTE only)
+     * @param int     $type Type of mentions to extract (ALL, LOCAL only or REMOTE only)
      *
      * @return string[]|null
      */
