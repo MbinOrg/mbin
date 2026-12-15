@@ -7,7 +7,9 @@ namespace App\Tests\Functional\Controller\User\Profile;
 use App\Tests\WebTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mailer\Event\MessageEvents;
 
 class UserEditControllerTest extends WebTestCase
 {
@@ -172,11 +174,15 @@ class UserEditControllerTest extends WebTestCase
             ])
         );
 
-        $this->assertEmailCount(1);
+        $this->assertEmailCount(2);
 
+        // mail from registration
         /** @var TemplatedEmail $email */
         $email = $this->getMailerMessage();
+        $this->assertEmailHeaderSame($email, 'To', 'johndoe@kbin.pub');
 
+        // mail from edit
+        $email = $this->getMailerMessage(1);
         $this->assertEmailHeaderSame($email, 'To', 'acme@kbin.pub');
 
         $verificationLink = (new Crawler($email->getHtmlBody()))

@@ -44,21 +44,26 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $client = self::createClient();
         $client->setServerParameter('HTTP_HOST', self::getContainer()->getParameter('kbin_domain'));
         $client->disableReboot();
+
         $this->http = new MockHttpClient(new MockResponse($body));
+
         self::getContainer()->set(RegistrationScreening::class, new RegistrationScreening(
             $this->http, new ArrayAdapter(), new RateLimiterFactory([
                 'id' => 'sfs', 'policy' => 'sliding_window', 'limit' => 90000, 'interval' => '24 hours',
             ], new InMemoryStorage()), new NullLogger(), 'test-secret',
         ));
+
         self::getContainer()->set('limiter.user_register', new RateLimiterFactory([
             'id' => 'registration', 'policy' => 'fixed_window', 'limit' => 2, 'interval' => '6 hours',
         ], new InMemoryStorage()));
+
         $settings = self::getContainer()->get(SettingsManager::class);
         $settings->set('MBIN_STOPFORUMSPAM_ENABLED', $enabled);
         $settings->set('MBIN_STOPFORUMSPAM_AUTO_REJECT', $reject);
         $settings->set('MBIN_STOPFORUMSPAM_MIN_CONFIDENCE', 95.0);
         $settings->set('MBIN_STOPFORUMSPAM_MIN_FREQUENCY', 5);
         $settings->set('MBIN_NEW_USERS_NEED_APPROVAL', false);
+
         self::getContainer()->get('limiter.user_register')->create('91.186.18.61')->reset();
     }
 
@@ -82,11 +87,13 @@ class RegistrationScreeningControllerTest extends WebTestCase
     public function testAdminSettingsSaveAndValidation(): void
     {
         $this->setupScreening(false);
+
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $admin = new User('settings@example.org', 'settingsadmin', 'password', EUserType::Person);
         $admin->roles = ['ROLE_ADMIN'];
         $em->persist($admin);
         $em->flush();
+
         $client = self::getClient();
         $client->loginUser($admin);
         $crawler = $client->request('GET', '/admin/settings');
@@ -99,6 +106,7 @@ class RegistrationScreeningControllerTest extends WebTestCase
             'settings[MBIN_STOPFORUMSPAM_MIN_FREQUENCY]' => '8',
         ]));
         self::assertResponseRedirects();
+
         $crawler = $client->request('GET', '/admin/settings');
         self::assertSelectorExists('input[name="settings[MBIN_STOPFORUMSPAM_MIN_FREQUENCY]"][value="8"]');
         $client->submit($crawler->filter('form[name=settings]')->selectButton('Save')->form([
@@ -106,6 +114,7 @@ class RegistrationScreeningControllerTest extends WebTestCase
         ]));
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#main', 'This value should be positive');
+
         $row = self::getContainer()->get(EntityManagerInterface::class)->getRepository(\App\Entity\Settings::class)->findOneBy(['name' => 'MBIN_STOPFORUMSPAM_MIN_FREQUENCY']);
         self::assertSame('8', $row->value);
     }
@@ -137,12 +146,21 @@ class RegistrationScreeningControllerTest extends WebTestCase
         self::assertEmailCount(1);
     }
 
+    public static function decisions(): iterable
+    {
+        yield 'approval' => ['approveUserApplication'];
+        yield 'rejection' => ['rejectUserApplication'];
+        yield 'deletion request' => ['deleteRequest'];
+    }
+
     #[DataProvider('decisions')]
     public function testPendingResultEmailAndRetention(string $decision): void
     {
         $this->setupScreening();
+
         $settings = self::getContainer()->get(SettingsManager::class);
         $settings->set('MBIN_NEW_USERS_NEED_APPROVAL', true);
+
         $em = self::getContainer()->get(EntityManagerInterface::class);
         foreach (['admin' => true, 'silent' => false, 'moderator' => true] as $name => $notify) {
             $admin = new User($name.'@example.org', $name, 'password', EUserType::Person);
@@ -152,19 +170,22 @@ class RegistrationScreeningControllerTest extends WebTestCase
             $em->persist($admin);
         }
         $em->flush();
+
         $this->register(true);
         self::assertResponseRedirects('/login');
-        self::assertEmailCount(1);
-        $confirmation = $this->getMailerMessage();
+        self::assertEmailCount(1); // 0 + 1
+        $confirmation = $this->getMailerMessage(0);
         self::assertEmailHeaderSame($confirmation, 'To', 'screened@example.org');
+
         $verificationLink = (new Crawler($confirmation->getHtmlBody()))->filter('a.btn.btn__primary')->attr('href');
         self::getClient()->request('GET', $verificationLink.'&signature=invalid');
         self::assertResponseRedirects('/register');
-        self::assertEmailCount(0);
+        self::assertEmailCount(1); // 1 + 0
+
         self::getClient()->request('GET', $verificationLink);
         self::assertResponseRedirects('/login');
-        self::assertEmailCount(1);
-        $email = $this->getMailerMessage();
+        self::assertEmailCount(2); // 1 + 1
+        $email = $this->getMailerMessage(1);
         self::assertEmailHeaderSame($email, 'To', 'admin@example.org');
         self::assertStringContainsString('91.186.18.61', $email->getHtmlBody());
         self::assertStringContainsString('95%', $email->getHtmlBody());
@@ -172,13 +193,16 @@ class RegistrationScreeningControllerTest extends WebTestCase
         self::assertTrue($user->isVerified);
         self::assertSame(EApplicationStatus::Pending, $user->getApplicationStatus());
         self::assertSame('matched', $user->getRegistrationScreening()['status']);
+
         self::getClient()->request('GET', $verificationLink);
         self::assertResponseRedirects('/login');
-        self::assertEmailCount(0);
+        self::assertEmailCount(2); // 2 + 0
+
         self::getClient()->loginUser($em->getRepository(User::class)->findOneBy(['username' => 'admin']));
         self::getClient()->request('GET', '/admin/signup_requests');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#main', '91.186.18.61');
+
         $user = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['username' => 'ScreenedUser']);
         $manager = self::getContainer()->get(UserManager::class);
         if ('deleteRequest' === $decision) {
@@ -240,13 +264,6 @@ class RegistrationScreeningControllerTest extends WebTestCase
         self::assertFalse($settings->getNewUsersNeedApproval());
     }
 
-    public static function decisions(): iterable
-    {
-        yield 'approval' => ['approveUserApplication'];
-        yield 'rejection' => ['rejectUserApplication'];
-        yield 'deletion request' => ['deleteRequest'];
-    }
-
     public function testRateLimitRunsBeforeLookup(): void
     {
         $this->setupScreening(true, true);
@@ -292,6 +309,15 @@ class RegistrationScreeningControllerTest extends WebTestCase
         $container->get(UserManager::class)->deleteRequest($user, true);
     }
 
+
+    public static function creationPaths(): iterable
+    {
+        yield 'SSO-like public signup' => [true, false];
+        yield 'trusted proxy' => [true, false, true];
+        yield 'operator creation' => [false, false];
+        yield 'federated account' => [false, true];
+    }
+
     #[DataProvider('creationPaths')]
     public function testSharedCreationBoundary(bool $public, bool $remote, bool $trusted = false): void
     {
@@ -320,13 +346,5 @@ class RegistrationScreeningControllerTest extends WebTestCase
             }
             $stack->pop();
         }
-    }
-
-    public static function creationPaths(): iterable
-    {
-        yield 'SSO-like public signup' => [true, false];
-        yield 'trusted proxy' => [true, false, true];
-        yield 'operator creation' => [false, false];
-        yield 'federated account' => [false, true];
     }
 }
