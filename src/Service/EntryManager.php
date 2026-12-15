@@ -89,7 +89,7 @@ class EntryManager implements ContentManagerInterface
             }
         }
 
-        if ($dto->magazine->isBanned($user) || $user->isBanned()) {
+        if ($dto->magazine->isBanned($user) || $user->isBanned) {
             throw new UserBannedException();
         }
 

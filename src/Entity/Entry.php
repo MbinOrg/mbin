@@ -200,11 +200,13 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         }
     }
 
+    #[\Override]
     public function getId(): int
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
@@ -219,16 +221,19 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         }
     }
 
+    #[\Override]
     public function softDelete(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_SOFT_DELETED;
     }
 
+    #[\Override]
     public function trash(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_TRASHED;
     }
 
+    #[\Override]
     public function restore(): void
     {
         $this->visibility = VisibilityInterface::VISIBILITY_VISIBLE;
@@ -248,6 +253,7 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         return $this;
     }
 
+    #[\Override]
     public function updateCounts(): self
     {
         $criteria = Criteria::create()
@@ -290,6 +296,7 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         return $this;
     }
 
+    #[\Override]
     public function updateScore(): self
     {
         $this->score = ($this->apShareCount ?? $this->getUpVotes()->count()) + ($this->apLikeCount ?? $this->favouriteCount) - ($this->apDislikeCount ?? $this->getDownVotes()->count());
@@ -335,11 +342,13 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         return trim($body[0]).(isset($body[1]) ? '...' : '');
     }
 
+    #[\Override]
     public function getUrl(): ?string
     {
         return $this->url;
     }
 
+    #[\Override]
     public function setDomain(Domain $domain): DomainInterface
     {
         $this->domain = $domain;
@@ -347,11 +356,13 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         return $this;
     }
 
+    #[\Override]
     public function getCommentCount(): int
     {
         return $this->commentCount;
     }
 
+    #[\Override]
     public function getUniqueCommentCount(): int
     {
         $users = [];
@@ -366,16 +377,19 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         return $count;
     }
 
+    #[\Override]
     public function getScore(): int
     {
         return $this->score;
     }
 
+    #[\Override]
     public function getMagazine(): ?Magazine
     {
         return $this->magazine;
     }
 
+    #[\Override]
     public function getUser(): ?User
     {
         return $this->user;
@@ -386,6 +400,7 @@ class Entry implements VotableInterface, CommentInterface, DomainInterface, Visi
         return $this->isAdult || $this->magazine->isAdult;
     }
 
+    #[\Override]
     public function isFavored(User $user): bool
     {
         $criteria = Criteria::create()

@@ -132,6 +132,7 @@ class EntryResponseDto implements \JsonSerializable
         return $dto;
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         if (null === self::$keysToDelete) {

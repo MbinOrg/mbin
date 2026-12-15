@@ -155,6 +155,7 @@ class EntryCommentResponseDto implements \JsonSerializable
         return 1 + array_reduce($child->children->toArray(), self::class.'::recursiveChildCount', $initial);
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         if (null === self::$keysToDelete) {

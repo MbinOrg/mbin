@@ -17,7 +17,6 @@ class UserActivityListener
     {
     }
 
-    #[NoReturn]
     public function onKernelController(ControllerEvent $event): void
     {
         if (HttpKernelInterface::MAIN_REQUEST !== $event->getRequestType()) {

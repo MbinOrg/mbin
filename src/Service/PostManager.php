@@ -10,6 +10,7 @@ use App\Entity\Magazine;
 use App\Entity\MagazineLogPostLocked;
 use App\Entity\MagazineLogPostUnlocked;
 use App\Entity\Post;
+use App\Entity\PostComment;
 use App\Entity\User;
 use App\Event\Entry\PostLockEvent;
 use App\Event\Post\PostBeforeDeletedEvent;
@@ -80,7 +81,7 @@ class PostManager implements ContentManagerInterface
             }
         }
 
-        if ($dto->magazine->isBanned($user) || $user->isBanned()) {
+        if ($dto->magazine->isBanned($user) || $user->isBanned) {
             throw new UserBannedException();
         }
 
@@ -315,6 +316,7 @@ class PostManager implements ContentManagerInterface
             $oldMagazine = $post->magazine;
             $post->magazine = $magazine;
 
+            /** @var PostComment $comment */
             foreach ($post->comments as $comment) {
                 $comment->magazine = $magazine;
             }

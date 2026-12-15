@@ -80,7 +80,7 @@ class EntryCommentDto implements ContentVisibilityInterface
     public function createWithParent(
         Entry $entry,
         ?EntryComment $parent,
-        ?Image $image = null,
+        ?ImageDto $image = null,
         ?string $body = null,
     ): self {
         $this->entry = $entry;
@@ -95,6 +95,7 @@ class EntryCommentDto implements ContentVisibilityInterface
         return $this;
     }
 
+    #[\Override]
     public function getId(): ?int
     {
         return $this->id;
@@ -115,41 +116,49 @@ class EntryCommentDto implements ContentVisibilityInterface
         return $this->userVote;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
     }
 
+    #[\Override]
     public function getMagazine(): ?Magazine
     {
         return $this->magazine;
     }
 
+    #[\Override]
     public function getUser(): ?User
     {
         return $this->user;
     }
 
+    #[\Override]
     public function getVisibility(): string
     {
         return $this->visibility;
     }
 
+    #[\Override]
     public function isPrivate(): bool
     {
         return VisibilityInterface::VISIBILITY_PRIVATE === $this->visibility;
     }
 
+    #[\Override]
     public function isSoftDeleted(): bool
     {
         return VisibilityInterface::VISIBILITY_SOFT_DELETED === $this->visibility;
     }
 
+    #[\Override]
     public function isTrashed(): bool
     {
         return VisibilityInterface::VISIBILITY_TRASHED === $this->visibility;
     }
 
+    #[\Override]
     public function isVisible(): bool
     {
         return VisibilityInterface::VISIBILITY_VISIBLE === $this->visibility;

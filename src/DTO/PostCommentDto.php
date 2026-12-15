@@ -90,11 +90,13 @@ class PostCommentDto implements ContentVisibilityInterface
         return $this;
     }
 
+    #[\Override]
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
@@ -105,36 +107,43 @@ class PostCommentDto implements ContentVisibilityInterface
         $this->id = $id;
     }
 
+    #[\Override]
     public function getVisibility(): string
     {
         return $this->visibility;
     }
 
+    #[\Override]
     public function isPrivate(): bool
     {
         return VisibilityInterface::VISIBILITY_PRIVATE === $this->visibility;
     }
 
+    #[\Override]
     public function isSoftDeleted(): bool
     {
         return VisibilityInterface::VISIBILITY_SOFT_DELETED === $this->visibility;
     }
 
+    #[\Override]
     public function isTrashed(): bool
     {
         return VisibilityInterface::VISIBILITY_TRASHED === $this->visibility;
     }
 
+    #[\Override]
     public function isVisible(): bool
     {
         return VisibilityInterface::VISIBILITY_VISIBLE === $this->visibility;
     }
 
+    #[\Override]
     public function getMagazine(): ?Magazine
     {
         return $this->magazine;
     }
 
+    #[\Override]
     public function getUser(): ?User
     {
         return $this->user;
