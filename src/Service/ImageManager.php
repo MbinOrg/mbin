@@ -27,6 +27,8 @@ use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Mime\MimeTypesInterface;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class ImageManager implements ImageManagerInterface
@@ -54,9 +56,15 @@ class ImageManager implements ImageManagerInterface
         private readonly float $imageCompressionQuality,
         private readonly CacheManager $imagineCacheManager,
         private readonly EntityManagerInterface $entityManager,
+        private readonly CacheInterface $cache,
         WwwHttpClientFactory $httpClientFactory,
     ) {
         $this->httpClient = $httpClientFactory->getClient();
+    }
+
+    public static function isImageType(string $mediaType): bool
+    {
+        return \in_array($mediaType, self::IMAGE_MIMETYPES);
     }
 
     public static function isImageUrl(string $url): bool
@@ -75,9 +83,36 @@ class ImageManager implements ImageManagerInterface
         return \in_array($urlExt, $types);
     }
 
-    public static function isImageType(string $mediaType): bool
+    #[\Override]
+    public function isImageResource(string $url, bool $byPath = true, bool $byContentType = true): bool
     {
-        return \in_array($mediaType, self::IMAGE_MIMETYPES);
+        return $this->cache->get(
+            'image_check_res_'.hash('sha256', $url),
+            function (ItemInterface $item) use ($url, $byPath, $byContentType) {
+                $item->expiresAfter(600);
+
+                /** @var ?string $extension */
+                $extension = null;
+
+                if ($byPath) {
+                    $extension = UrlUtils::getFileExtension($url);
+                }
+
+                if (!$extension && $byContentType) {
+                    $type = UrlUtils::getResourceContentType($this->httpClient, $url);
+                    if (null !== $type && str_starts_with($type[0], 'image/') && '' !== $type[1]) {
+                        $extension = $type[1];
+                    }
+                }
+
+                if (!$extension) {
+                    return false;
+                }
+
+                $types = array_map(fn ($type) => str_replace('image/', '', $type), self::IMAGE_MIMETYPES);
+                return \in_array($extension, $types);
+            }
+        );
     }
 
     /**

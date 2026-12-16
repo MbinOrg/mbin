@@ -6,6 +6,7 @@ namespace App\Utils;
 
 use League\Uri\UriString;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class UrlUtils
 {
@@ -168,5 +169,38 @@ class UrlUtils
         }
 
         return mb_strtolower(pathinfo($parsed['path'], PATHINFO_EXTENSION));
+    }
+
+    /**
+     * @return string[]|null
+     */
+    public static function getResourceContentType(HttpClientInterface $httpClient, string $url): ?array
+    {
+        try {
+            $resp = $httpClient->request('HEAD', $url);
+            if (200 === $resp->getStatusCode()) {
+                foreach ($resp->getHeaders() as $header => $values) {
+                    if (0 === strcasecmp($header, 'Content-Type') && \count($values) > 0) {
+                        $value = $values[0];
+
+                        $extStart = strpos($value, '/');
+                        if (false !== $extStart) {
+                            $ext = substr($value, $extStart + 1);
+                            $extEnd = stripos($ext, ';');
+                            if (false !== $extEnd) {
+                                $ext = substr($ext, 0, $extEnd);
+                            }
+                        } else {
+                            $ext = '';
+                        }
+
+                        return [$value, $ext];
+                    }
+                }
+            }
+        } catch (\Throwable) {
+        }
+
+        return null;
     }
 }

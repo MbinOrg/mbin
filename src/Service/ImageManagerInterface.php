@@ -43,4 +43,6 @@ interface ImageManagerInterface
     public function deleteOrphanedFiles(ImageRepository $repository, bool $dryRun, array $ignoredPaths): iterable;
 
     public function compressUntilSize(string $filePath, string $extension, int $maxBytes): bool;
+
+    public function isImageResource(string $url, bool $byPath = true, bool $byContentType = true): bool;
 }
