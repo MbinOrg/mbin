@@ -23,6 +23,7 @@ class ActivityPubManagerTest extends TestCase
         $imageManager = $this->createStub(ImageManager::class);
         $imageRepository = $this->createMock(ImageRepository::class);
         $imageManager->method('download')->willReturnArgument(0);
+        $imageManager->method('isImageResource')->willReturn(true);
         $imageRepository->expects(self::once())->method('findOrCreateFromPath')->with('https://example.com/image1.jpg')->willReturn(
             new Image('success.jpg', '', '0000000000000000000000000000000000000000000000000000000000000000', 1, 1, '')
         );
@@ -63,6 +64,7 @@ class ActivityPubManagerTest extends TestCase
         $imageManager = $this->createStub(ImageManager::class);
         $imageRepository = $this->createMock(ImageRepository::class);
         $imageManager->method('download')->willReturnArgument(0);
+        $imageManager->method('isImageResource')->willReturn(true);
         $imageRepository->expects(self::once())->method('findOrCreateFromPath')->with('https://example.com/image-a-2.jpg')->willReturn(
             new Image('success.jpg', '', '0000000000000000000000000000000000000000000000000000000000000000', 1, 1, '')
         );
@@ -103,6 +105,7 @@ class ActivityPubManagerTest extends TestCase
         $imageManager = $this->createStub(ImageManager::class);
         $imageRepository = $this->createMock(ImageRepository::class);
         $imageManager->method('download')->willReturnArgument(0);
+        $imageManager->method('isImageResource')->willReturn(true);
         $imageRepository->expects(self::once())->method('findOrCreateFromPath')->with('https://example.com/image-a-1.jpg')->willReturn(
             new Image('success.jpg', '', '0000000000000000000000000000000000000000000000000000000000000000', 1, 1, '')
         );
@@ -126,6 +129,7 @@ class ActivityPubManagerTest extends TestCase
         $imageManager = $this->createStub(ImageManager::class);
         $imageRepository = $this->createStub(ImageRepository::class);
         $imageManager->method('download')->willReturnArgument(0);
+        $imageManager->method('isImageResource')->willReturn(false);
         $imageRepository->method('findOrCreateFromPath')->willReturn(
             new Image('success.jpg', '', '0000000000000000000000000000000000000000000000000000000000000000', 1, 1, '')
         );

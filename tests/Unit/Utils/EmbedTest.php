@@ -6,8 +6,11 @@ namespace App\Tests\Unit\Utils;
 
 use App\Factory\WwwHttpClientFactory;
 use App\Service\EmbedService;
+use App\Service\ImageManager;
+use App\Service\ImageManagerInterface;
 use App\Service\SettingsManager;
 use App\Service\UrlAccessChecker;
+use App\Service\VideoManager;
 use App\Utils\M3u8EmbedFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -92,7 +95,7 @@ class EmbedTest extends TestCase
         });
 
         $url = (new M3u8EmbedFixture('mbin.localhost:8080'))->getMasterUrl();
-        $result = $this->createEmbed($httpClient, 'dev')->fetch($url);
+        $result = $this->createEmbed($httpClient, kernelEnvironment: 'dev')->fetch($url);
 
         self::assertSame($url, $result->url);
         self::assertNull($result->html);
@@ -109,7 +112,7 @@ class EmbedTest extends TestCase
             return new MockResponse();
         });
 
-        $result = $this->createEmbed($httpClient, $environment)->fetch($url);
+        $result = $this->createEmbed($httpClient, kernelEnvironment: $environment)->fetch($url);
 
         self::assertNull($result->title);
         self::assertSame(0, $requests);
@@ -161,6 +164,8 @@ class EmbedTest extends TestCase
 
     public function testFetchIsSkippedForImages(): void
     {
+        $url = 'https://example.com/image.jpg';
+
         $requestCount = 0;
         $httpClient = new MockHttpClient(function () use (&$requestCount): MockResponse {
             ++$requestCount;
@@ -168,14 +173,19 @@ class EmbedTest extends TestCase
             return new MockResponse('_');
         });
 
-        $result = $this->createEmbed($httpClient)->fetch('https://example.com/image.jpg');
+        $imageManager = $this->createMock(ImageManagerInterface::class);
+        $imageManager->expects($this->once())->method('isImageResource')->with($url, true, true)->willReturn(true);
+
+        $result = $this->createEmbed($httpClient, imageManager: $imageManager)->fetch($url);
 
         self::assertSame(0, $requestCount);
-        self::assertStringContainsString('<img src="https://example.com/image.jpg"', $result->html);
+        self::assertStringContainsString('<img src="'.$url.'"', $result->html);
     }
 
     public function testFetchIsSkippedForVideos(): void
     {
+        $url = 'https://example.com/video.webm';
+
         $requestCount = 0;
         $httpClient = new MockHttpClient(function () use (&$requestCount): MockResponse {
             ++$requestCount;
@@ -183,10 +193,13 @@ class EmbedTest extends TestCase
             return new MockResponse('_');
         });
 
-        $result = $this->createEmbed($httpClient)->fetch('https://example.com/video.webm');
+        $videoManager = $this->createMock(VideoManager::class);
+        $videoManager->expects($this->once())->method('isVideoResource')->with($url, true, true)->willReturn(true);
+
+        $result = $this->createEmbed($httpClient, videoManager: $videoManager)->fetch($url);
 
         self::assertSame(0, $requestCount);
-        self::assertStringContainsString('<video src="https://example.com/video.webm"', $result->html);
+        self::assertStringContainsString('<video src="'.$url.'"', $result->html);
     }
 
     public function testUnsupportedVideoSourceHtmlIsRejected(): void
@@ -211,10 +224,15 @@ class EmbedTest extends TestCase
 
     public function testDataUriVideoSourceHtmlIsKept(): void
     {
-        $embed = $this->createEmbed();
+        $vidSrc = 'data:video/mp4;base64,AAAA';
+
+        $videoManager = $this->createMock(VideoManager::class);
+        $videoManager->expects($this->once())->method('isVideoResource')->with($vidSrc, true, true)->willReturn(true);
+
+        $embed = $this->createEmbed(videoManager: $videoManager);
         $method = new \ReflectionMethod(EmbedService::class, 'cleanIframe');
 
-        $html = '<div><video controls src="data:video/mp4;base64,AAAA"></video></div>';
+        $html = '<div><video controls src="'.$vidSrc.'"></video></div>';
 
         self::assertSame($html, $method->invoke($embed, $html));
     }
@@ -241,10 +259,15 @@ class EmbedTest extends TestCase
 
     public function testIframeVideoUrlIsRejected(): void
     {
-        $embed = $this->createEmbed();
+        $vidSrc = 'https://example.com/video.mp4';
+
+        $videoManager = $this->createMock(VideoManager::class);
+        $videoManager->expects($this->once())->method('isVideoResource')->with($vidSrc, true, true)->willReturn(true);
+
+        $embed = $this->createEmbed(videoManager: $videoManager);
         $method = new \ReflectionMethod(EmbedService::class, 'cleanIframe');
 
-        $html = '<iframe src="https://example.com/video.mp4" allowfullscreen></iframe>';
+        $html = '<iframe src="'.$vidSrc.'" allowfullscreen></iframe>';
 
         self::assertNull($method->invoke($embed, $html));
     }
@@ -323,11 +346,17 @@ class EmbedTest extends TestCase
         }
     }
 
-    private function createEmbed(?HttpClientInterface $httpClient = null, string $kernelEnvironment = 'test'): EmbedService
-    {
+    private function createEmbed(
+        ?HttpClientInterface $httpClient = null,
+        ?ImageManagerInterface $imageManager = null,
+        ?VideoManager $videoManager = null,
+        string $kernelEnvironment = 'test',
+    ): EmbedService {
         return new EmbedService(
             new ArrayAdapter(),
             $this->createStub(SettingsManager::class),
+            $imageManager ?? $this->createStub(ImageManager::class),
+            $videoManager ?? $this->createStub(VideoManager::class),
             $this->createStub(LoggerInterface::class),
             $this->createStub(EventDispatcherInterface::class),
             new WwwHttpClientFactory($httpClient ?? $this->createStub(HttpClientInterface::class)),
