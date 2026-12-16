@@ -76,6 +76,7 @@ class ActivityPubManager
         private readonly ApHttpClientInterface $apHttpClient,
         private readonly ImageRepository $imageRepository,
         private readonly ImageManagerInterface $imageManager,
+        private readonly VideoManager $videoManager,
         private readonly EntityManagerInterface $entityManager,
         private readonly PersonFactory $personFactory,
         private readonly SettingsManager $settingsManager,
@@ -1088,7 +1089,7 @@ class ActivityPubManager
     {
         $videos = array_filter(
             $attachment,
-            fn ($val) => \in_array($val['type'], ['Document', 'Video']) && VideoManager::isVideoUrl($val['url'])
+            fn ($val) => \in_array($val['type'], ['Document', 'Video']) && $this->videoManager->isVideoResource($val['url'])
         );
 
         if (\count($videos)) {
@@ -1124,7 +1125,8 @@ class ActivityPubManager
     {
         $videos = array_filter(
             $attachment,
-            fn ($val) => \in_array($val['type'], ['Document', 'Video']) && (VideoManager::isSupportedVideoMimeType($val['mediaType']) || VideoManager::isVideoUrl($val['url']))
+            fn ($val) => \in_array($val['type'], ['Document', 'Video'])
+                && (VideoManager::isSupportedVideoMimeType($val['mediaType']) || $this->videoManager->isVideoResource($val['url']))
         );
 
         if (\count($videos)) {
@@ -1220,10 +1222,10 @@ class ActivityPubManager
         }
 
         // attachment is either:
-        // - has `mediaType` field and is a recognized image types
-        // - image url looks like a link to image
+        // - has `mediaType` field and is a recognized image type
+        // - image url is a link to an image
         return (!empty($object['mediaType']) && ImageManager::isImageType($object['mediaType']))
-            || ImageManager::isImageUrl($object['url']);
+            || $this->imageManager->isImageResource($object['url']);
     }
 
     private function describeSameImage(array $imgA, ?\App\DTO\ImageDto $imgB): bool

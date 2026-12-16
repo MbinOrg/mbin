@@ -55,12 +55,14 @@ class EntryManager implements ContentManagerInterface
         private readonly TagManager $tagManager,
         private readonly MentionManager $mentionManager,
         private readonly EntryCommentManager $entryCommentManager,
+        private readonly ImageManagerInterface $imageManager,
+        private readonly VideoManager $videoManager,
         private readonly UrlCleaner $urlCleaner,
         private readonly Slugger $slugger,
         private readonly BadgeManager $badgeManager,
         private readonly EntryFactory $factory,
         private readonly EventDispatcherInterface $dispatcher,
-       #[Target('entryLimiter')]
+        #[Target('entryLimiter')]
         private readonly RateLimiterFactoryInterface $entryLimiter,
         private readonly MessageBusInterface $bus,
         private readonly TranslatorInterface $translator,
@@ -163,10 +165,10 @@ class EntryManager implements ContentManagerInterface
             $entry->type = Entry::ENTRY_TYPE_IMAGE;
             $entry->hasEmbed = true;
         } elseif ($dto->url) {
-            if (ImageManager::isImageUrl($dto->url)) {
+            if ($this->imageManager->isImageResource($dto->url)) {
                 $entry->type = Entry::ENTRY_TYPE_IMAGE;
                 $entry->hasEmbed = true;
-            } elseif (VideoManager::isVideoUrl($dto->url)) {
+            } elseif ($this->videoManager->isVideoResource($dto->url)) {
                 $entry->type = Entry::ENTRY_TYPE_VIDEO;
                 $entry->hasEmbed = true;
             } else {

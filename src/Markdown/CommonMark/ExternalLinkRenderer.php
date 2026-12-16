@@ -24,7 +24,7 @@ use App\Repository\ApActivityRepository;
 use App\Repository\EmbedRepository;
 use App\Repository\MagazineRepository;
 use App\Repository\UserRepository;
-use App\Service\ImageManager;
+use App\Service\ImageManagerInterface;
 use App\Service\SettingsManager;
 use App\Utils\UrlUtils;
 use Doctrine\ORM\EntityManagerInterface;
@@ -49,6 +49,7 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
     public function __construct(
         private readonly EmbedRepository $embedRepository,
         private readonly SettingsManager $settingsManager,
+        private readonly ImageManagerInterface $imageManager,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly Environment $twig,
         private readonly UserRepository $userRepository,
@@ -223,7 +224,7 @@ final class ExternalLinkRenderer implements NodeRendererInterface, Configuration
 
         if (
             !$this->isMentionType($node)
-            && (ImageManager::isImageUrl($url) || $this->isEmbed($url, $title))
+            && ($this->imageManager->isImageResource($url) || $this->isEmbed($url, $title))
             && RenderTarget::Page === $renderTarget
         ) {
             return EmbedElement::buildEmbed($url, $title);

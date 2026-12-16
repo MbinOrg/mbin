@@ -25,6 +25,8 @@ readonly class EmbedService
     public function __construct(
         private CacheInterface $cache,
         private SettingsManager $settings,
+        private ImageManagerInterface $imageManager,
+        private VideoManager $videoManager,
         private LoggerInterface $logger,
         private EventDispatcherInterface $dispatcher,
         private WwwHttpClientFactory $httpClientFactory,
@@ -58,10 +60,10 @@ readonly class EmbedService
             }
         }
 
-        if (ImageManager::isImageUrl($url)) {
+        if ($this->imageManager->isImageResource($url)) {
             return $this->createImageEmbed($url);
         }
-        if (VideoManager::isVideoUrl($url)) {
+        if ($this->videoManager->isVideoResource($url)) {
             return $this->createVideoEmbed($url);
         }
 
@@ -232,7 +234,7 @@ readonly class EmbedService
             $sourceMimeType = $videoElement->getAttribute('type');
 
             if (
-                ($sourceUrl && VideoManager::isVideoUrl($sourceUrl))
+                ($sourceUrl && $this->videoManager->isVideoResource($sourceUrl))
                 || ($sourceMimeType && VideoManager::isSupportedVideoMimeType($sourceMimeType))
             ) {
                 continue; // supported video source, no need to check this one further
@@ -245,7 +247,7 @@ readonly class EmbedService
                 $sourceMimeType = $sourceElement->getAttribute('type');
 
                 if (
-                    ($sourceUrl && VideoManager::isVideoUrl($sourceUrl))
+                    ($sourceUrl && $this->videoManager->isVideoResource($sourceUrl))
                     || ($sourceMimeType && VideoManager::isSupportedVideoMimeType($sourceMimeType))
                 ) {
                     $isSupported = true;
@@ -264,7 +266,7 @@ readonly class EmbedService
             if (
                 $iframeSrc
                 && (
-                    VideoManager::isVideoUrl($iframeSrc)
+                    $this->videoManager->isVideoResource($iframeSrc)
                     || VideoManager::isStreamManifestUrl($iframeSrc)
                 )
             ) {
@@ -305,7 +307,7 @@ readonly class EmbedService
 
             if ('video' === $node->tagName || 'img' === $node->tagName) {
                 $url = $node->getAttribute('src');
-                if ($url && (ImageManager::isImageUrl($url) || VideoManager::isVideoUrl($url))) {
+                if ($url && ($this->imageManager->isImageResource($url) || $this->videoManager->isVideoResource($url))) {
                     $ret = $url;
                     break;
                 }

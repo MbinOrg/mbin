@@ -87,6 +87,7 @@ use Symfony\Component\Mime\MimeTypesInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 abstract class WebTestCase extends BaseWebTestCase
@@ -231,6 +232,7 @@ abstract class WebTestCase extends BaseWebTestCase
             self::getContainer()->getParameter('mbin_image_compression_quality'),
             $this->getService(CacheManager::class),
             $this->getService(EntityManagerInterface::class),
+            $this->getService(CacheInterface::class),
             $this->getService(WwwHttpClientFactory::class),
         );
         $this->imageManager->setKibbyPath($this->kibbyPath);
