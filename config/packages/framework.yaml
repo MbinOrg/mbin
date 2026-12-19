@@ -45,7 +45,7 @@ framework:
                 retry_failed: false
         default_options:
             headers:
-                'User-Agent': 'Mbin/1.11.2 (+https://%kbin_domain%/agent)'
+                'User-Agent': 'Mbin/1.12.0-rc1 (+https://%kbin_domain%/agent)'
 
     #esi: true
     #fragments: true
