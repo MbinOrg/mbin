@@ -75,8 +75,8 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
     public string $lang = 'en';
     #[Column(type: 'integer', options: ['default' => 0])]
     public int $favouriteCount = 0;
-    #[Column(type: 'datetimetz')]
-    public ?\DateTime $lastActive;
+    #[Column(type: 'datetimetz_immutable')]
+    public ?\DateTimeImmutable $lastActive;
     #[Column(type: 'string', nullable: true)]
     public ?string $ip = null;
     #[Column(type: Types::JSONB, nullable: true)]
@@ -133,9 +133,8 @@ class PostComment implements VotableInterface, VisibilityInterface, ReportInterf
 
     public function updateLastActive(): void
     {
-        $this->lastActive = \DateTime::createFromImmutable($this->createdAt);
-
-        $this->post->lastActive = \DateTime::createFromImmutable($this->createdAt);
+        $this->lastActive = $this->createdAt;
+        $this->post->lastActive = $this->createdAt;
     }
 
     #[\Override]

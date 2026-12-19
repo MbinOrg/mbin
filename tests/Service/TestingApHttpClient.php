@@ -35,6 +35,7 @@ class TestingApHttpClient implements ApHttpClientInterface
      */
     private array $postedObjects = [];
 
+    #[\Override]
     public function getActivityObject(string $url, bool $decoded = true): array|string|null
     {
         if (\array_key_exists($url, $this->activityObjects)) {
@@ -44,6 +45,7 @@ class TestingApHttpClient implements ApHttpClientInterface
         return null;
     }
 
+    #[\Override]
     public function getCollectionObject(string $apAddress): ?array
     {
         if (\array_key_exists($apAddress, $this->collectionObjects)) {
@@ -53,6 +55,7 @@ class TestingApHttpClient implements ApHttpClientInterface
         return null;
     }
 
+    #[\Override]
     public function getActorObject(string $apProfileId): ?array
     {
         if (\array_key_exists($apProfileId, $this->actorObjects)) {
@@ -62,6 +65,7 @@ class TestingApHttpClient implements ApHttpClientInterface
         return null;
     }
 
+    #[\Override]
     public function getWebfingerObject(string $url): ?array
     {
         if (\array_key_exists($url, $this->webfingerObjects)) {
@@ -71,16 +75,19 @@ class TestingApHttpClient implements ApHttpClientInterface
         return null;
     }
 
+    #[\Override]
     public function fetchInstanceNodeInfoEndpoints(string $domain, bool $decoded = true): array|string|null
     {
         return null;
     }
 
+    #[\Override]
     public function fetchInstanceNodeInfo(string $url, bool $decoded = true): array|string|null
     {
         return null;
     }
 
+    #[\Override]
     public function post(string $url, Magazine|User $actor, ?array $body = null, bool $useOldPrivateKey = false): void
     {
         $this->postedObjects[] = [
@@ -98,11 +105,13 @@ class TestingApHttpClient implements ApHttpClientInterface
         return $this->postedObjects;
     }
 
+    #[\Override]
     public function getActivityObjectCacheKey(string $url): string
     {
         return 'SOME_TESTING_CACHE_KEY';
     }
 
+    #[\Override]
     public function getInboxUrl(string $apProfileId): string
     {
         $actor = $this->getActorObject($apProfileId);
@@ -113,14 +122,17 @@ class TestingApHttpClient implements ApHttpClientInterface
         }
     }
 
+    #[\Override]
     public function invalidateActorObjectCache(string $apProfileId): void
     {
     }
 
+    #[\Override]
     public function invalidateCollectionObjectCache(string $apAddress): void
     {
     }
 
+    #[\Override]
     public function getInstancePublicKey(): string
     {
         return 'TESTING PUBLIC KEY';

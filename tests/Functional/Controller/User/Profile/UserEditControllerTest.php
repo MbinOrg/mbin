@@ -172,11 +172,15 @@ class UserEditControllerTest extends WebTestCase
             ])
         );
 
-        $this->assertEmailCount(1);
+        $this->assertEmailCount(2);
 
+        // mail from registration
         /** @var TemplatedEmail $email */
         $email = $this->getMailerMessage();
+        $this->assertEmailHeaderSame($email, 'To', 'johndoe@kbin.pub');
 
+        // mail from edit
+        $email = $this->getMailerMessage(1);
         $this->assertEmailHeaderSame($email, 'To', 'acme@kbin.pub');
 
         $verificationLink = (new Crawler($email->getHtmlBody()))

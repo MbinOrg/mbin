@@ -436,8 +436,8 @@ trait FactoryTrait
             $dto = (new EntryCommentDto())->createWithParent(
                 $entry ?? $this->getEntryByTitle('test entry content', 'https://kbin.pub'),
                 $parent,
-                $imageDto ? $repository->find($imageDto->id) : null,
-                $body
+                $imageDto,
+                $body,
             );
         } else {
             $dto = new EntryCommentDto();

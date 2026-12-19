@@ -121,82 +121,82 @@ abstract class WebTestCase extends BaseWebTestCase
     protected ArrayCollection $entries;
     protected ArrayCollection $hashtags;
 
-    protected EntityManagerInterface $entityManager;
+    protected EntityManagerInterface $entityManager { get { return $this->getService(EntityManagerInterface::class); } }
     protected KernelBrowser $client;
 
-    protected MagazineManager $magazineManager;
-    protected UserManager $userManager;
-    protected EntryManager $entryManager;
-    protected EntryCommentManager $entryCommentManager;
-    protected PostManager $postManager;
-    protected PostCommentManager $postCommentManager;
-    protected MessageManager $messageManager;
-    protected FavouriteManager $favouriteManager;
-    protected VoteManager $voteManager;
-    protected SettingsManager $settingsManager;
-    protected DomainManager $domainManager;
-    protected TagManager $tagManager;
-    protected ReportManager $reportManager;
-    protected BadgeManager $badgeManager;
-    protected NotificationManager $notificationManager;
-    protected MentionManager $mentionManager;
-    protected ActivityPubManager $activityPubManager;
-    protected BookmarkManager $bookmarkManager;
-    protected MarkdownConverter $markdownConverter;
-    protected InstanceManager $instanceManager;
+    protected MagazineManager $magazineManager { get { return $this->getService(MagazineManager::class); } }
+    protected UserManager $userManager { get { return $this->getService(UserManager::class); } }
+    protected EntryManager $entryManager { get { return $this->getService(EntryManager::class); } }
+    protected EntryCommentManager $entryCommentManager { get { return $this->getService(EntryCommentManager::class); } }
+    protected PostManager $postManager { get { return $this->getService(PostManager::class); } }
+    protected PostCommentManager $postCommentManager { get { return $this->getService(PostCommentManager::class); } }
+    protected MessageManager $messageManager { get { return $this->getService(MessageManager::class); } }
+    protected FavouriteManager $favouriteManager { get { return $this->getService(FavouriteManager::class); } }
+    protected VoteManager $voteManager { get { return $this->getService(VoteManager::class); } }
+    protected SettingsManager $settingsManager { get { return $this->getService(SettingsManager::class); } }
+    protected DomainManager $domainManager { get { return $this->getService(DomainManager::class); } }
+    protected TagManager $tagManager { get { return $this->getService(TagManager::class); } }
+    protected ReportManager $reportManager { get { return $this->getService(ReportManager::class); } }
+    protected BadgeManager $badgeManager { get { return $this->getService(BadgeManager::class); } }
+    protected NotificationManager $notificationManager { get { return $this->getService(NotificationManager::class); } }
+    protected MentionManager $mentionManager { get { return $this->getService(MentionManager::class); } }
+    protected ActivityPubManager $activityPubManager { get { return $this->getService(ActivityPubManager::class); } }
+    protected BookmarkManager $bookmarkManager { get { return $this->getService(BookmarkManager::class); } }
+    protected MarkdownConverter $markdownConverter { get { return $this->getService(MarkdownConverter::class); } }
+    protected InstanceManager $instanceManager { get { return $this->getService(InstanceManager::class); } }
 
-    protected CustomCssService $customCssService;
+    protected CustomCssService $customCssService { get { return $this->getService(CustomCssService::class); } }
 
-    protected MagazineRepository $magazineRepository;
-    protected EntryRepository $entryRepository;
-    protected EntryCommentRepository $entryCommentRepository;
-    protected PostRepository $postRepository;
-    protected PostCommentRepository $postCommentRepository;
-    protected ImageRepository $imageRepository;
-    protected MessageRepository $messageRepository;
-    protected SiteRepository $siteRepository;
-    protected NotificationRepository $notificationRepository;
-    protected ReportRepository $reportRepository;
-    protected SettingsRepository $settingsRepository;
-    protected UserRepository $userRepository;
-    protected TagLinkRepository $tagLinkRepository;
-    protected TagRepository $tagRepository;
-    protected BookmarkRepository $bookmarkRepository;
-    protected BookmarkListRepository $bookmarkListRepository;
-    protected UserFollowRepository $userFollowRepository;
-    protected MagazineSubscriptionRepository $magazineSubscriptionRepository;
-    protected ActivityRepository $activityRepository;
-    protected InstanceRepository $instanceRepository;
-    protected MagazineBanRepository $magazineBanRepository;
-    protected ContentRepository $contentRepository;
+    protected MagazineRepository $magazineRepository { get { return $this->getService(MagazineRepository::class); } }
+    protected EntryRepository $entryRepository { get { return $this->getService(EntryRepository::class); } }
+    protected EntryCommentRepository $entryCommentRepository { get { return $this->getService(EntryCommentRepository::class); } }
+    protected PostRepository $postRepository { get { return $this->getService(PostRepository::class); } }
+    protected PostCommentRepository $postCommentRepository { get { return $this->getService(PostCommentRepository::class); } }
+    protected ImageRepository $imageRepository { get { return $this->getService(ImageRepository::class); } }
+    protected MessageRepository $messageRepository { get { return $this->getService(MessageRepository::class); } }
+    protected SiteRepository $siteRepository { get { return $this->getService(SiteRepository::class); } }
+    protected NotificationRepository $notificationRepository { get { return $this->getService(NotificationRepository::class); } }
+    protected ReportRepository $reportRepository { get { return $this->getService(ReportRepository::class); } }
+    protected SettingsRepository $settingsRepository { get { return $this->getService(SettingsRepository::class); } }
+    protected UserRepository $userRepository { get { return $this->getService(UserRepository::class); } }
+    protected TagLinkRepository $tagLinkRepository { get { return $this->getService(TagLinkRepository::class); } }
+    protected TagRepository $tagRepository { get { return $this->getService(TagRepository::class); } }
+    protected BookmarkRepository $bookmarkRepository { get { return $this->getService(BookmarkRepository::class); } }
+    protected BookmarkListRepository $bookmarkListRepository { get { return $this->getService(BookmarkListRepository::class); } }
+    protected UserFollowRepository $userFollowRepository { get { return $this->getService(UserFollowRepository::class); } }
+    protected MagazineSubscriptionRepository $magazineSubscriptionRepository { get { return $this->getService(MagazineSubscriptionRepository::class); } }
+    protected ActivityRepository $activityRepository { get { return $this->getService(ActivityRepository::class); } }
+    protected InstanceRepository $instanceRepository { get { return $this->getService(InstanceRepository::class); } }
+    protected MagazineBanRepository $magazineBanRepository { get { return $this->getService(MagazineBanRepository::class); } }
+    protected ContentRepository $contentRepository { get { return $this->getService(ContentRepository::class); } }
 
-    protected ImageFactory $imageFactory;
-    protected MagazineFactory $magazineFactory;
-    protected TombstoneFactory $tombstoneFactory;
-    protected PersonFactory $personFactory;
-    protected GroupFactory $groupFactory;
-    protected EntryPageFactory $pageFactory;
+    protected ImageFactory $imageFactory { get { return $this->getService(ImageFactory::class); } }
+    protected MagazineFactory $magazineFactory { get { return $this->getService(MagazineFactory::class); } }
+    protected TombstoneFactory $tombstoneFactory { get { return $this->getService(TombstoneFactory::class); } }
+    protected PersonFactory $personFactory { get { return $this->getService(PersonFactory::class); } }
+    protected GroupFactory $groupFactory { get { return $this->getService(GroupFactory::class); } }
+    protected EntryPageFactory $pageFactory { get { return $this->getService(EntryPageFactory::class); } }
     protected TestingApHttpClient $testingApHttpClient;
     protected TestingImageManager $imageManager;
     protected SharedMockHttpClient $mockWwwHttpClient;
 
-    protected CreateWrapper $createWrapper;
-    protected LikeWrapper $likeWrapper;
+    protected CreateWrapper $createWrapper { get { return $this->getService(CreateWrapper::class); } }
+    protected LikeWrapper $likeWrapper { get { return $this->getService(LikeWrapper::class); } }
 
-    protected UrlGeneratorInterface $urlGenerator;
-    protected TranslatorInterface $translator;
-    protected EventDispatcherInterface $eventDispatcher;
-    protected RequestStack $requestStack;
-    protected LoggerInterface $logger;
-    protected ProjectInfoService $projectInfoService;
-    protected RouterInterface $router;
-    protected MessageBusInterface $bus;
-    protected ActivityJsonBuilder $activityJsonBuilder;
-    protected Security $security;
+    protected UrlGeneratorInterface $urlGenerator { get { return $this->getService(UrlGeneratorInterface::class); } }
+    protected TranslatorInterface $translator { get { return $this->getService(TranslatorInterface::class); } }
+    protected EventDispatcherInterface $eventDispatcher { get { return $this->getService(EventDispatcherInterface::class); } }
+    protected RequestStack $requestStack { get { return $this->getService(RequestStack::class); } }
+    protected LoggerInterface $logger { get { return $this->getService(LoggerInterface::class); } }
+    protected ProjectInfoService $projectInfoService { get { return $this->getService(ProjectInfoService::class); } }
+    protected RouterInterface $router { get { return $this->getService(RouterInterface::class); } }
+    protected MessageBusInterface $bus { get { return $this->getService(MessageBusInterface::class); } }
+    protected ActivityJsonBuilder $activityJsonBuilder { get { return $this->getService(ActivityJsonBuilder::class); } }
+    protected Security $security { get { return $this->getService(Security::class); } }
 
-    protected SqlHelpers $sqlHelpers;
+    protected SqlHelpers $sqlHelpers { get { return $this->getService(SqlHelpers::class); } }
 
-    protected DeliverHandler $deliverHandler;
+    protected DeliverHandler $deliverHandler { get { return $this->getService(DeliverHandler::class); } }
 
     protected string $kibbyPath;
     protected string $imageUploadTmpDir;
@@ -210,6 +210,7 @@ abstract class WebTestCase extends BaseWebTestCase
 
         $this->kibbyPath = \dirname(__FILE__).'/assets/kibby_emoji.png';
         $this->imageUploadTmpDir = \dirname($this->kibbyPath).'/copy/';
+
         $this->client = static::createClient();
         $this->client->setServerParameter('HTTP_HOST', self::getContainer()->getParameter('kbin_domain'));
 
@@ -237,76 +238,6 @@ abstract class WebTestCase extends BaseWebTestCase
         );
         $this->imageManager->setKibbyPath($this->kibbyPath);
         self::getContainer()->set(ImageManagerInterface::class, $this->imageManager);
-
-        $this->entityManager = $this->getService(EntityManagerInterface::class);
-        $this->magazineManager = $this->getService(MagazineManager::class);
-        $this->userManager = $this->getService(UserManager::class);
-        $this->entryManager = $this->getService(EntryManager::class);
-        $this->entryCommentManager = $this->getService(EntryCommentManager::class);
-        $this->postManager = $this->getService(PostManager::class);
-        $this->postCommentManager = $this->getService(PostCommentManager::class);
-        $this->messageManager = $this->getService(MessageManager::class);
-        $this->favouriteManager = $this->getService(FavouriteManager::class);
-        $this->voteManager = $this->getService(VoteManager::class);
-        $this->settingsManager = $this->getService(SettingsManager::class);
-        $this->domainManager = $this->getService(DomainManager::class);
-        $this->tagManager = $this->getService(TagManager::class);
-        $this->reportManager = $this->getService(ReportManager::class);
-        $this->badgeManager = $this->getService(BadgeManager::class);
-        $this->notificationManager = $this->getService(NotificationManager::class);
-        $this->activityPubManager = $this->getService(ActivityPubManager::class);
-        $this->bookmarkManager = $this->getService(BookmarkManager::class);
-        $this->markdownConverter = $this->getService(MarkdownConverter::class);
-        $this->instanceManager = $this->getService(InstanceManager::class);
-        $this->activityJsonBuilder = $this->getService(ActivityJsonBuilder::class);
-        $this->mentionManager = $this->getService(MentionManager::class);
-        $this->security = $this->getService(Security::class);
-
-        $this->customCssService = $this->getService(CustomCssService::class);
-
-        $this->magazineRepository = $this->getService(MagazineRepository::class);
-        $this->entryRepository = $this->getService(EntryRepository::class);
-        $this->entryCommentRepository = $this->getService(EntryCommentRepository::class);
-        $this->postRepository = $this->getService(PostRepository::class);
-        $this->postCommentRepository = $this->getService(PostCommentRepository::class);
-        $this->imageRepository = $this->getService(ImageRepository::class);
-        $this->messageRepository = $this->getService(MessageRepository::class);
-        $this->siteRepository = $this->getService(SiteRepository::class);
-        $this->notificationRepository = $this->getService(NotificationRepository::class);
-        $this->reportRepository = $this->getService(ReportRepository::class);
-        $this->settingsRepository = $this->getService(SettingsRepository::class);
-        $this->userRepository = $this->getService(UserRepository::class);
-        $this->tagLinkRepository = $this->getService(TagLinkRepository::class);
-        $this->tagRepository = $this->getService(TagRepository::class);
-        $this->bookmarkRepository = $this->getService(BookmarkRepository::class);
-        $this->bookmarkListRepository = $this->getService(BookmarkListRepository::class);
-        $this->userFollowRepository = $this->getService(UserFollowRepository::class);
-        $this->magazineSubscriptionRepository = $this->getService(MagazineSubscriptionRepository::class);
-        $this->activityRepository = $this->getService(ActivityRepository::class);
-        $this->instanceRepository = $this->getService(InstanceRepository::class);
-        $this->magazineBanRepository = $this->getService(MagazineBanRepository::class);
-        $this->contentRepository = $this->getService(ContentRepository::class);
-
-        $this->imageFactory = $this->getService(ImageFactory::class);
-        $this->personFactory = $this->getService(PersonFactory::class);
-        $this->magazineFactory = $this->getService(MagazineFactory::class);
-        $this->groupFactory = $this->getService(GroupFactory::class);
-        $this->pageFactory = $this->getService(EntryPageFactory::class);
-        $this->tombstoneFactory = $this->getService(TombstoneFactory::class);
-
-        $this->createWrapper = $this->getService(CreateWrapper::class);
-        $this->likeWrapper = $this->getService(LikeWrapper::class);
-
-        $this->urlGenerator = $this->getService(UrlGeneratorInterface::class);
-        $this->translator = $this->getService(TranslatorInterface::class);
-        $this->eventDispatcher = $this->getService(EventDispatcherInterface::class);
-        $this->requestStack = $this->getService(RequestStack::class);
-        $this->router = $this->getService(RouterInterface::class);
-        $this->bus = $this->getService(MessageBusInterface::class);
-        $this->projectInfoService = $this->getService(ProjectInfoService::class);
-        $this->logger = $this->getService(LoggerInterface::class);
-
-        $this->sqlHelpers = $this->getService(SqlHelpers::class);
 
         // clear all cache before every test
         $app = new Application($this->client->getKernel());
@@ -370,9 +301,10 @@ abstract class WebTestCase extends BaseWebTestCase
 
     protected function tearDown(): void
     {
+        $entityManager = $this->entityManager;
+
         parent::tearDown();
 
-        $entityManager = $this->entityManager;
         if ($entityManager->isOpen()) {
             $entityManager->close();
         }
