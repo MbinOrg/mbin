@@ -27,6 +27,7 @@ stash/
 /public/.rnd
 .php-cs-fixer.cache
 /config/reference.php
+/config/schema.json
 supervisord.log
 supervisord.pid
 reports/

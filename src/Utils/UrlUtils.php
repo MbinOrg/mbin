@@ -6,6 +6,7 @@ namespace App\Utils;
 
 use League\Uri\UriString;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class UrlUtils
 {
@@ -144,8 +145,62 @@ class UrlUtils
             if ($markerIdx) {
                 return mb_strtolower(substr($path, $markerIdx + 2));
             }
+        } elseif ('/api/v3/image_proxy' === $parsed['path'] && isset($parsed['query'])) {
+            // QUIRK Lemmy image proxy has the real URL in a query param
+            $query = [];
+            parse_str($parsed['query'], $query);
+            if (isset($query['url'])) {
+                return self::getFileExtension(rawurldecode($query['url']));
+            }
+        } elseif (str_starts_with($parsed['path'], '/pictrs/image/') && isset($parsed['query'])) {
+            // QUIRK Lemmy pictrs has a query param for requested image format
+            $query = [];
+            parse_str($parsed['query'], $query);
+            if (isset($query['format'])) {
+                return $query['format'];
+            }
+        } elseif ('external-content.duckduckgo.com' === $parsed['host'] && isset($parsed['query'])) {
+            // QUIRK DDG has the real URL in a query param
+            $query = [];
+            parse_str($parsed['query'], $query);
+            if (isset($query['u'])) {
+                return self::getFileExtension(rawurldecode($query['u']));
+            }
         }
 
         return mb_strtolower(pathinfo($parsed['path'], PATHINFO_EXTENSION));
+    }
+
+    /**
+     * @return string[]|null
+     */
+    public static function getResourceContentType(HttpClientInterface $httpClient, string $url): ?array
+    {
+        try {
+            $resp = $httpClient->request('HEAD', $url);
+            if (200 === $resp->getStatusCode()) {
+                foreach ($resp->getHeaders() as $header => $values) {
+                    if (0 === strcasecmp($header, 'Content-Type') && \count($values) > 0) {
+                        $value = $values[0];
+
+                        $extStart = strpos($value, '/');
+                        if (false !== $extStart) {
+                            $ext = substr($value, $extStart + 1);
+                            $extEnd = stripos($ext, ';');
+                            if (false !== $extEnd) {
+                                $ext = substr($ext, 0, $extEnd);
+                            }
+                        } else {
+                            $ext = '';
+                        }
+
+                        return [$value, $ext];
+                    }
+                }
+            }
+        } catch (\Throwable) {
+        }
+
+        return null;
     }
 }

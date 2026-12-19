@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
+use App\Factory\WwwHttpClientFactory;
 use App\Service\VideoManager;
+use App\Tests\Service\DummyCache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class VideoManagerTest extends TestCase
 {
@@ -51,5 +55,38 @@ class VideoManagerTest extends TestCase
         yield 'extension text in query' => ['https://example.com/player?source=master.m3u8'];
         yield 'similar extension' => ['https://example.com/video/file.m3u80'];
         yield 'data URI' => ['data:application/vnd.apple.mpegurl;base64,AAAA'];
+    }
+
+    public function testIsImageResource(): void
+    {
+        $http = $this->createMock(HttpClientInterface::class);
+        $httpFactory = $this->createMock(WwwHttpClientFactory::class);
+        $httpFactory->expects($this->once())->method('getClient')->willReturn($http);
+        $sut = new VideoManager(
+            new DummyCache(),
+            $httpFactory,
+        );
+
+        $urlPath1 = 'https://example.com/vid/vid1.mp4';
+        $urlPath2 = 'https://example.com/vid/vid2.mp4?e=.wav';
+        $urlPath3 = 'https://example.com/vid/vid3.mp4';
+        $urlPathNoVid = 'https://example.com/doc/doc1.txt';
+        $urlReqVid = 'https://example.com/vid/noext';
+        $urlReqNoVid = 'https://example.com/doc/noext';
+        $urlReqFake = 'https://example.com/vid/vid4.mp4';
+
+        $http->expects($this->exactly(2))->method('request')->willReturnStrictMap([
+            ['HEAD', $urlReqVid, new MockResponse('', ['response_headers' => ['content-type' => 'video/webm']])],
+            ['HEAD', $urlReqNoVid, new MockResponse('', ['response_headers' => ['content-type' => 'text/plain']])],
+            ['HEAD', $urlReqFake, new MockResponse('', ['response_headers' => ['content-type' => 'text/plain']])], // should not be called
+        ]);
+
+        self::assertTrue($sut->isVideoResource($urlPath1));
+        self::assertTrue($sut->isVideoResource($urlPath2));
+        self::assertTrue($sut->isVideoResource($urlPath3));
+        self::assertFalse($sut->isVideoResource($urlPathNoVid));
+        self::assertTrue($sut->isVideoResource($urlReqVid));
+        self::assertFalse($sut->isVideoResource($urlReqNoVid));
+        self::assertTrue($sut->isVideoResource($urlReqFake));
     }
 }
