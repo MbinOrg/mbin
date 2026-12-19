@@ -63,7 +63,7 @@ class UpdateActorHandler extends MbinMessageHandler
             if ($message->force) {
                 $this->apHttpClient->invalidateActorObjectCache($actorUrl);
             }
-            if ($message->force || $actor->apFetchedAt < (new \DateTime())->modify('-1 hour')) {
+            if ($message->force || $actor->apFetchedAt < (new \DateTimeImmutable())->modify('-1 hour')) {
                 $this->activityPubManager->updateActor($actorUrl);
             } else {
                 $this->logger->debug('not updating actor {url}: last updated is recent: {fetched}', [

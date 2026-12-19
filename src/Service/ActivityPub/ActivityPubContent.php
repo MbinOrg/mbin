@@ -42,7 +42,7 @@ abstract class ActivityPubContent
     protected function handleDate(PostDto|PostCommentDto|EntryCommentDto|EntryDto $dto, string $date): void
     {
         $dto->createdAt = new \DateTimeImmutable($date);
-        $dto->lastActive = new \DateTime($date);
+        $dto->lastActive = new \DateTimeImmutable($date);
     }
 
     protected function handleSensitiveMedia(PostDto|PostCommentDto|EntryCommentDto|EntryDto $dto, string|bool $sensitive): void

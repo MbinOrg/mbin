@@ -18,12 +18,8 @@ class MentionManagerTest extends WebTestCase
         $settingsManagerMock = $this->createMock(SettingsManager::class);
 
         // Configure the stubs
-        $settingsManagerMock->method('get')
-            ->with('KBIN_DOMAIN')
-            ->willReturn('domain.tld');
-        $settingsManagerMock->method('getValue')
-            ->with('KBIN_DOMAIN')
-            ->willReturn('domain.tld');
+        $settingsManagerMock->expects($this->never())->method('get')->with('KBIN_DOMAIN');
+        $settingsManagerMock->expects($this->never())->method('getValue')->with('KBIN_DOMAIN');
 
         // Replace the actual setting service with the mock in the container
         $this->getContainer()->set(SettingsManager::class, $settingsManagerMock);

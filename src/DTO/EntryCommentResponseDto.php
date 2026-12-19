@@ -36,7 +36,7 @@ class EntryCommentResponseDto implements \JsonSerializable
     public bool $isAdult = false;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     public ?string $apId = null;
     #[OA\Property(
         type: 'array',
@@ -115,7 +115,7 @@ class EntryCommentResponseDto implements \JsonSerializable
         ?array $tags = null,
         ?\DateTimeImmutable $createdAt = null,
         ?\DateTimeImmutable $editedAt = null,
-        ?\DateTime $lastActive = null,
+        ?\DateTimeImmutable $lastActive = null,
         int $childCount = 0,
         ?bool $canAuthUserModerate = null,
         ?array $bookmarks = null,
@@ -155,6 +155,7 @@ class EntryCommentResponseDto implements \JsonSerializable
         return 1 + array_reduce($child->children->toArray(), self::class.'::recursiveChildCount', $initial);
     }
 
+    #[\Override]
     public function jsonSerialize(): mixed
     {
         if (null === self::$keysToDelete) {

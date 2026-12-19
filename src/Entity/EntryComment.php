@@ -78,8 +78,8 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
     public bool $isAdult = false;
     #[Column(type: 'integer', options: ['default' => 0])]
     public int $favouriteCount = 0;
-    #[Column(type: 'datetimetz')]
-    public ?\DateTime $lastActive = null;
+    #[Column(type: 'datetimetz_immutable')]
+    public ?\DateTimeImmutable $lastActive = null;
     #[Column(type: 'string', nullable: true)]
     public ?string $ip = null;
     #[Column(type: Types::JSONB, nullable: true)]
@@ -139,13 +139,13 @@ class EntryComment implements VotableInterface, VisibilityInterface, ReportInter
 
     public function updateLastActive(): void
     {
-        $this->lastActive = \DateTime::createFromImmutable($this->createdAt);
+        $this->lastActive = $this->createdAt;
 
         if (!$this->root) {
             return;
         }
 
-        $this->root->lastActive = \DateTime::createFromImmutable($this->createdAt);
+        $this->root->lastActive = $this->createdAt;
     }
 
     #[\Override]

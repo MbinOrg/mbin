@@ -55,7 +55,7 @@ class EntryDto implements ContentVisibilityInterface
     public ?array $tags = null;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     private ?int $id = null;
 
     #[Assert\Callback]

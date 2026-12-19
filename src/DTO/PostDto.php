@@ -44,7 +44,7 @@ class PostDto implements ContentVisibilityInterface
     public ?int $apShareCount = null;
     public ?\DateTimeImmutable $createdAt = null;
     public ?\DateTimeImmutable $editedAt = null;
-    public ?\DateTime $lastActive = null;
+    public ?\DateTimeImmutable $lastActive = null;
     public ?Collection $bestComments = null;
     private ?int $id = null;
 
@@ -77,11 +77,13 @@ class PostDto implements ContentVisibilityInterface
             ->addViolation();
     }
 
+    #[\Override]
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getApId(): ?string
     {
         return $this->apId;
@@ -92,36 +94,43 @@ class PostDto implements ContentVisibilityInterface
         $this->id = $id;
     }
 
+    #[\Override]
     public function getVisibility(): string
     {
         return $this->visibility;
     }
 
+    #[\Override]
     public function isPrivate(): bool
     {
         return VisibilityInterface::VISIBILITY_PRIVATE === $this->visibility;
     }
 
+    #[\Override]
     public function isSoftDeleted(): bool
     {
         return VisibilityInterface::VISIBILITY_SOFT_DELETED === $this->visibility;
     }
 
+    #[\Override]
     public function isTrashed(): bool
     {
         return VisibilityInterface::VISIBILITY_TRASHED === $this->visibility;
     }
 
+    #[\Override]
     public function isVisible(): bool
     {
         return VisibilityInterface::VISIBILITY_VISIBLE === $this->visibility;
     }
 
+    #[\Override]
     public function getMagazine(): ?Magazine
     {
         return $this->magazine;
     }
 
+    #[\Override]
     public function getUser(): ?User
     {
         return $this->user;

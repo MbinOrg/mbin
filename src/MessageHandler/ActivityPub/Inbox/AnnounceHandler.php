@@ -63,7 +63,7 @@ class AnnounceHandler extends MbinMessageHandler
                 $this->voteManager->upvote($entity, $actor);
                 $this->voteHandleSubscriber->clearCache($entity);
             } else {
-                $entity->lastActive = new \DateTime();
+                $entity->lastActive = new \DateTimeImmutable();
                 $this->entityManager->flush();
             }
         }

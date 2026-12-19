@@ -67,7 +67,7 @@ class PostCommentManager implements ContentManagerInterface
             }
         }
 
-        if ($dto->post->magazine->isBanned($user) || $user->isBanned()) {
+        if ($dto->post->magazine->isBanned($user) || $user->isBanned) {
             throw new UserBannedException();
         }
 
@@ -100,8 +100,8 @@ class PostCommentManager implements ContentManagerInterface
         $comment->apLikeCount = $dto->apLikeCount;
         $comment->apDislikeCount = $dto->apDislikeCount;
         $comment->apShareCount = $dto->apShareCount;
-        $comment->magazine->lastActive = new \DateTime();
-        $comment->user->lastActive = new \DateTime();
+        $comment->magazine->lastActive = new \DateTimeImmutable();
+        $comment->user->lastActive = new \DateTimeImmutable();
         $comment->lastActive = $dto->lastActive ?? $comment->lastActive;
         $comment->createdAt = $dto->createdAt ?? $comment->createdAt;
         if (empty($comment->body) && null === $comment->image) {
