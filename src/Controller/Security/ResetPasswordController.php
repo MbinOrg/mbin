@@ -60,8 +60,8 @@ class ResetPasswordController extends AbstractController
             'email' => $emailFormData,
         ]);
 
-        // Do not reveal whether a user account was found or not.
-        if (!$user) {
+        // Do not reveal whether a user account was found or not or if they are not a local user.
+        if (!$user || !$user->getApId()) {
             return $this->redirectToRoute('app_check_email');
         }
 
