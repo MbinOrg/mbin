@@ -216,6 +216,12 @@ api_moderate_magazine_set_banner:
     methods: [ PUT ]
     format: json
 
+api_moderate_magazine_set_icon:
+    controller: App\Controller\Api\Magazine\Admin\MagazineUpdateThemeApi::icon
+    path: /api/moderate/magazine/{magazine_id}/icon
+    methods: [ PUT ]
+    format: json
+
 api_moderate_magazine_delete_icon:
   controller: App\Controller\Api\Magazine\Admin\MagazineDeleteIconApi
   path: /api/moderate/magazine/{magazine_id}/icon
