@@ -54,9 +54,9 @@ class MagazineCreateApi extends MagazineBaseApi
     #[Security(name: 'oauth2', scopes: ['moderate:magazine_admin:create'])]
     #[IsGranted('ROLE_OAUTH2_MODERATE:MAGAZINE_ADMIN:CREATE')]
     public function __invoke(
-        RateLimiterFactoryInterface $apiMagazineLimiter,
+        RateLimiterFactoryInterface $magazineLimiter,
     ): JsonResponse {
-        $headers = $this->rateLimit($apiMagazineLimiter);
+        $headers = $this->rateLimit($magazineLimiter);
 
         $magazine = $this->createMagazine();
 
