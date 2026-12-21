@@ -205,10 +205,10 @@ Unofficial magazines:
 		</tr>
 		<tr>
             <td align="center">
-                <a href="https://github.com/thepaperpilot">
-                    <img src="https://avatars.githubusercontent.com/u/3683148?v=4" width="100;" alt="thepaperpilot"/>
+                <a href="https://github.com/andrewmoise">
+                    <img src="https://avatars.githubusercontent.com/u/8404538?v=4" width="100;" alt="andrewmoise"/>
                     <br />
-                    <sub><b>Anthony Lawn</b></sub>
+                    <sub><b>andrewmoise</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -219,10 +219,10 @@ Unofficial magazines:
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/andrewmoise">
-                    <img src="https://avatars.githubusercontent.com/u/8404538?v=4" width="100;" alt="andrewmoise"/>
+                <a href="https://github.com/thepaperpilot">
+                    <img src="https://avatars.githubusercontent.com/u/3683148?v=4" width="100;" alt="thepaperpilot"/>
                     <br />
-                    <sub><b>andrewmoise</b></sub>
+                    <sub><b>Anthony Lawn</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -233,33 +233,10 @@ Unofficial magazines:
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/ryanmonsen">
-                    <img src="https://avatars.githubusercontent.com/u/55466117?v=4" width="100;" alt="ryanmonsen"/>
+                <a href="https://github.com/lilfade">
+                    <img src="https://avatars.githubusercontent.com/u/4168401?v=4" width="100;" alt="lilfade"/>
                     <br />
-                    <sub><b>ryanmonsen</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/drupol">
-                    <img src="https://avatars.githubusercontent.com/u/252042?v=4" width="100;" alt="drupol"/>
-                    <br />
-                    <sub><b>Pol Dellaiera</b></sub>
-                </a>
-            </td>
-		</tr>
-		<tr>
-            <td align="center">
-                <a href="https://github.com/MakaryGo">
-                    <img src="https://avatars.githubusercontent.com/u/24472656?v=4" width="100;" alt="MakaryGo"/>
-                    <br />
-                    <sub><b>Makary</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/cavebob">
-                    <img src="https://avatars.githubusercontent.com/u/75441692?v=4" width="100;" alt="cavebob"/>
-                    <br />
-                    <sub><b>cavebob</b></sub>
+                    <sub><b>Bryson</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -269,62 +246,41 @@ Unofficial magazines:
                     <sub><b>vpzomtrrfrt</b></sub>
                 </a>
             </td>
-            <td align="center">
-                <a href="https://github.com/lilfade">
-                    <img src="https://avatars.githubusercontent.com/u/4168401?v=4" width="100;" alt="lilfade"/>
-                    <br />
-                    <sub><b>Bryson</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/comradekingu">
-                    <img src="https://avatars.githubusercontent.com/u/13802408?v=4" width="100;" alt="comradekingu"/>
-                    <br />
-                    <sub><b>Allan Nordhøy</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/CSDUMMI">
-                    <img src="https://avatars.githubusercontent.com/u/31551856?v=4" width="100;" alt="CSDUMMI"/>
-                    <br />
-                    <sub><b>CSDUMMI</b></sub>
-                </a>
-            </td>
 		</tr>
 		<tr>
             <td align="center">
-                <a href="https://github.com/e-michalak">
-                    <img src="https://avatars.githubusercontent.com/u/236532325?v=4" width="100;" alt="e-michalak"/>
+                <a href="https://github.com/cavebob">
+                    <img src="https://avatars.githubusercontent.com/u/75441692?v=4" width="100;" alt="cavebob"/>
                     <br />
-                    <sub><b>e-michalak</b></sub>
+                    <sub><b>cavebob</b></sub>
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/MHLoppy">
-                    <img src="https://avatars.githubusercontent.com/u/12670674?v=4" width="100;" alt="MHLoppy"/>
+                <a href="https://github.com/MakaryGo">
+                    <img src="https://avatars.githubusercontent.com/u/24472656?v=4" width="100;" alt="MakaryGo"/>
                     <br />
-                    <sub><b>Mark Heath</b></sub>
+                    <sub><b>Makary</b></sub>
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/robertolopezlopez">
-                    <img src="https://avatars.githubusercontent.com/u/1519467?v=4" width="100;" alt="robertolopezlopez"/>
+                <a href="https://github.com/drupol">
+                    <img src="https://avatars.githubusercontent.com/u/252042?v=4" width="100;" alt="drupol"/>
                     <br />
-                    <sub><b>Roberto López López</b></sub>
+                    <sub><b>Pol Dellaiera</b></sub>
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/grahhnt">
-                    <img src="https://avatars.githubusercontent.com/u/46821216?v=4" width="100;" alt="grahhnt"/>
+                <a href="https://github.com/ryanmonsen">
+                    <img src="https://avatars.githubusercontent.com/u/55466117?v=4" width="100;" alt="ryanmonsen"/>
                     <br />
-                    <sub><b>grahhnt</b></sub>
+                    <sub><b>ryanmonsen</b></sub>
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/olorin99">
-                    <img src="https://avatars.githubusercontent.com/u/36951539?v=4" width="100;" alt="olorin99"/>
+                <a href="https://github.com/waterWang">
+                    <img src="https://avatars.githubusercontent.com/u/6082925?v=4" width="100;" alt="waterWang"/>
                     <br />
-                    <sub><b>olorin99</b></sub>
+                    <sub><b>water</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -337,10 +293,61 @@ Unofficial magazines:
 		</tr>
 		<tr>
             <td align="center">
-                <a href="https://github.com/waterWang">
-                    <img src="https://avatars.githubusercontent.com/u/6082925?v=4" width="100;" alt="waterWang"/>
+                <a href="https://github.com/olorin99">
+                    <img src="https://avatars.githubusercontent.com/u/36951539?v=4" width="100;" alt="olorin99"/>
                     <br />
-                    <sub><b>water</b></sub>
+                    <sub><b>olorin99</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/grahhnt">
+                    <img src="https://avatars.githubusercontent.com/u/46821216?v=4" width="100;" alt="grahhnt"/>
+                    <br />
+                    <sub><b>grahhnt</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/trankten">
+                    <img src="https://avatars.githubusercontent.com/u/86560527?v=4" width="100;" alt="trankten"/>
+                    <br />
+                    <sub><b>Trankten</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/robertolopezlopez">
+                    <img src="https://avatars.githubusercontent.com/u/1519467?v=4" width="100;" alt="robertolopezlopez"/>
+                    <br />
+                    <sub><b>Roberto López López</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/MHLoppy">
+                    <img src="https://avatars.githubusercontent.com/u/12670674?v=4" width="100;" alt="MHLoppy"/>
+                    <br />
+                    <sub><b>Mark Heath</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/e-michalak">
+                    <img src="https://avatars.githubusercontent.com/u/236532325?v=4" width="100;" alt="e-michalak"/>
+                    <br />
+                    <sub><b>e-michalak</b></sub>
+                </a>
+            </td>
+		</tr>
+		<tr>
+            <td align="center">
+                <a href="https://github.com/CSDUMMI">
+                    <img src="https://avatars.githubusercontent.com/u/31551856?v=4" width="100;" alt="CSDUMMI"/>
+                    <br />
+                    <sub><b>CSDUMMI</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/comradekingu">
+                    <img src="https://avatars.githubusercontent.com/u/13802408?v=4" width="100;" alt="comradekingu"/>
+                    <br />
+                    <sub><b>Allan Nordhøy</b></sub>
                 </a>
             </td>
 		</tr>
