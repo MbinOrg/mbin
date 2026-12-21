@@ -11,6 +11,7 @@ use App\DTO\MagazineResponseDto;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -54,6 +55,7 @@ class MagazineCreateApi extends MagazineBaseApi
     #[Security(name: 'oauth2', scopes: ['moderate:magazine_admin:create'])]
     #[IsGranted('ROLE_OAUTH2_MODERATE:MAGAZINE_ADMIN:CREATE')]
     public function __invoke(
+        #[Target('magazineLimiter')]
         RateLimiterFactoryInterface $magazineLimiter,
     ): JsonResponse {
         $headers = $this->rateLimit($magazineLimiter);
