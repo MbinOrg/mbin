@@ -18,6 +18,7 @@ use Sabberworm\CSS\Property\Selector\CompoundSelector;
 use Sabberworm\CSS\RuleSet\AtRuleSet;
 use Sabberworm\CSS\RuleSet\DeclarationBlock;
 use Sabberworm\CSS\Settings;
+use Sabberworm\CSS\Value\CSSFunction;
 use Sabberworm\CSS\Value\URL;
 use Sabberworm\CSS\Value\Value;
 use Sabberworm\CSS\Value\ValueList;
@@ -192,12 +193,20 @@ readonly class CustomCssService
 
     private function validateCssRuleValue(CustomCssProfile $profile, Declaration $declaration, Value|string|null $value): void
     {
+        if ($value instanceof CSSFunction) {
+            // disallow image(), image-set() and paint() as it is not needed in this context and saves more complex validations
+            if (!$profile->allowNonInlineUrls && \in_array($value->getName(), ['image-set', 'image', 'paint'])) {
+                $this->throwInvalidCss($declaration);
+            }
+        }
+
         if ($value instanceof ValueList) {
             foreach ($value->getListComponents() as $component) {
                 $this->validateCssRuleValue($profile, $declaration, $component);
             }
         } else {
             if ($value instanceof URL && !$profile->allowNonInlineUrls) {
+                // SVG should be fine: https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_image
                 if (!str_starts_with($value->getURL()->getString(), 'data:image/')) {
                     $this->throwInvalidCss($declaration);
                 }

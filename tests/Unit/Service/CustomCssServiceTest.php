@@ -102,10 +102,48 @@ class CustomCssServiceTest extends TestCase
             fn () => $service->validatePublicCss('.cls { content: url("/image.png") }', $this->testProfileNoVerify, null));
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { content: "a" url("/image.png")/"alt" }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { content: "a" "b"/url("/image.png") }', $this->testProfileNoVerify, null));
 
         // should not throw
         $service->validatePublicCss('.cls { background-image: url("data:image/png;base64;......") }', $this->testProfileNoVerify, null);
         $service->validatePublicCss('.cls { content: "a" url("data:image/png;base64;......") }', $this->testProfileNoVerify, null);
+        $service->validatePublicCss('.cls { content: "a" url("data:image/svg;base64;......") }', $this->testProfileNoVerify, null);
+    }
+
+    public function testDetectsImageValues(): void
+    {
+        $service = $this->createService();
+
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image-set(url("/image.png") 1x) }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image-set(url("data:image/png;base64;......") 1x, url("/image.png") 2x) }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image-set(url("data:image/png;base64;......") 1x) }', $this->testProfileNoVerify, null));
+
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image(url("/image.png")) }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image(url("data:image/png;base64;......")) }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image("data:image/png;base64;......") }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image(abc) }', $this->testProfileNoVerify, null));
+
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: paint(worklet) }', $this->testProfileNoVerify, null));
+    }
+
+    public function testDetectsInvalidVariableValues(): void
+    {
+        $service = $this->createService();
+
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { --my-var: url("/image.png"); background-image: var(--myVar) }', $this->testProfileNoVerify, null));
+
+        // should not throw
+        $service->validatePublicCss('.cls { --my-var: url("data:image/png;base64;......"); background-image: var(--myVar) }', $this->testProfileNoVerify, null);
     }
 
     public function testDetectsFaultyConstraintSelector(): void
