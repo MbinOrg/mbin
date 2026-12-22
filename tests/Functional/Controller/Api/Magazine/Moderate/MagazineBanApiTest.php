@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Controller\Api\Magazine\Moderate;
 
 use App\DTO\MagazineBanDto;
+use App\DTO\ModeratorDto;
 use App\Tests\Functional\Controller\Api\Magazine\MagazineRetrieveApiTest;
 use App\Tests\WebTestCase;
 
@@ -87,6 +88,31 @@ class MagazineBanApiTest extends WebTestCase
         self::assertSame($user->getId(), $jsonData['bannedBy']['userId']);
         self::assertEquals($expiredAt, $jsonData['expiredAt']);
         self::assertFalse($jsonData['expired']);
+    }
+
+    public function testApiCannotCreateMagazineBanForModerator(): void
+    {
+        $user = $this->getUserByUsername('JohnDoe');
+        $this->client->loginUser($user);
+        self::createOAuth2AuthCodeClient();
+        $magazine = $this->getMagazineByName('test');
+
+        $moderator = $this->getUserByUsername('mod');
+        $dto = new ModeratorDto($magazine, $moderator, $user);
+        $this->magazineManager->addModerator($dto);
+
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read write moderate:magazine:ban:create');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->jsonRequest(
+            'POST', "/api/moderate/magazine/{$magazine->getId()}/ban/{$moderator->getId()}",
+            parameters: [
+                'reason' => 'moderators cannot be banned',
+            ],
+            server: ['HTTP_AUTHORIZATION' => $token]
+        );
+
+        self::assertResponseStatusCodeSame(400);
     }
 
     public function testApiCannotDeleteMagazineBanAnonymous(): void
