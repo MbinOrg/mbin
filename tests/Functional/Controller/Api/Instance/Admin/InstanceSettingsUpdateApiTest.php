@@ -95,6 +95,11 @@ class InstanceSettingsUpdateApiTest extends WebTestCase
             'MBIN_USE_FEDERATION_ALLOW_LIST' => false,
             'MBIN_FEED_ALLOW_ENTRY_COMMENTS' => true,
             'MBIN_FEED_ALLOW_POST_COMMENTS' => true,
+            'MBIN_STOPFORUMSPAM_ENABLED' => true,
+            'MBIN_STOPFORUMSPAM_AUTO_REJECT' => true,
+            'MBIN_STOPFORUMSPAM_MIN_CONFIDENCE' => 0.5,
+            'MBIN_STOPFORUMSPAM_MIN_FREQUENCY' => 8,
+            'MBIN_CUSTOM_CSS_ENABLED' => false,
         ];
 
         $this->client->jsonRequest('PUT', '/api/instance/settings', $settings, server: ['HTTP_AUTHORIZATION' => $token]);
@@ -139,6 +144,11 @@ class InstanceSettingsUpdateApiTest extends WebTestCase
             'MBIN_USE_FEDERATION_ALLOW_LIST' => false,
             'MBIN_FEED_ALLOW_ENTRY_COMMENTS' => false,
             'MBIN_FEED_ALLOW_POST_COMMENTS' => false,
+            'MBIN_STOPFORUMSPAM_ENABLED' => false,
+            'MBIN_STOPFORUMSPAM_AUTO_REJECT' => false,
+            'MBIN_STOPFORUMSPAM_MIN_CONFIDENCE' => 0.1,
+            'MBIN_STOPFORUMSPAM_MIN_FREQUENCY' => 1,
+            'MBIN_CUSTOM_CSS_ENABLED' => true,
         ];
 
         $this->client->jsonRequest('PUT', '/api/instance/settings', $settings, server: ['HTTP_AUTHORIZATION' => $token]);

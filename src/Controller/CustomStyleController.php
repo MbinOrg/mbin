@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Magazine;
 use App\Repository\MagazineRepository;
 use App\Repository\UserRepository;
 use App\Service\SettingsManager;
@@ -13,28 +14,35 @@ use Symfony\Component\HttpFoundation\Response;
 class CustomStyleController extends AbstractController
 {
     public function __construct(
+        private readonly MagazineRepository $magazineRepository,
         private readonly UserRepository $userRepository,
         private readonly SettingsManager $settings,
     ) {
 
     }
 
-    public function __invoke(Request $request, MagazineRepository $repository): Response
+    public function __invoke(Request $request): Response
     {
         $includeSiteStyles = 'true' === $request->query->get('includeSiteStyles', 'true');
 
-        $magazineName = $request->query->get('magazine');
-        $magazine = $repository->findOneByName($magazineName);
+        if ($this->settings->get('MBIN_CUSTOM_CSS_ENABLED')) {
+            $magazineName = $request->query->get('magazine');
+            $magazine = $this->findMagazine($magazineName);
 
-        $userNames = $request->query->get('userNames', '');
-        $users = $this->findUsers($userNames);
+            $userNames = $request->query->get('userNames', '');
+            $users = $this->findUsers($userNames);
 
-        $profileName = $request->query->get('profile', '');
-        $profile = $this->findUsers($profileName);
-        if (\count($profile) > 0) {
-            $profile = $profile[0];
+            $profileName = $request->query->get('profile', '');
+            $profile = $this->findUsers($profileName);
+            if (\count($profile) > 0) {
+                $profile = $profile[0];
+            } else {
+                $profile = null;
+            }
         } else {
+            $magazine = null;
             $profile = null;
+            $users = [];
         }
 
         $css = $this->renderView('styles/custom.css.twig', [
@@ -68,6 +76,23 @@ class CustomStyleController extends AbstractController
         }
 
         return $response;
+    }
+
+    private function findMagazine(?string $name): ?Magazine
+    {
+        if (null === $name) {
+            return null;
+        }
+
+        $localPostfix = '@'.$this->settings->getDto()->KBIN_DOMAIN;
+        if (str_ends_with($name, $localPostfix)) {
+            $name = substr($name, 0, -\strlen($localPostfix));
+            if (str_starts_with($name, '@')) {
+                $name = substr($name, 1);
+            }
+        }
+
+        return $this->magazineRepository->findOneByName($name);
     }
 
     private function findUsers(string $userNames): array

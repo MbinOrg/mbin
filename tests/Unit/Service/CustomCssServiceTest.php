@@ -143,7 +143,7 @@ class CustomCssServiceTest extends TestCase
             fn () => $service->validatePublicCss('.cls { --my-var: url("/image.png"); background-image: var(--myVar) }', $this->testProfileNoVerify, null));
 
         // should not throw
-        $service->validatePublicCss('.cls { --my-var: url("data:image/png;base64;......"); background-image: var(--myVar) }', $this->testProfileNoVerify, null);
+        $service->validatePublicCss('.cls { --my-var: url("data:image/png;base64;......"); background-image: var(--my-var) }', $this->testProfileNoVerify, null);
     }
 
     public function testDetectsFaultyConstraintSelector(): void

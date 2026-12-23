@@ -67,6 +67,7 @@ class SettingsType extends AbstractType
             ->add('MBIN_STOPFORUMSPAM_AUTO_REJECT', CheckboxType::class, ['required' => false])
             ->add('MBIN_STOPFORUMSPAM_MIN_CONFIDENCE', NumberType::class, ['attr' => ['min' => 0, 'max' => 100], 'constraints' => [new \Symfony\Component\Validator\Constraints\NotBlank()]])
             ->add('MBIN_STOPFORUMSPAM_MIN_FREQUENCY', IntegerType::class, ['attr' => ['min' => 1], 'constraints' => [new \Symfony\Component\Validator\Constraints\NotBlank()]])
+            ->add('MBIN_CUSTOM_CSS_ENABLED', CheckboxType::class, ['required' => false])
             ->add('submit', SubmitType::class);
     }
 
