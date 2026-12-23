@@ -99,6 +99,8 @@ class CustomCssServiceTest extends TestCase
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { background-image: url("/image.png") }', $this->testProfileNoVerify, null));
         self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: Url("/image.png") }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { content: url("/image.png") }', $this->testProfileNoVerify, null));
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { content: "a" url("/image.png")/"alt" }', $this->testProfileNoVerify, null));
@@ -118,6 +120,8 @@ class CustomCssServiceTest extends TestCase
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { background-image: image-set(url("/image.png") 1x) }', $this->testProfileNoVerify, null));
         self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: image-Set(url("/image.png") 1x) }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { background-image: image-set(url("data:image/png;base64;......") 1x, url("/image.png") 2x) }', $this->testProfileNoVerify, null));
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { background-image: image-set(url("data:image/png;base64;......") 1x) }', $this->testProfileNoVerify, null));
@@ -130,6 +134,8 @@ class CustomCssServiceTest extends TestCase
             fn () => $service->validatePublicCss('.cls { background-image: image("data:image/png;base64;......") }', $this->testProfileNoVerify, null));
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { background-image: image(abc) }', $this->testProfileNoVerify, null));
+        self::assertThrows(BadRequestHttpException::class,
+            fn () => $service->validatePublicCss('.cls { background-image: Image(abc) }', $this->testProfileNoVerify, null));
 
         self::assertThrows(BadRequestHttpException::class,
             fn () => $service->validatePublicCss('.cls { background-image: paint(worklet) }', $this->testProfileNoVerify, null));
