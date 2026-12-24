@@ -50,6 +50,8 @@
         "lint-fix": "eslint --fix ."
     },
     "allowScripts": {
-        "@parcel/watcher@2.6.0": true
+        "@parcel/watcher@2.6.0": true,
+        "core-js": false,
+        "esbuild@0.28.2": true
     }
 }
