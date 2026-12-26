@@ -195,7 +195,7 @@ readonly class CustomCssService
     {
         if ($value instanceof CSSFunction) {
             // disallow image(), image-set() and paint() as it is not needed in this context and saves more complex validations
-            if (!$profile->allowNonInlineUrls && \array_any(['image-set', 'image', 'paint'], fn($name) => \strcasecmp($value->getName(), $name) === 0)) {
+            if (!$profile->allowNonInlineUrls && array_any(['image-set', 'image', 'paint'], fn ($name) => 0 === strcasecmp($value->getName(), $name))) {
                 $this->throwInvalidCss($declaration);
             }
         }

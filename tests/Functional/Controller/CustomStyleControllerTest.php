@@ -269,11 +269,11 @@ EOS;
     --mbin-details-detail-label: "Details";
     --mbin-details-spoiler-label: "Spoiler";
 }
-/* testIncludesNotProfileStyles\2D styled1 public content styles */
+/* testIncludesContentStyles\2D styled1 public content styles */
 h1 {
     color: blue;
 }
-/* testIncludesNotProfileStyles\2D styled2 public content styles */
+/* testIncludesContentStyles\2D styled2 public content styles */
 h1 {
     color: green;
 }
@@ -293,11 +293,11 @@ EOS;
     --mbin-details-detail-label: "Details";
     --mbin-details-spoiler-label: "Spoiler";
 }
-/* testIncludesNotProfileStyles\2D styled1 public content styles */
+/* testIncludesContentStyles\2D styled1 public content styles */
 h1 {
     color: blue;
 }
-/* testIncludesNotProfileStyles\2D styled2 public content styles */
+/* testIncludesContentStyles\2D styled2 public content styles */
 h1 {
     color: green;
 }
