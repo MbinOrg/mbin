@@ -23,7 +23,7 @@ class MagazineSearchTest extends WebTestCase
         );
         $actualMagazines = $crawler->filter('#content table .magazine-inline')->each(fn (Crawler $node) => $node->text());
         $this->assertSame(
-            ['magazine-1', 'magazine-2', 'magazine-3', 'magazine-4'],
+            ['SearchTest-magazine-1', 'SearchTest-magazine-2', 'SearchTest-magazine-3', 'SearchTest-magazine-4'],
             $actualMagazines,
         );
 
@@ -36,26 +36,33 @@ class MagazineSearchTest extends WebTestCase
 
         $expectedMagazines = [];
         for ($i = 1; $i <= 48; ++$i) {
-            $actualMagazines[] = 'z_forpagination-'.str_pad(''.$i, 2, '0', STR_PAD_LEFT);
+            $expectedMagazines[] = 'SearchTest-forpagination-'.str_pad(''.$i, 2, '0', STR_PAD_LEFT);
         }
-        $this->assertSame(
-            sort($expectedMagazines),
-            sort($actualMagazines),
-        );
+        $this->assertSame($expectedMagazines, $actualMagazines);
 
         self::assertSelectorExists('.page-search #content .pagination .pagination__item--next-page');
     }
 
     public function loadExampleMagazines(): void
     {
-        $this->getMagazineByName('magazine-1');
-        $this->getMagazineByName('magazine-2');
-        $this->getMagazineByName('magazine-3');
-        $this->getMagazineByName('magazine-4');
-        $this->getMagazineByName('testing');
+        $mags = [];
+
+        $mags[] = $this->getMagazineByName('SearchTest-magazine-1');
+        $mags[] = $this->getMagazineByName('SearchTest-magazine-2');
+        $mags[] = $this->getMagazineByName('SearchTest-magazine-3');
+        $mags[] = $this->getMagazineByName('SearchTest-magazine-4');
+        $mags[] = $this->getMagazineByName('SearchTest-testing');
 
         for ($i = 1; $i <= 49; ++$i) {
-            $this->getMagazineByName('forpagination-'.str_pad(''.$i, 2, '0', STR_PAD_LEFT));
+            $mags[] = $this->getMagazineByName('SearchTest-forpagination-'.str_pad(''.$i, 2, '0', STR_PAD_LEFT));
         }
+
+        $time = new \DateTimeImmutable('now + 1day');
+        foreach ($mags as $mag) {
+            $mag->lastActive = $time;
+            $this->entityManager->persist($mag);
+            $time = $time->sub(new \DateInterval('PT1M'));
+        }
+        $this->entityManager->flush();
     }
 }
