@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Controller\Api\Message;
 
 use App\Entity\Message;
+use App\Repository\MessageThreadRepository;
 use App\Tests\WebTestCase;
 
 class MessageThreadCreateApiTest extends WebTestCase
@@ -66,5 +67,28 @@ class MessageThreadCreateApiTest extends WebTestCase
         self::assertEquals(Message::STATUS_NEW, $jsonData['messages'][0]['status']);
         self::assertArrayKeysMatch(self::USER_SMALL_RESPONSE_KEYS, $jsonData['messages'][0]['sender']);
         self::assertSame($user->getId(), $jsonData['messages'][0]['sender']['userId']);
+    }
+
+    public function testApiReusesExistingThread(): void
+    {
+        self::createOAuth2AuthCodeClient();
+        $user = $this->getUserByUsername('JohnDoe');
+        $messagedUser = $this->getUserByUsername('JaneDoe');
+
+        $this->client->loginUser($user);
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read user:message:create');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->jsonRequest('POST', "/api/users/{$messagedUser->getId()}/message", parameters: ['body' => 'first message'], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $firstThreadId = self::getJsonResponse($this->client)['threadId'];
+
+        $this->client->jsonRequest('POST', "/api/users/{$messagedUser->getId()}/message", parameters: ['body' => 'second message'], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame($firstThreadId, $jsonData['threadId']);
+        self::assertSame(2, $jsonData['messageCount']);
+        self::assertCount(1, $this->getService(MessageThreadRepository::class)->findByParticipants([$user, $messagedUser]));
     }
 }
