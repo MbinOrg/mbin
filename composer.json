@@ -59,7 +59,7 @@
         "pagerfanta/doctrine-dbal-adapter": "^4.8.0",
         "pagerfanta/doctrine-orm-adapter": "^4.8.0",
         "pagerfanta/twig": "^4.8.0",
-        "php-feed-io/feed-io": "^6.3",
+        "php-feed-io/feed-io": "^7.0",
         "phpdocumentor/reflection-docblock": "^6.0.3",
         "phpseclib/phpseclib": "^4.0.2",
         "phpstan/phpdoc-parser": "^2.3.2",
