@@ -42,6 +42,10 @@ trait ValidationTrait
                 case 'log_unban':
                     self::assertArrayKeysMatch(WebTestCase::BAN_RESPONSE_KEYS, $item['subject']);
                     break;
+                case 'log_moderator_add':
+                case 'log_moderator_remove':
+                    self::assertArrayKeysMatch(WebTestCase::USER_SMALL_RESPONSE_KEYS, $item['subject']);
+                    break;
                 default:
                     self::assertTrue(false, 'This should not be reached');
                     break;

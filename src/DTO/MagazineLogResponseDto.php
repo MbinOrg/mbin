@@ -31,6 +31,8 @@ class MagazineLogResponseDto implements \JsonSerializable
         'log_post_comment_restored',
         'log_ban',
         'log_unban',
+        'log_moderator_add',
+        'log_moderator_remove',
         'log_entry_pinned',
         'log_entry_unpinned',
     ];
