@@ -61,4 +61,7 @@ class NotificationSchema
 
     #[OA\Property(description: 'The id of the associated report of this notification')]
     public ?int $reportId = null;
+
+    #[OA\Property(description: 'The reason given in the report, only present when type is \'report_created_notification\'')]
+    public ?string $reason = null;
 }
