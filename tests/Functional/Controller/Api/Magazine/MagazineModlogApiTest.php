@@ -7,6 +7,8 @@ namespace App\Tests\Functional\Controller\Api\Magazine;
 use App\DTO\MagazineBanDto;
 use App\DTO\ModeratorDto;
 use App\Entity\MagazineLog;
+use App\Entity\MagazineLogModeratorAdd;
+use App\Entity\MagazineLogModeratorRemove;
 use App\Tests\WebTestCase;
 
 class MagazineModlogApiTest extends WebTestCase
@@ -153,6 +155,31 @@ class MagazineModlogApiTest extends WebTestCase
         self::assertEquals($mod->getId(), $item['subject']['userId']);
         self::assertArrayKeysMatch(WebTestCase::USER_SMALL_RESPONSE_KEYS, $item['moderator']);
         self::assertEquals($user->getId(), $item['moderator']['userId']);
+    }
+
+    public function testApiModeratorAddedAndRemovedLogsHaveNoModeratorWhenUnknown(): void
+    {
+        $magazine = $this->getMagazineByName('test');
+        $added = $this->getUserByUsername('added');
+        $removed = $this->getUserByUsername('removed');
+        $this->entityManager->persist(new MagazineLogModeratorAdd($magazine, $added, null));
+        $this->entityManager->persist(new MagazineLogModeratorRemove($magazine, $removed, null));
+        $this->entityManager->flush();
+
+        $this->client->request('GET', '/api/magazine/'.$magazine->getId().'/log');
+
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertCount(2, $jsonData['items']);
+        $items = array_column($jsonData['items'], null, 'type');
+        foreach (['log_moderator_add' => $added, 'log_moderator_remove' => $removed] as $type => $subject) {
+            self::assertArrayHasKey($type, $items);
+            self::assertArrayKeysMatch(WebTestCase::LOG_ENTRY_KEYS, $items[$type]);
+            self::assertNull($items[$type]['moderator']);
+            self::assertArrayKeysMatch(WebTestCase::USER_SMALL_RESPONSE_KEYS, $items[$type]['subject']);
+            self::assertSame($subject->getId(), $items[$type]['subject']['userId']);
+        }
     }
 
     public function testApiModlogReflectsModerationActionsTaken(): void

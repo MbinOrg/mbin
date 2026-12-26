@@ -124,7 +124,7 @@ class MagazineFactory
         $createdAt = $log->createdAt;
 
         if ($log instanceof MagazineLogModeratorAdd || $log instanceof MagazineLogModeratorRemove) {
-            $moderator = $this->userFactory->createSmallDto($log->actingUser);
+            $moderator = $log->actingUser ? $this->userFactory->createSmallDto($log->actingUser) : null;
             $moderatorSubject = $this->userFactory->createSmallDto($log->user);
 
             return MagazineLogResponseDto::createModeratorAddRemove($magazine, $moderator, $createdAt, $type, $moderatorSubject);
