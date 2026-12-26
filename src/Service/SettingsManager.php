@@ -117,6 +117,7 @@ class SettingsManager
             $this->find($results, 'MBIN_STOPFORUMSPAM_AUTO_REJECT', FILTER_VALIDATE_BOOLEAN) ?? false,
             (float) ($this->find($results, 'MBIN_STOPFORUMSPAM_MIN_CONFIDENCE') ?? 95),
             (int) ($this->find($results, 'MBIN_STOPFORUMSPAM_MIN_FREQUENCY') ?? 5),
+            $this->find($results, 'MBIN_CUSTOM_CSS_ENABLED', FILTER_VALIDATE_BOOLEAN) ?? true,
         );
     }
 

@@ -38,6 +38,7 @@ require a confinement to only the HTML elements representing the authors content
 - no special rules (only rules commonly used to configure the look and feel)
 - `*` is nowhere allowed in a selector
 - `url()` values may only use inline data (starting with `data:image/`)
+- `image()`, `image-set()` and `paint()` are forbidden
 - blocks inside a `@keyframes` may only use percentages as their selectors
 
 Most importantly, selectors and `@keyframes` names have to be prefixed with a special value to confine the rules to the users content.

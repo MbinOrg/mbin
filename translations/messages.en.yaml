@@ -521,6 +521,7 @@ custom_public_profile_css: Public Profile CSS (applies to your profile page, vis
 ignore_magazines_custom_css: Ignore magazines custom CSS
 ignore_users_content_custom_css: Ignore users custom content CSS
 ignore_users_profile_custom_css: Ignore users custom profile CSS
+instance_enable_custom_css: Show custom CSS
 oauth.consent.title: OAuth2 Consent Form
 oauth.consent.grant_permissions: Grant Permissions
 oauth.consent.app_requesting_permissions: would like to perform the following

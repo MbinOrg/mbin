@@ -43,6 +43,7 @@ class InstanceSettingsRetrieveApiTest extends WebTestCase
         'MBIN_STOPFORUMSPAM_AUTO_REJECT',
         'MBIN_STOPFORUMSPAM_MIN_CONFIDENCE',
         'MBIN_STOPFORUMSPAM_MIN_FREQUENCY',
+        'MBIN_CUSTOM_CSS_ENABLED',
     ];
 
     public function testApiCannotRetrieveInstanceSettingsAnonymous(): void
