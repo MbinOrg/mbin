@@ -62,6 +62,46 @@ class MagazineModlogApiTest extends WebTestCase
         self::assertEmpty($jsonData['items']);
     }
 
+    public function testApiPinnedAndUnpinnedLogsNameTheActingModerator(): void
+    {
+        $author = $this->getUserByUsername('alice');
+        $moderator = $this->getUserByUsername('bob');
+        $magazine = $this->getMagazineByName('test', $moderator);
+        $entry = $this->getEntryByTitle('Something to pin', magazine: $magazine, user: $author);
+        $this->entryManager->pin($entry, $moderator);
+        $this->entryManager->pin($entry, $moderator);
+
+        $this->client->request('GET', '/api/magazine/'.$magazine->getId().'/log');
+
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertEqualsCanonicalizing(['log_entry_pinned', 'log_entry_unpinned'], array_column($jsonData['items'], 'type'));
+        foreach ($jsonData['items'] as $item) {
+            self::assertArrayKeysMatch(WebTestCase::USER_SMALL_RESPONSE_KEYS, $item['moderator']);
+            self::assertSame($moderator->getId(), $item['moderator']['userId']);
+            self::assertSame($author->getId(), $item['subject']['user']['userId']);
+        }
+    }
+
+    public function testApiPinnedAndUnpinnedLogsHaveNoModeratorWhenUnknown(): void
+    {
+        $magazine = $this->getMagazineByName('test');
+        $entry = $this->getEntryByTitle('Something to pin', magazine: $magazine);
+        $this->entryManager->pin($entry, null);
+        $this->entryManager->pin($entry, null);
+
+        $this->client->request('GET', '/api/magazine/'.$magazine->getId().'/log');
+
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertEqualsCanonicalizing(['log_entry_pinned', 'log_entry_unpinned'], array_column($jsonData['items'], 'type'));
+        foreach ($jsonData['items'] as $item) {
+            self::assertNull($item['moderator']);
+        }
+    }
+
     public function testApiCanRetrieveEntryPinnedLog(): void
     {
         $user = $this->getUserByUsername('JohnDoe');
