@@ -16,6 +16,8 @@ use App\Entity\Magazine;
 use App\Entity\MagazineBan;
 use App\Entity\MagazineLog;
 use App\Entity\MagazineLogBan;
+use App\Entity\MagazineLogEntryPinned;
+use App\Entity\MagazineLogEntryUnpinned;
 use App\Entity\MagazineLogModeratorAdd;
 use App\Entity\MagazineLogModeratorRemove;
 use App\Entity\Moderator;
@@ -136,6 +138,10 @@ class MagazineFactory
             }
 
             return MagazineLogResponseDto::createBanUnban($magazine, $moderator, $createdAt, $type, $banSubject);
+        } elseif ($log instanceof MagazineLogEntryPinned || $log instanceof MagazineLogEntryUnpinned) {
+            $moderator = $log->actingUser ? $this->userFactory->createSmallDto($log->actingUser) : null;
+
+            return MagazineLogResponseDto::create($magazine, $moderator, $createdAt, $type);
         } else {
             $moderator = $this->userFactory->createSmallDto($log->user);
 

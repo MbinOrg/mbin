@@ -73,11 +73,14 @@ abstract class MagazineLog
     #[ManyToOne(targetEntity: User::class)]
     #[JoinColumn(nullable: false, onDelete: 'CASCADE')]
     /**
-     * Usually the acting moderator. There are 2 exceptions MagazineLogModeratorAdd and MagazineLogModeratorRemove;
-     * in that case this is the moderator being added or removed, because the acting moderator can be null.
+     * Usually the acting moderator. The exceptions are the log types with an $actingUser, because the acting moderator can be null:
+     * for MagazineLogModeratorAdd and MagazineLogModeratorRemove this is the moderator being added or removed,
+     * for MagazineLogEntryPinned and MagazineLogEntryUnpinned this is the author of the entry.
      *
      * @see MagazineLogModeratorAdd
      * @see MagazineLogModeratorRemove
+     * @see MagazineLogEntryPinned
+     * @see MagazineLogEntryUnpinned
      */
     public User $user;
     #[Id]

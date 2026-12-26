@@ -56,7 +56,7 @@ class MagazineLogResponseDto implements \JsonSerializable
 
     public static function create(
         MagazineSmallResponseDto $magazine,
-        UserSmallResponseDto $moderator,
+        ?UserSmallResponseDto $moderator,
         \DateTimeImmutable $createdAt,
         string $type,
     ): self {
