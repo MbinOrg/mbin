@@ -23,7 +23,7 @@
         "babdev/pagerfanta-bundle": "^4.6.0",
         "doctrine/doctrine-bundle": "^3.2.4",
         "doctrine/doctrine-migrations-bundle": "^4.0.0",
-        "doctrine/instantiator": "2.1.0",
+        "doctrine/instantiator": "2.2.0",
         "doctrine/orm": "^3.6.7",
         "doctrine/orm-plugin-second-level-cache": "^1.0",
         "embed/embed": "^4.4.18",
