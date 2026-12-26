@@ -187,4 +187,30 @@ class MagazineRetrieveReportsApiTest extends WebTestCase
         self::assertNull($jsonData['items'][0]['consideredBy']);
         self::assertEqualsWithDelta($report->createdAt->getTimestamp(), \DateTimeImmutable::createFromFormat(\DateTimeImmutable::ATOM, $jsonData['items'][0]['createdAt'])->getTimestamp(), 10.0);
     }
+
+    public function testApiMagazineReportsRespectPerPage(): void
+    {
+        $user = $this->getUserByUsername('JohnDoe');
+        $this->client->loginUser($user);
+        self::createOAuth2AuthCodeClient();
+        $magazine = $this->getMagazineByName('test');
+        $reportedUser = $this->getUserByUsername('hapless_fool');
+        foreach (['first', 'second', 'third'] as $title) {
+            $entry = $this->getEntryByTitle($title, body: 'This is gonna be reported', magazine: $magazine, user: $reportedUser);
+            $this->reportManager->report(ReportDto::create($entry, 'I don\'t like it'), $user);
+        }
+
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read write moderate:magazine:reports:read');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->request('GET', "/api/moderate/magazine/{$magazine->getId()}/reports?perPage=1", server: ['HTTP_AUTHORIZATION' => $token]);
+
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertCount(1, $jsonData['items']);
+        self::assertSame(3, $jsonData['pagination']['count']);
+        self::assertSame(1, $jsonData['pagination']['perPage']);
+        self::assertSame(3, $jsonData['pagination']['maxPage']);
+    }
 }
