@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Controller\Api\Notification;
 
+use App\DTO\MagazineBanDto;
 use App\DTO\MessageDto;
 use App\Entity\Message;
 use App\Tests\WebTestCase;
@@ -234,6 +235,41 @@ class NotificationRetrieveApiTest extends WebTestCase
         self::assertIsArray($jsonData['items'][3]['subject']);
         self::assertArrayKeysMatch(self::POST_RESPONSE_KEYS, $jsonData['items'][3]['subject']);
         self::assertSame($post->getId(), $jsonData['items'][3]['subject']['postId']);
+    }
+
+    public function testApiCanGetMagazineBanAndUnbanNotifications(): void
+    {
+        self::createOAuth2AuthCodeClient();
+        $moderator = $this->getUserByUsername('JohnDoe');
+        $user = $this->getUserByUsername('JaneDoe');
+        $magazine = $this->getMagazineByName('acme', $moderator);
+        $ban = $this->magazineManager->ban($magazine, $user, $moderator, MagazineBanDto::create('test ban'));
+        $this->magazineManager->unban($magazine, $user);
+
+        $this->client->loginUser($user);
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read user:notification:read');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->request('GET', '/api/notifications/all', server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertIsArray($jsonData['items']);
+        self::assertEqualsCanonicalizing(
+            ['magazine_ban_notification', 'magazine_unban_notification'],
+            array_column($jsonData['items'], 'type')
+        );
+
+        foreach ($jsonData['items'] as $item) {
+            self::assertArrayKeysMatch(self::NOTIFICATION_RESPONSE_KEYS, $item);
+            self::assertIsArray($item['subject']);
+            self::assertArrayKeysMatch(self::BAN_RESPONSE_KEYS, $item['subject']);
+            self::assertSame($ban->getId(), $item['subject']['banId']);
+            self::assertSame('test ban', $item['subject']['reason']);
+            self::assertSame($user->getId(), $item['subject']['bannedUser']['userId']);
+            self::assertSame($moderator->getId(), $item['subject']['bannedBy']['userId']);
+            self::assertSame($magazine->getId(), $item['subject']['magazine']['magazineId']);
+        }
     }
 
     public function testApiCanGetNotificationsByStatusRead(): void

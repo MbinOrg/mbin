@@ -108,9 +108,10 @@ class NotificationBaseApi extends BaseApi
                 $message = $dto->getSubject();
                 $toReturn['subject'] = $this->messageFactory->createResponseDto($message);
                 break;
-            case 'ban':
+            case 'magazine_ban_notification':
+            case 'magazine_unban_notification':
                 /**
-                 * @var \App\Entity\MagazineBanNotification $dto
+                 * @var \App\Entity\MagazineBanNotification|\App\Entity\MagazineUnBanNotification $dto
                  */
                 $ban = $dto->getSubject();
                 $toReturn['subject'] = $this->magazineFactory->createBanDto($ban);
