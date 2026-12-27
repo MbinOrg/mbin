@@ -117,4 +117,33 @@ class PostCommentUpdateApiTest extends WebTestCase
 
         self::assertSame(2, $depth);
     }
+
+    public function testApiUpdateCommentKeepsAdultWhenOmitted(): void
+    {
+        $user = $this->getUserByUsername('user');
+        $post = $this->createPost('a post');
+        $comment = $this->createPostComment('test comment', $post, $user);
+        $comment->isAdult = true;
+        $this->entityManager->flush();
+
+        self::createOAuth2AuthCodeClient();
+        $this->client->loginUser($user);
+
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read post_comment:edit');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->jsonRequest('PUT', "/api/post-comments/{$comment->getId()}", ['body' => 'Updated body'], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame('Updated body', $jsonData['body']);
+        self::assertTrue($jsonData['isAdult']);
+
+        $this->client->jsonRequest('PUT', "/api/post-comments/{$comment->getId()}", ['isAdult' => false], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame('Updated body', $jsonData['body']);
+        self::assertFalse($jsonData['isAdult']);
+    }
 }
