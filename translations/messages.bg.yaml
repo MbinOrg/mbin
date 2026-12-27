@@ -722,10 +722,10 @@ oauth2.grant.entry_comment.vote: Гласуване нагоре, подсилв
   надолу за всеки коментар в нишка.
 oauth2.grant.magazine.block: Блокиране или отблокиране на общности и преглед на 
   общностите, които си блокирал.
-oauth2.grant.user.bookmark.add: Добавяне на отметки
-oauth2.grant.user.bookmark.remove: Премахване на отметки
-oauth2.grant.user.bookmark_list.read: Четене на твоите списъци с отметки
-oauth2.grant.user.bookmark_list.edit: Редактиране на твоите списъци с отметки
+oauth2.grant.bookmark.add: Добавяне на отметки
+oauth2.grant.bookmark.remove: Премахване на отметки
+oauth2.grant.bookmark_list.read: Четене на твоите списъци с отметки
+oauth2.grant.bookmark_list.edit: Редактиране на твоите списъци с отметки
 oauth2.grant.domain.subscribe: Абониране или отписване от домейни и преглед на 
   домейните, за които си абониран.
 oauth2.grant.moderate.entry_comment.trash: Изтриване или възстановяване на 
@@ -784,7 +784,7 @@ oauth2.grant.magazine.all: Абониране за или блокиране н�
 oauth2.grant.post_comment.all: Създаване, редактиране или изтриване на твоите 
   коментари към публикации и гласуване, подсилване или докладване на всеки 
   коментар към публикация.
-oauth2.grant.user.bookmark_list: Четене, редактиране и изтриване на твоите 
+oauth2.grant.bookmark_list: Четене, редактиране и изтриване на твоите 
   списъци с отметки
 magazine_panel_tags_info: Попълни само ако искаш съдържание от федивселената да 
   бъде включено в тази общност въз основа на етикети
@@ -799,8 +799,8 @@ bot_body_content: "Добре дошъл в Mbin Агента! Този аген
   да публикуват съдържание, да следват други потребители и да участват в социални
   взаимодействия като харесване, споделяне и коментиране на нишки или публикации."
 suspend_account: Спиране на акаунта
-oauth2.grant.user.bookmark: Добавяне и премахване на отметки
-oauth2.grant.user.bookmark_list.delete: Изтриване на твоите списъци с отметки
+oauth2.grant.bookmark: Добавяне и премахване на отметки
+oauth2.grant.bookmark_list.delete: Изтриване на твоите списъци с отметки
 oauth2.grant.user.profile.all: Четене и редактиране на твоя профил.
 oauth2.grant.user.message.all: Четене на твоите съобщения и изпращане на 
   съобщения до други потребители.

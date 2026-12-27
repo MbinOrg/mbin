@@ -807,6 +807,6 @@ your_account_is_not_yet_approved: Ваш обліковий запис ще не
   на реєстрацію.
 account_deletion_title: Видалення облікового запису
 account_deletion_immediate: Видалити негайно
-oauth2.grant.user.bookmark.remove: Видалити закладки
-oauth2.grant.user.bookmark_list.edit: Відредагувати ваш список закладок
-oauth2.grant.user.bookmark_list.delete: Видалити ваш список закладок
+oauth2.grant.bookmark.remove: Видалити закладки
+oauth2.grant.bookmark_list.edit: Відредагувати ваш список закладок
+oauth2.grant.bookmark_list.delete: Видалити ваш список закладок

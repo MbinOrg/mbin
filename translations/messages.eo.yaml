@@ -805,14 +805,14 @@ viewing_one_signup_request: Vi nur rigardas unu aliĝpeton fare de %username%
 your_account_is_not_yet_approved: Via konto ankoraŭ ne estas aprobita. Ni sendos
   al vi retmesaĝon tuj kiam la administrantoj prilaboros vian aliĝpeton.
 toolbar.emoji: Emoĝio
-oauth2.grant.user.bookmark: Aldoni kaj forigi legosignojn
-oauth2.grant.user.bookmark.add: Aldoni legosignojn
-oauth2.grant.user.bookmark.remove: Forigi legosignojn
-oauth2.grant.user.bookmark_list: Legi, redakti kaj forigi viajn 
+oauth2.grant.bookmark: Aldoni kaj forigi legosignojn
+oauth2.grant.bookmark.add: Aldoni legosignojn
+oauth2.grant.bookmark.remove: Forigi legosignojn
+oauth2.grant.bookmark_list: Legi, redakti kaj forigi viajn 
   legosigno-listojn
-oauth2.grant.user.bookmark_list.read: Legi viajn legosigno-listojn
-oauth2.grant.user.bookmark_list.edit: Redakti viajn legosigno-listojn
-oauth2.grant.user.bookmark_list.delete: Forigi viajn legosigno-listojn
+oauth2.grant.bookmark_list.read: Legi viajn legosigno-listojn
+oauth2.grant.bookmark_list.edit: Redakti viajn legosigno-listojn
+oauth2.grant.bookmark_list.delete: Forigi viajn legosigno-listojn
 2fa.manual_code_hint: Se vi ne povas skani la QR-kodon, enigu la sekreton 
   permane
 flash_email_failed_to_sent: Retmesaĝo ne eblis sendi.

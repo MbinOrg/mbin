@@ -1031,7 +1031,7 @@ email_application_approved_body: Uw registratieverzoek is goedgekeurd door de
   href="%link%">%siteName%</a>.
 notify_on_user_signup: Nieuwe aanmeldingen
 bookmark_list_make_default: Maak Standaard
-oauth2.grant.user.bookmark_list.delete: Verwijder jouw bladwijzerlijsten
+oauth2.grant.bookmark_list.delete: Verwijder jouw bladwijzerlijsten
 compact_view_help: Een compacte weergave met minder marges, waarbij de media 
   naar de rechterkant is verplaatst.
 show_thumbnails_help: Toon de miniatuurafbeeldingen.
@@ -1044,13 +1044,13 @@ viewing_one_signup_request: Je bekijkt slechts één registratieverzoek van
 front_default_sort: Standaard sortering op voorpagina
 by: op
 show_users_avatars_help: Geef de avatarafbeelding van de gebruiker weer.
-oauth2.grant.user.bookmark: Bladwijzers toevoegen en verwijderen
-oauth2.grant.user.bookmark.add: Bladwijzers toevoegen
-oauth2.grant.user.bookmark.remove: Bladwijzers verwijderen
-oauth2.grant.user.bookmark_list: Lees, bewerk en verwijder jouw 
+oauth2.grant.bookmark: Bladwijzers toevoegen en verwijderen
+oauth2.grant.bookmark.add: Bladwijzers toevoegen
+oauth2.grant.bookmark.remove: Bladwijzers verwijderen
+oauth2.grant.bookmark_list: Lees, bewerk en verwijder jouw 
   bladwijzerlijsten
-oauth2.grant.user.bookmark_list.read: Lees jouw bladwijzerlijsten
-oauth2.grant.user.bookmark_list.edit: Bewerk jouw bladwijzerlijsten
+oauth2.grant.bookmark_list.read: Lees jouw bladwijzerlijsten
+oauth2.grant.bookmark_list.edit: Bewerk jouw bladwijzerlijsten
 show_magazine_domains: Toon domeinen tijdschrift
 answered: beantwoord
 comment_default_sort: Standaard sortering op opmerkingen

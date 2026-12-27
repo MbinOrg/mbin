@@ -536,13 +536,13 @@ oauth2.grant.post_comment.vote: 對鋪文上的任何評論進行贊成、推廣
 oauth2.grant.post_comment.report: 檢舉鋪文上的任何評論。
 oauth2.grant.user.all: 
   讀取和編輯您的個人資料、訊息或通知；讀取和編輯您授予其他應用程式的權限；追蹤或封鎖其他使用者；查看您追蹤或封鎖的使用者清單。
-oauth2.grant.user.bookmark: 新增與移除書籤
-oauth2.grant.user.bookmark.add: 新增書籤
-oauth2.grant.user.bookmark.remove: 移除書籤
-oauth2.grant.user.bookmark_list: 讀取、編輯與刪除您的書籤清單
-oauth2.grant.user.bookmark_list.read: 讀取您的書籤清單
-oauth2.grant.user.bookmark_list.edit: 編輯您的書籤清單
-oauth2.grant.user.bookmark_list.delete: 刪除您的書籤清單
+oauth2.grant.bookmark: 新增與移除書籤
+oauth2.grant.bookmark.add: 新增書籤
+oauth2.grant.bookmark.remove: 移除書籤
+oauth2.grant.bookmark_list: 讀取、編輯與刪除您的書籤清單
+oauth2.grant.bookmark_list.read: 讀取您的書籤清單
+oauth2.grant.bookmark_list.edit: 編輯您的書籤清單
+oauth2.grant.bookmark_list.delete: 刪除您的書籤清單
 oauth2.grant.user.profile.all: 讀取與編輯您的個人檔案。
 oauth2.grant.user.profile.read: 讀取您的個人檔案。
 oauth2.grant.user.profile.edit: 編輯您的個人檔案。

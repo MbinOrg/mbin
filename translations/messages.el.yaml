@@ -838,20 +838,20 @@ pending: Σε αναμονή
 flash_thread_new_error: Δεν μπόρεσε να δημιουργηθεί νήμα. Κάτι πήγε στραβά.
 remove_user_avatar: Αφαίρεση άβαταρ
 remove_user_cover: Αφαίρεση εξωφύλλου
-oauth2.grant.user.bookmark_list: Διάβασε, επεξεργάσου και διέγραψε τις λίστες 
+oauth2.grant.bookmark_list: Διάβασε, επεξεργάσου και διέγραψε τις λίστες 
   σελιδοδεικτών σου
-oauth2.grant.user.bookmark_list.read: Διάβασε τις λίστες σελιδοδεικτών σου
-oauth2.grant.user.bookmark_list.delete: Διέγραψε τις λίστες σελιδοδεικτών σου
+oauth2.grant.bookmark_list.read: Διάβασε τις λίστες σελιδοδεικτών σου
+oauth2.grant.bookmark_list.delete: Διέγραψε τις λίστες σελιδοδεικτών σου
 flash_image_download_too_large_error: Η εικόνα δεν ήταν δυνατό να δημιουργηθεί, 
   είναι πολύ μεγάλη (μέγιστο μέγεθος %bytes%)
 flash_email_was_sent: Το email εστάλη με επιτυχία.
 flash_email_failed_to_sent: Το email δεν μπόρεσε να αποσταλεί.
 viewing_one_signup_request: Βλέπεις μόνο ένα αίτημα εγγραφής από %username%
 flash_post_new_success: Η ανάρτηση δημιουργήθηκε με επιτυχία.
-oauth2.grant.user.bookmark: Προσθήκη και αφαίρεση σελιδοδεικτών
-oauth2.grant.user.bookmark.remove: Αφαίρεση σελιδοδεικτών
-oauth2.grant.user.bookmark.add: Προσθήκη σελιδοδεικτών
-oauth2.grant.user.bookmark_list.edit: Επεξεργάσου τις λίστες σελιδοδεικτών σου
+oauth2.grant.bookmark: Προσθήκη και αφαίρεση σελιδοδεικτών
+oauth2.grant.bookmark.remove: Αφαίρεση σελιδοδεικτών
+oauth2.grant.bookmark.add: Προσθήκη σελιδοδεικτών
+oauth2.grant.bookmark_list.edit: Επεξεργάσου τις λίστες σελιδοδεικτών σου
 flash_magazine_theme_changed_success: Η εμφάνιση του περιοδικού ενημερώθηκε με 
   επιτυχία.
 flash_post_new_error: Η ανάρτηση δεν μπόρεσε να δημιουργηθεί. Κάτι πήγε στραβά.

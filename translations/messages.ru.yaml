@@ -936,22 +936,22 @@ bookmark_list_create_label: Название списка
 bookmarks_list_edit: Ред. список заметок
 bookmark_list_edit: Редактировать
 search_type_post: Микроблоги
-oauth2.grant.user.bookmark.remove: Удалять заметки
-oauth2.grant.user.bookmark_list: Просматривать, изменять и удалять ваши списки 
+oauth2.grant.bookmark.remove: Удалять заметки
+oauth2.grant.bookmark_list: Просматривать, изменять и удалять ваши списки 
   заметок
-oauth2.grant.user.bookmark.add: Добавлять заметки
+oauth2.grant.bookmark.add: Добавлять заметки
 notification_body_new_signup: Зарегистрировался пользователь %u%.
 answered: отвечен
 notification_title_ban: Вы заблокированы
 notification_title_edited_post: Запись отредактирована
-oauth2.grant.user.bookmark_list.delete: Удалять ваши списки заметок
-oauth2.grant.user.bookmark: Добавлять и удалять заметки
-oauth2.grant.user.bookmark_list.edit: Изменять ваши списки заметок
+oauth2.grant.bookmark_list.delete: Удалять ваши списки заметок
+oauth2.grant.bookmark: Добавлять и удалять заметки
+oauth2.grant.bookmark_list.edit: Изменять ваши списки заметок
 last_successful_deliver: Последняя успешная отправка
 notification_title_edited_thread: Ветвь была отредактирована
 2fa.manual_code_hint: Если не получается сканировать QR-код, введите секретный 
   ключ вручную
-oauth2.grant.user.bookmark_list.read: Просматривать ваши списки заметок
+oauth2.grant.bookmark_list.read: Просматривать ваши списки заметок
 register_push_notifications_button: Зарегистрировать канал пуш-увдеомлений
 notification_title_new_signup: Пользователь зарегистрировался
 notification_body2_new_signup_approval: Необходимо утвердить запрос регистрации,
