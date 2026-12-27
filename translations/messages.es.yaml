@@ -884,7 +884,7 @@ sso_registrations_enabled: Registros SSO habilitados
 sso_registrations_enabled.error: Los registros de nuevas cuentas con 
   administradores de identidad de terceros están actualmente deshabilitados.
 accept: Aceptar
-oauth2.grant.user.bookmark_list.delete: Borrar tus listas de marcadores
+oauth2.grant.bookmark_list.delete: Borrar tus listas de marcadores
 page_width_auto: Automático
 auto: Automático
 open_url_to_fediverse: Abrir URL original
@@ -897,10 +897,10 @@ suspend_account: Suspender cuenta
 viewing_one_signup_request: Sólo estás viendo una solicitud de registro de 
   %username%
 account_suspended: La cuenta ha sido suspendida.
-oauth2.grant.user.bookmark.add: Añadir marcadores
-oauth2.grant.user.bookmark: Añadir y eliminar marcadores
-oauth2.grant.user.bookmark_list: Leer, editar y borrar tus listas de marcadores
-oauth2.grant.user.bookmark_list.edit: Editar tus listas de marcadores
+oauth2.grant.bookmark.add: Añadir marcadores
+oauth2.grant.bookmark: Añadir y eliminar marcadores
+oauth2.grant.bookmark_list: Leer, editar y borrar tus listas de marcadores
+oauth2.grant.bookmark_list.edit: Editar tus listas de marcadores
 restore_magazine: Recuperar revista
 unsuspend_account: Reactivar cuenta
 deletion: Borrado
@@ -916,8 +916,8 @@ page_width_max: Máximo
 page_width: Ancho de página
 page_width_fixed: Fijo
 flash_post_edit_error: Error al editar el post. Algo ha salido mal.
-oauth2.grant.user.bookmark.remove: Eliminar marcadores
-oauth2.grant.user.bookmark_list.read: Leer tus listas de marcadores
+oauth2.grant.bookmark.remove: Eliminar marcadores
+oauth2.grant.bookmark_list.read: Leer tus listas de marcadores
 delete_magazine: Borrar revista
 magazine_is_deleted: La revista ha sido borrada. Puedes <a 
   href="%link_target%">restaurarla</a> durante los próximos 30 días.

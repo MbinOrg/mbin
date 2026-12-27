@@ -819,7 +819,7 @@ bot_body_content: "Benvida ao Mbin Agent! Este axente ten un rol moi importante 
   coñecida como o Fediverso. Proporciona un xeito estandarizado para que as usuarias
   publiquen contidos, se sigan entre si e se relacionen compartindo, gustando e comentando
   nos temas ou publicacións."
-oauth2.grant.user.bookmark: Engadir e retirar marcadores
+oauth2.grant.bookmark: Engadir e retirar marcadores
 subscription_panel_large: Taboleiro grande
 subscription_header: Subscricións a revistas
 position_bottom: Abaixo
@@ -939,13 +939,13 @@ select_user: Elixe unha usuaria
 new_users_need_approval: A administración ten que aprobar as novas usuarias 
   antes de que poidan iniciar sesión.
 and: e
-oauth2.grant.user.bookmark.add: Engadir marcadores
-oauth2.grant.user.bookmark.remove: Retirar marcadores
-oauth2.grant.user.bookmark_list: Ler, editar e eliminar as túas listas de 
+oauth2.grant.bookmark.add: Engadir marcadores
+oauth2.grant.bookmark.remove: Retirar marcadores
+oauth2.grant.bookmark_list: Ler, editar e eliminar as túas listas de 
   marcadores
-oauth2.grant.user.bookmark_list.read: Ler as túas listas de marcadores
-oauth2.grant.user.bookmark_list.edit: Editar a túas listas de marcadores
-oauth2.grant.user.bookmark_list.delete: Eliminar as túas listas de marcadores
+oauth2.grant.bookmark_list.read: Ler as túas listas de marcadores
+oauth2.grant.bookmark_list.edit: Editar a túas listas de marcadores
+oauth2.grant.bookmark_list.delete: Eliminar as túas listas de marcadores
 flash_comment_new_error: Fallo ao comentar. Algo fallou.
 user_badge_op: AO
 user_badge_admin: Admin

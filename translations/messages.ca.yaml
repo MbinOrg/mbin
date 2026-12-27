@@ -576,14 +576,14 @@ oauth2.grant.post_comment.delete: Suprimir els vostres comentaris existents a
   les publicacions.
 oauth2.grant.post_comment.report: Denunciar qualsevol comentari en una 
   publicació.
-oauth2.grant.user.bookmark: Afegir i eliminar marcadors
-oauth2.grant.user.bookmark.add: Afegir marcadors
-oauth2.grant.user.bookmark.remove: Eliminar marcadors
-oauth2.grant.user.bookmark_list: Veure, editar i suprimir les vostres llistes de
+oauth2.grant.bookmark: Afegir i eliminar marcadors
+oauth2.grant.bookmark.add: Afegir marcadors
+oauth2.grant.bookmark.remove: Eliminar marcadors
+oauth2.grant.bookmark_list: Veure, editar i suprimir les vostres llistes de
   marcadors
-oauth2.grant.user.bookmark_list.read: Veure les vostres llistes de marcadors
-oauth2.grant.user.bookmark_list.edit: Editar les vostres llistes de marcadors
-oauth2.grant.user.bookmark_list.delete: Esborrar les vostres llistes de 
+oauth2.grant.bookmark_list.read: Veure les vostres llistes de marcadors
+oauth2.grant.bookmark_list.edit: Editar les vostres llistes de marcadors
+oauth2.grant.bookmark_list.delete: Esborrar les vostres llistes de 
   marcadors
 oauth2.grant.user.profile.all: Llegir i editar el vostre perfil.
 oauth2.grant.user.message.all: Llegir els vostres missatges i enviar missatges a

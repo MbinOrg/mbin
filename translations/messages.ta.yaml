@@ -1051,10 +1051,10 @@ viewing_one_signup_request: '%பயனர்பெயர் %மூலம் �
 open_signup_request: பதிவுபெறும் கோரிக்கையை திறக்கவும்
 show_new_icons_help: புதிய பத்திரிகை/பயனருக்கான ஐகானைக் காட்டு (30 நாட்கள் அகவை 
   அல்லது புதியது)
-oauth2.grant.user.bookmark.remove: புக்மார்க்குகளை அகற்று
-oauth2.grant.user.bookmark: புக்மார்க்குகளைச் சேர்த்து அகற்றவும்
-oauth2.grant.user.bookmark.add: புக்மார்க்குகளைச் சேர்க்கவும்
-oauth2.grant.user.bookmark_list.delete: உங்கள் புக்மார்க்கு பட்டியல்களை 
+oauth2.grant.bookmark.remove: புக்மார்க்குகளை அகற்று
+oauth2.grant.bookmark: புக்மார்க்குகளைச் சேர்த்து அகற்றவும்
+oauth2.grant.bookmark.add: புக்மார்க்குகளைச் சேர்க்கவும்
+oauth2.grant.bookmark_list.delete: உங்கள் புக்மார்க்கு பட்டியல்களை 
   நீக்கவும்
 show_magazine_domains: செய்தித் தாள் களங்களைக் காட்டு
 front_default_sort: முன் பக்கம் இயல்புநிலை வரிசை
@@ -1065,11 +1065,11 @@ email_application_approved_body: உங்கள் பதிவுபெறு�
 toolbar.emoji: ஈமோசி
 2fa.manual_code_hint: நீங்கள் QR குறியீட்டை வருடு செய்ய முடியாவிட்டால், 
   கைமுறையாக ரகசியத்தை உள்ளிடவும்
-oauth2.grant.user.bookmark_list: உங்கள் புத்தகக்குறி பட்டியல்களைப் படிக்கவும், 
+oauth2.grant.bookmark_list: உங்கள் புத்தகக்குறி பட்டியல்களைப் படிக்கவும், 
   திருத்தவும் நீக்கவும்
-oauth2.grant.user.bookmark_list.read: உங்கள் புத்தகக்குறி பட்டியல்களைப் 
+oauth2.grant.bookmark_list.read: உங்கள் புத்தகக்குறி பட்டியல்களைப் 
   படியுங்கள்
-oauth2.grant.user.bookmark_list.edit: உங்கள் புத்தகக்குறி பட்டியல்களைத் 
+oauth2.grant.bookmark_list.edit: உங்கள் புத்தகக்குறி பட்டியல்களைத் 
   திருத்தவும்
 flash_application_info: நீங்கள் உள்நுழைவதற்கு முன்பு ஒரு நிர்வாகி உங்கள் கணக்கை 
   அங்கீகரிக்க வேண்டும். உங்கள் பதிவுபெறும் கோரிக்கை செயலாக்கப்பட்டவுடன் 

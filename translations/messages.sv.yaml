@@ -610,13 +610,13 @@ oauth2.grant.user.all: Läsa och redigera din profil, dina meddelanden och
   aviseringar; läsa och ändra behörigheter du har gett andra appar; följa eller 
   blockera andra användare; visa listor över användare du följer eller 
   blockerar.
-oauth2.grant.user.bookmark: Lägga till och ta bort bokmärken
-oauth2.grant.user.bookmark.add: Lägga till bokmärken
-oauth2.grant.user.bookmark.remove: Ta bort bokmärken
-oauth2.grant.user.bookmark_list: Läsa, redigera och ta bort dina bokmärkeslistor
-oauth2.grant.user.bookmark_list.read: Läsa dina bokmärkeslistor
-oauth2.grant.user.bookmark_list.edit: Redigera dina bokmärkeslistor
-oauth2.grant.user.bookmark_list.delete: Ta bort dina bokmärkeslistor
+oauth2.grant.bookmark: Lägga till och ta bort bokmärken
+oauth2.grant.bookmark.add: Lägga till bokmärken
+oauth2.grant.bookmark.remove: Ta bort bokmärken
+oauth2.grant.bookmark_list: Läsa, redigera och ta bort dina bokmärkeslistor
+oauth2.grant.bookmark_list.read: Läsa dina bokmärkeslistor
+oauth2.grant.bookmark_list.edit: Redigera dina bokmärkeslistor
+oauth2.grant.bookmark_list.delete: Ta bort dina bokmärkeslistor
 oauth2.grant.user.profile.all: Läsa och redigera din profil.
 oauth2.grant.user.profile.read: Läsa din profil.
 oauth2.grant.user.profile.edit: Redigera din profil.

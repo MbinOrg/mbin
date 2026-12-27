@@ -980,13 +980,13 @@ your_account_is_not_yet_approved: Sua conta ainda não foi aprovada. Lhe
   pedido de inscrição.
 toolbar.emoji: Emoji
 account_deletion_button: Apagar conta
-oauth2.grant.user.bookmark: Adicionar e remover favoritos
-oauth2.grant.user.bookmark.add: Adicionar aos favoritos
-oauth2.grant.user.bookmark.remove: Remover dos favoritos
-oauth2.grant.user.bookmark_list: Leia, edite e exclua suas listas de favoritos
-oauth2.grant.user.bookmark_list.read: Leia suas listas de favoritos
-oauth2.grant.user.bookmark_list.edit: Edite suas listas de favoritos
-oauth2.grant.user.bookmark_list.delete: Excluir suas listas de favoritos
+oauth2.grant.bookmark: Adicionar e remover favoritos
+oauth2.grant.bookmark.add: Adicionar aos favoritos
+oauth2.grant.bookmark.remove: Remover dos favoritos
+oauth2.grant.bookmark_list: Leia, edite e exclua suas listas de favoritos
+oauth2.grant.bookmark_list.read: Leia suas listas de favoritos
+oauth2.grant.bookmark_list.edit: Edite suas listas de favoritos
+oauth2.grant.bookmark_list.delete: Excluir suas listas de favoritos
 oauth2.grant.moderate.entry.lock: Fechar tópicos em suas revistas moderadas, 
   para que ninguém possa comentar sobre eles
 oauth2.grant.moderate.post.lock: Fechar microblogs em suas revistas moderadas, 

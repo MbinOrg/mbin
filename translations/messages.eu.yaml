@@ -147,13 +147,13 @@ image: Irudia
 people_local: Lokala
 moderated: Moderatua
 image_alt: Irudi alternatiboaren testua
-oauth2.grant.user.bookmark.add: Gehitu laster-markak
-oauth2.grant.user.bookmark.remove: Kendu laster-markak
-oauth2.grant.user.bookmark_list.edit: Editatu zure laster-marken zerrendak
-oauth2.grant.user.bookmark_list.read: Irakurri zure laster-marken zerrendak
+oauth2.grant.bookmark.add: Gehitu laster-markak
+oauth2.grant.bookmark.remove: Kendu laster-markak
+oauth2.grant.bookmark_list.edit: Editatu zure laster-marken zerrendak
+oauth2.grant.bookmark_list.read: Irakurri zure laster-marken zerrendak
 oauth2.grant.user.profile.edit: Editatu zure profila.
 oauth2.grant.user.profile.read: Irakurri zure profila.
-oauth2.grant.user.bookmark_list.delete: Ezabatu zure laster-marken zerrendak
+oauth2.grant.bookmark_list.delete: Ezabatu zure laster-marken zerrendak
 oauth2.grant.user.profile.all: Irakurri eta editatu zure profila.
 oauth2.grant.user.message.read: Irakurri zure mezuak.
 2fa.code_invalid: Autentifikazio-kodeak ez du balio
