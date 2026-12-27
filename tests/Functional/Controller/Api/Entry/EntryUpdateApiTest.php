@@ -444,4 +444,36 @@ class EntryUpdateApiTest extends WebTestCase
         self::assertEquals('Updated-title', $jsonData['slug']);
         self::assertNull($jsonData['apId']);
     }
+
+    public function testApiUpdateEntryKeepsAdultAndOcWhenOmitted(): void
+    {
+        $user = $this->getUserByUsername('user');
+        $magazine = $this->getMagazineByNameNoRSAKey('acme');
+        $entry = $this->getEntryByTitle('test article', body: 'test for update', user: $user, magazine: $magazine);
+        $entry->isAdult = true;
+        $entry->isOc = true;
+        $this->entityManager->flush();
+
+        self::createOAuth2AuthCodeClient();
+        $this->client->loginUser($user);
+
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read entry:edit');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->jsonRequest('PUT', "/api/entry/{$entry->getId()}", ['body' => 'Updated body'], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame('Updated body', $jsonData['body']);
+        self::assertTrue($jsonData['isAdult']);
+        self::assertTrue($jsonData['isOc']);
+
+        $this->client->jsonRequest('PUT', "/api/entry/{$entry->getId()}", ['isAdult' => false, 'isOc' => false], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame('Updated body', $jsonData['body']);
+        self::assertFalse($jsonData['isAdult']);
+        self::assertFalse($jsonData['isOc']);
+    }
 }

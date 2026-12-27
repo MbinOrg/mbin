@@ -26,5 +26,5 @@ class ContentRequestDto extends ImageUploadDto
     public ?string $lang = null;
     #[Groups(['common'])]
     #[OA\Property(example: false)]
-    public bool $isAdult = false;
+    public ?bool $isAdult = null;
 }

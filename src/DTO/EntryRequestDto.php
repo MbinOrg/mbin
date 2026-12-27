@@ -51,7 +51,7 @@ class EntryRequestDto extends ContentRequestDto
         Entry::ENTRY_TYPE_VIDEO,
     ])]
     #[OA\Property(example: false)]
-    public bool $isOc = false;
+    public ?bool $isOc = null;
 
     /**
      * Merges this EntryRequestDto with an EntryDto, replacing the $dto's fields with non-null

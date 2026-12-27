@@ -247,4 +247,33 @@ class PostUpdateApiTest extends WebTestCase
         self::assertEquals('Updated-body-at-user', $jsonData['slug']);
         self::assertNull($jsonData['apId']);
     }
+
+    public function testApiUpdatePostKeepsAdultWhenOmitted(): void
+    {
+        $user = $this->getUserByUsername('user');
+        $magazine = $this->getMagazineByNameNoRSAKey('acme');
+        $post = $this->createPost('test article', user: $user, magazine: $magazine);
+        $post->isAdult = true;
+        $this->entityManager->flush();
+
+        self::createOAuth2AuthCodeClient();
+        $this->client->loginUser($user);
+
+        $codes = self::getAuthorizationCodeTokenResponse($this->client, scopes: 'read post:edit');
+        $token = $codes['token_type'].' '.$codes['access_token'];
+
+        $this->client->jsonRequest('PUT', "/api/post/{$post->getId()}", ['body' => 'Updated body'], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame('Updated body', $jsonData['body']);
+        self::assertTrue($jsonData['isAdult']);
+
+        $this->client->jsonRequest('PUT', "/api/post/{$post->getId()}", ['isAdult' => false], server: ['HTTP_AUTHORIZATION' => $token]);
+        self::assertResponseIsSuccessful();
+        $jsonData = self::getJsonResponse($this->client);
+
+        self::assertSame('Updated body', $jsonData['body']);
+        self::assertFalse($jsonData['isAdult']);
+    }
 }
