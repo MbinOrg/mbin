@@ -27,7 +27,7 @@ class MagazineRequestDto
         $dto->description = $this->description ?? $dto->description;
         $dto->rules = $this->rules ?? $dto->rules;
         $dto->isAdult = null !== $this->isAdult ? $this->isAdult : $dto->isAdult;
-        $dto->isPostingRestrictedToMods = $this->isPostingRestrictedToMods ?? false;
+        $dto->isPostingRestrictedToMods = $this->isPostingRestrictedToMods ?? $dto->isPostingRestrictedToMods;
         $dto->discoverable = $this->discoverable ?? $dto->discoverable ?? true;
         $dto->indexable = $this->indexable ?? $dto->indexable ?? true;
 
