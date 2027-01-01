@@ -207,4 +207,82 @@ class MagazineUpdateThemeApi extends MagazineBaseApi
             headers: $headers
         );
     }
+
+    #[OA\Response(
+        response: 200,
+        description: 'Icon updated',
+        content: new Model(type: MagazineThemeResponseDto::class),
+        headers: [
+            new OA\Header(header: 'X-RateLimit-Remaining', description: 'Number of requests left until you will be rate limited', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'X-RateLimit-Retry-After', description: 'Unix timestamp to retry the request after', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'X-RateLimit-Limit', description: 'Number of requests available', schema: new OA\Schema(type: 'integer')),
+        ],
+    )]
+    #[OA\Response(
+        response: 400,
+        description: 'Invalid parameters',
+        content: new OA\JsonContent(ref: new Model(type: BadRequestErrorSchema::class))
+    )]
+    #[OA\Response(
+        response: 401,
+        description: 'Permission denied due to missing or expired token',
+        content: new OA\JsonContent(ref: new Model(type: UnauthorizedErrorSchema::class))
+    )]
+    #[OA\Response(
+        response: 403,
+        description: 'You are not authorized to update the magazine\'s icon',
+        content: new OA\JsonContent(ref: new Model(type: ForbiddenErrorSchema::class))
+    )]
+    #[OA\Response(
+        response: 429,
+        description: 'You are being rate limited',
+        headers: [
+            new OA\Header(header: 'X-RateLimit-Remaining', description: 'Number of requests left until you will be rate limited', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'X-RateLimit-Retry-After', description: 'Unix timestamp to retry the request after', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'X-RateLimit-Limit', description: 'Number of requests available', schema: new OA\Schema(type: 'integer')),
+        ],
+        content: new OA\JsonContent(ref: new Model(type: TooManyRequestsErrorSchema::class))
+    )]
+    #[OA\RequestBody(content: new OA\MediaType(
+        'multipart/form-data',
+        schema: new OA\Schema(
+            ref: new Model(
+                type: ImageUploadDto::class,
+                groups: [
+                    ImageUploadDto::IMAGE_UPLOAD_NO_ALT,
+                ]
+            )
+        )
+    ))]
+    #[OA\Tag(name: 'moderation/magazine/owner')]
+    #[Security(name: 'oauth2', scopes: ['moderate:magazine_admin:theme'])]
+    #[IsGranted('ROLE_OAUTH2_MODERATE:MAGAZINE_ADMIN:THEME')]
+    #[IsGranted('edit', subject: 'magazine')]
+    public function icon(
+        #[MapEntity(id: 'magazine_id')]
+        Magazine $magazine,
+        MagazineManager $manager,
+        RateLimiterFactoryInterface $apiModerateLimiter,
+    ): JsonResponse {
+        $headers = $this->rateLimit($apiModerateLimiter);
+
+        $image = $this->handleUploadedImage();
+
+        if (null !== $magazine->icon && $image->getId() !== $magazine->icon->getId()) {
+            $manager->detachIcon($magazine);
+        }
+
+        $dto = new MagazineThemeDto($magazine);
+
+        $dto->icon = $image ? $this->imageFactory->createDto($image) : $dto->icon;
+
+        $magazine = $manager->changeTheme($dto);
+        $iconDto = $magazine->icon ? $this->imageFactory->createDto($magazine->icon) : null;
+        $bannerDto = $magazine->banner ? $this->imageFactory->createDto($magazine->banner) : null;
+
+        return new JsonResponse(
+            MagazineThemeResponseDto::create($manager->createDto($magazine), $magazine->customCss, $iconDto, $bannerDto),
+            headers: $headers
+        );
+    }
 }
