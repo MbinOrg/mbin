@@ -14,21 +14,16 @@ framework:
         ]
 
     # Note that the session will be started ONLY if you read or write from it.
-    # Sessions are stored in database, because saving sessions in Redis can give race conditions.
+    # Sessions are stored in Redis, even though saving sessions in Redis can give race conditions.
     # See last paragraph of https://symfony.com/doc/current/session.html#store-sessions-in-a-key-value-database-redis
     #
-    # PHP session handling is often (in Debian/Ubuntu) not doing gargage collection for sessions
+    # PHP session handling is often (in Debian/Ubuntu) not doing garbage collection for sessions
     # (session.gc_probability option in PHP).
     # Hence we do also not want to set gc_maxlifetime for idle periods.
     # We set our cookie session lifetime to the same value as remember_me token.
     # More info: https://symfony.com/doc/current/session.html#session-idle-time-keep-alive
     session:
-        # previous
-        #handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
-        # transition
-        handler_id: App\MigratePdoToRedisSessionHandler
-        # new
-        #handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\RedisSessionHandler
+        handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\RedisSessionHandler
         cookie_secure: auto
         cookie_samesite: lax
         cookie_lifetime: 10512000 # 4 months long lifetime
